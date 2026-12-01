@@ -1274,6 +1274,44 @@ const Info = (props) => (
   />
 );
 
+const Zap = (props) => (
+  <IconBase
+    {...props}
+    d={<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />}
+  />
+);
+
+const WifiOff = (props) => (
+  <IconBase
+    {...props}
+    d={
+      <>
+        <line x1="2" x2="22" y1="2" y2="22" />
+        <path d="M12 20h.01" />
+        <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+        <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+        <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+        <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+        <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+      </>
+    }
+  />
+);
+
+const ArrowRightLeft = (props) => (
+  <IconBase
+    {...props}
+    d={
+      <>
+        <path d="m16 3 4 4-4 4" />
+        <path d="M20 7H4" />
+        <path d="m8 21-4-4 4-4" />
+        <path d="M4 17h16" />
+      </>
+    }
+  />
+);
+
 
 
 
@@ -1610,14 +1648,7 @@ const TopBar = ({
 
       {/* Right: Telemetry Status, Bell, Language, Profile */}
       <div className="flex items-center gap-2.5 lg:gap-3.5">
-        {/* Authoritative System status badge */}
-        <div className="hidden sm:inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 shadow-2xs">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#08A6A6] opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#08A6A6]"></span>
-          </span>
-          <span className="font-semibold text-slate-800">Live Sync · Connected Care</span>
-        </div>
+        
 
         {/* Notification Bell */}
         <div className="relative">
@@ -1788,6 +1819,7 @@ const TopBar = ({
           )}
         </div>
       </div>
+      
     </header>
   );
 };
@@ -2198,110 +2230,110 @@ const TriageMetricStrip = ({
   dangerText = "Emergency escalation armed",
 }) => {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       {/* 1. Patients Monitored */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs">
+      <div className="bg-white border border-slate-200/90 border-t-4 border-t-blue-600 rounded-xl p-5 shadow-xs hover:shadow-sm transition-shadow">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Patients Monitored
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Patients Active
           </span>
-          <div className="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center text-slate-600">
-            <User className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+            <User className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span className="text-3xl font-bold font-mono text-slate-900 tabular-nums">
             {patientsCount}
           </span>
-          <span className="text-xs text-slate-500">Active</span>
+          <span className="text-xs font-semibold text-slate-500">Under Care</span>
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-          <span>Continuous Bio-Telemetry</span>
+        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+          <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+          <span>24/7 Auto-Check On</span>
         </div>
       </div>
 
-      {/* 2. Normal (Neutral dark typography with subtle green indicator dot, NO heavy green pill spam) */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs">
+      {/* 2. Normal */}
+      <div className="bg-white border border-slate-200/90 border-t-4 border-t-emerald-500 rounded-xl p-5 shadow-xs hover:shadow-sm transition-shadow">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Normal
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Safe &amp; Stable
           </span>
-          <div className="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center text-slate-600">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+            <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span className="text-3xl font-bold font-mono text-slate-900 tabular-nums">
             {normalCount}
           </span>
-          <span className="text-xs text-slate-500">Patients</span>
+          <span className="text-xs font-semibold text-slate-500">Patients</span>
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-600">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          <span>Vitals within target limits</span>
+        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Vitals in safe range</span>
         </div>
       </div>
 
-      {/* 3. Caution (Soft amber background with crisp amber text) */}
-      <div className="bg-amber-50/40 border border-amber-200/80 rounded-xl p-4 shadow-xs">
+      {/* 3. Caution */}
+      <div className="bg-amber-50/40 border border-amber-200/90 border-t-4 border-t-amber-500 rounded-xl p-5 shadow-xs hover:shadow-sm transition-shadow">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-amber-800 uppercase tracking-wider">
-            Caution
+          <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+            Needs Check
           </span>
-          <div className="w-6 h-6 rounded-md bg-amber-100 text-amber-800 flex items-center justify-center">
-            <AlertTriangle className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+            <AlertTriangle className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold font-mono text-amber-900 tabular-nums">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span className="text-3xl font-bold font-mono text-amber-900 tabular-nums">
             {cautionCount}
           </span>
-          <span className="text-xs font-medium text-amber-700">Needs Review</span>
+          <span className="text-xs font-semibold text-amber-800">Attention</span>
         </div>
-        <div className="mt-1 text-[11px] text-amber-800 truncate font-medium">
+        <div className="mt-1.5 text-xs text-amber-900 truncate font-semibold">
           {cautionText}
         </div>
       </div>
 
       {/* 4. Danger / Critical */}
       <div
-        className={`rounded-xl p-4 shadow-xs border ${
+        className={`rounded-xl p-5 shadow-xs border border-t-4 transition-shadow hover:shadow-sm ${
           dangerCount > 0
-            ? "bg-rose-50 border-rose-200 text-rose-700"
-            : "bg-white border-slate-200/80 text-slate-900"
+            ? "bg-rose-50 border-rose-200 border-t-rose-600 text-rose-800"
+            : "bg-white border-slate-200/90 border-t-slate-300 text-slate-900"
         }`}
       >
         <div className="flex items-center justify-between">
           <span
-            className={`text-xs font-semibold uppercase tracking-wider ${
-              dangerCount > 0 ? "text-rose-700" : "text-slate-500"
+            className={`text-xs font-bold uppercase tracking-wider ${
+              dangerCount > 0 ? "text-rose-800" : "text-slate-600"
             }`}
           >
-            Danger
+            Urgent Help
           </span>
           <div
-            className={`w-6 h-6 rounded-md flex items-center justify-center ${
+            className={`w-7 h-7 rounded-lg flex items-center justify-center ${
               dangerCount > 0
                 ? "bg-rose-100 text-rose-700"
                 : "bg-slate-100 text-slate-500"
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
+        <div className="mt-2.5 flex items-baseline gap-2">
           <span
-            className={`text-2xl font-bold font-mono tabular-nums ${
+            className={`text-3xl font-bold font-mono tabular-nums ${
               dangerCount > 0 ? "text-rose-700" : "text-slate-900"
             }`}
           >
             {dangerCount}
           </span>
-          <span className="text-xs text-slate-500">Critical</span>
+          <span className="text-xs font-semibold text-slate-500">Emergency</span>
         </div>
-        <div className="mt-1 text-[11px] text-slate-500 truncate">
-          {dangerCount > 0 ? dangerText : "Zero active emergencies"}
+        <div className="mt-1.5 text-xs text-slate-600 font-medium truncate">
+          {dangerCount > 0 ? dangerText : "No urgent alarms"}
         </div>
       </div>
     </div>
@@ -2323,9 +2355,11 @@ const PatientOverviewCard = ({
     status: "Monitoring",
     lastUpdated: "2 min ago",
   },
+  clinicalIntel = null,
   onCallCaregiver,
   onClinicalExport,
 }) => {
+  const [isTransitMode, setIsTransitMode] = React.useState(false);
   const initials = patient.name
     ? patient.name
         .split(" ")
@@ -2335,18 +2369,18 @@ const PatientOverviewCard = ({
     : "AS";
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-xl p-5 shadow-xs mb-6">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:shadow-sm transition-shadow mb-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Left: Avatar + Identity + Location */}
-        <div className="flex items-start sm:items-center gap-3.5">
+        <div className="flex items-start sm:items-center gap-4">
           {/* Clinical Avatar Badge */}
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white font-bold text-base flex items-center justify-center shrink-0 shadow-xs border border-blue-400/20">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#103663] to-blue-700 text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-sm border border-blue-400/20">
             {initials}
           </div>
 
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
                 {patient.name}
               </h2>
               {patient.bedNumber && (
@@ -2414,6 +2448,19 @@ const PatientOverviewCard = ({
         {/* Right: Quick-Action Buttons */}
         <div className="flex items-center gap-2 sm:self-center shrink-0">
           <button
+            onClick={() => setIsTransitMode(!isTransitMode)}
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold transition-all shadow-2xs cursor-pointer ${
+              isTransitMode
+                ? "bg-indigo-600 text-white border-indigo-700"
+                : "border-slate-200/90 bg-white hover:bg-slate-50 text-slate-800 hover:border-slate-300"
+            }`}
+            title="Toggle In-Transit / Restroom Privacy Mode"
+          >
+            <span>🚶</span>
+            <span>{isTransitMode ? "In Restroom (Guarded)" : "Restroom / Transit"}</span>
+          </button>
+
+          <button
             onClick={onCallCaregiver}
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200/90 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs transition-colors cursor-pointer"
             title="Initiate Caregiver / Nurse Voice Link"
@@ -2432,6 +2479,56 @@ const PatientOverviewCard = ({
           </button>
         </div>
       </div>
+
+      {clinicalIntel && clinicalIntel.ews && (
+        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold border ${
+                clinicalIntel.ews.level === "high"
+                  ? "bg-rose-50 text-rose-800 border-rose-200"
+                  : clinicalIntel.ews.level === "medium"
+                  ? "bg-amber-50 text-amber-800 border-amber-200"
+                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
+              }`}
+            >
+              <span>EWS {clinicalIntel.ews.score}/{clinicalIntel.ews.maxScore}</span>
+              <span>•</span>
+              <span>{clinicalIntel.ews.label}</span>
+            </span>
+
+            {clinicalIntel.trends && (
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium border ${
+                  clinicalIntel.trends.status === "trending"
+                    ? "bg-amber-50/70 text-amber-900 border-amber-200"
+                    : "bg-slate-50 text-slate-700 border-slate-200"
+                }`}
+              >
+                <span>📈 {clinicalIntel.trends.summary}</span>
+              </span>
+            )}
+          </div>
+
+          {clinicalIntel.contextRisk && (
+            <div className="text-[11px] font-medium text-slate-600 flex items-center gap-1.5">
+              <span className="font-semibold text-slate-800">Context Fusion:</span>
+              <span>{clinicalIntel.contextRisk.headline}</span>
+            </div>
+          )}
+        </div>
+      )}
+
+      {isTransitMode && (
+        <div className="mt-3.5 p-3 bg-indigo-50/80 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse shrink-0" />
+            <span className="font-bold">In-Transit / Restroom Privacy Active:</span>
+            <span className="text-[11px] text-indigo-900">Overhead camera disengaged for privacy. Wearable 6-axis accelerometer &amp; pulse telemetry are actively protecting the patient.</span>
+          </div>
+          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-100 text-indigo-800 shrink-0">SOLO GUARDIAN</span>
+        </div>
+      )}
     </div>
   );
 };
@@ -2653,62 +2750,58 @@ const VitalSignsTable = ({ vitalsData }) => {
                   className="hover:bg-slate-50/70 transition-colors"
                 >
                   {/* Vital Name */}
-                  <td className="py-3 px-5">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-7 h-7 rounded-md bg-slate-100 flex items-center justify-center shrink-0">
+                  <td className="py-4 px-5">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0">
                         <Icon className={`w-4 h-4 ${row.iconColor}`} />
                       </div>
                       <div>
-                        <div className="font-semibold text-slate-900 text-sm">
+                        <div className="font-bold text-slate-900 text-sm">
                           {row.name}
                         </div>
-                        <span className="text-[10px] text-slate-400 font-mono font-medium">
+                        <span className="text-[11px] text-slate-500 font-mono font-medium">
                           {row.code}
                         </span>
                       </div>
                     </div>
                   </td>
 
-                  {/* Current Value & Target Range (Monospace/tabular nums to prevent shift) */}
-                  <td className="py-3 px-5">
+                  {/* Current Value & Target Range (Larger high-legibility numbers) */}
+                  <td className="py-4 px-5">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="font-mono text-base font-bold text-slate-900 tabular-nums">
+                      <span className="font-mono text-xl font-extrabold text-slate-900 tabular-nums">
                         {row.value}
                       </span>
-                      <span className="text-xs text-slate-500 font-medium">
+                      <span className="text-xs text-slate-600 font-semibold">
                         {row.unit}
                       </span>
                     </div>
-                    <div className="text-[11px] text-slate-400 font-normal">
-                      Target: {row.target}
+                    <div className="text-xs text-slate-500 font-medium mt-0.5">
+                      Safe Range: <span className="text-slate-700 font-semibold">{row.target}</span>
                     </div>
                   </td>
 
                   {/* Status Badge */}
-                  <td className="py-3 px-5">
+                  <td className="py-4 px-5">
                     {row.statusType === "offline" ? (
-                      /* Sensor offline / wearable disconnected: muted dashed badge */
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-500 border border-dashed border-slate-300">
-                        <Wifi className="w-3 h-3 text-slate-400 shrink-0" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-dashed border-slate-300">
+                        <Wifi className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                         <span>{row.statusLabel}</span>
                       </span>
                     ) : row.statusType === "caution" ? (
-                      /* Soft amber background with crisp amber text */
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                        <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
-                        <span>{row.statusLabel}</span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300/80 shadow-2xs">
+                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>Needs Check · {row.statusLabel}</span>
                       </span>
                     ) : row.statusType === "danger" ? (
-                      /* Soft rose background with bold red text */
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-                        <Activity className="w-3 h-3 text-rose-600 shrink-0" />
-                        <span>{row.statusLabel}</span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300 shadow-2xs">
+                        <Activity className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                        <span>Urgent · {row.statusLabel}</span>
                       </span>
                     ) : (
-                      /* Normal/Stable: neutral dark typography with subtle green indicator dot */
-                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-800">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0" />
-                        <span>{row.statusLabel}</span>
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50/70 text-emerald-800 border border-emerald-200/70">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                        <span>Safe · {row.statusLabel}</span>
                       </span>
                     )}
                   </td>
@@ -4503,12 +4596,15 @@ const ResidentCheckinModal = ({ isOpen, onClose, scenario, onEmergencyConfirmed,
 const SYSTEM_CAMERA_LABEL = /integrated|built[ -]?in|laptop|internal|facetime|computer|user facing|front|hd user|webcam|camera/i;
 const MOBILE_CAMERA_LABEL = /phone|mobile|android|iphone|droidcam|iriun|camo|ivcam|epoccam|continuity|phone link|link to windows|cross device|virtual camera/i;
 
-const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, activePatient }) => {
+const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, activePatient, clinicalIntel = null, vitals = null }) => {
   // 1. Unified Camera Source Abstraction ('LIVE_WEBCAM' | 'PRERECORDED_VIDEO' | 'RTSP_CAMERA')
   // Default to LIVE_WEBCAM so user can immediately verify YOLO and motion monitoring
   const [cameraSource, setCameraSource] = React.useState("LIVE_WEBCAM");
   const [viewMode, setViewMode] = React.useState("video"); // 'video' | 'radar'
   const [privacyRadarOnly, setPrivacyRadarOnly] = React.useState(false);
+  const [hybridPrivacyMode, setHybridPrivacyMode] = React.useState(true); // Option A default
+  const [manualStreamOverride, setManualStreamOverride] = React.useState(false);
+  const [transitRestroomMode, setTransitRestroomMode] = React.useState(false);
   const [hardwareStreamPaused, setHardwareStreamPaused] = React.useState(false);
   const [streamRetryKey, setStreamRetryKey] = React.useState(Date.now());
   const [customDemoVideoUrl, setCustomDemoVideoUrl] = React.useState("/videos/patient_bed_fall_demo.mp4");
@@ -6080,6 +6176,40 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
           </button>
 
           <button
+            onClick={() => setTransitRestroomMode(!transitRestroomMode)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-2xs ${
+              transitRestroomMode
+                ? "bg-indigo-600 text-white border-indigo-700 shadow-indigo-200"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+            title="Toggle In-Transit & Restroom Privacy Mode: Disengages camera stream while keeping wearable 6-axis IMU active"
+          >
+            <span>🚶</span>
+            <span>{transitRestroomMode ? "Transit Guard Active" : "Transit / Restroom"}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              const next = !hybridPrivacyMode;
+              setHybridPrivacyMode(next);
+              fetch("/api/camera-zones/privacy-mode", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mode: next ? "HYBRID_PRIVACY" : "ALWAYS_ON" }),
+              }).catch(() => {});
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-2xs ${
+              hybridPrivacyMode
+                ? "bg-slate-900 text-white border-slate-800"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+            title="Option A Hybrid Privacy: On-device fall/zone AI stays ON (0 video saved); live stream sleeps while vitals are normal and auto-wakes on alert"
+          >
+            <span>🛡️</span>
+            <span>{hybridPrivacyMode ? "Hybrid Privacy (Option A)" : "Always-On Stream"}</span>
+          </button>
+
+          <button
             onClick={() => setPrivacyRadarOnly(!privacyRadarOnly)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-2xs ${
               privacyRadarOnly
@@ -6093,6 +6223,61 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
           </button>
         </div>
       </div>
+
+      {/* Option A: Hybrid Privacy Camera Mode Status Banner */}
+      {hybridPrivacyMode && (() => {
+        const ewsLevel = clinicalIntel?.ews?.level || "low";
+        const camAlerts = clinicalIntel?.contextRisk?.cameraAlertCount || 0;
+        const autoWoken = ewsLevel === "medium" || ewsLevel === "high" || camAlerts > 0;
+        const activeStream = autoWoken || manualStreamOverride;
+        return (
+          <div className={`p-3.5 rounded-2xl shadow-xs border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+            autoWoken
+              ? "bg-rose-50 border-rose-200 text-rose-950"
+              : "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+          }`}>
+            <div className="flex items-center gap-2.5">
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${autoWoken ? "bg-rose-600 animate-ping" : "bg-emerald-600 animate-pulse"}`} />
+              <div className="text-xs">
+                <span className="font-bold mr-1.5">
+                  {autoWoken
+                    ? "Hybrid Privacy: AUTO-WOKEN BY ALERT"
+                    : activeStream
+                    ? "Hybrid Privacy: CAREGIVER CHECK-IN ACTIVE"
+                    : "Hybrid Privacy Standby (Option A):"}
+                </span>
+                <span>
+                  {autoWoken
+                    ? `Local fall AI + external stream active (${clinicalIntel?.contextRisk?.headline || "Abnormal vitals / room event"}).`
+                    : "Local on-device fall & zone AI is ON (zero video saved). External stream is sleeping while vitals & room are normal."}
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setManualStreamOverride(!manualStreamOverride)}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 shrink-0 cursor-pointer"
+            >
+              {manualStreamOverride ? "Return to Privacy Standby" : "Caregiver Peek"}
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Transit & Restroom Privacy Mode Notice */}
+      {transitRestroomMode && (
+        <div className="bg-indigo-900 text-white p-3.5 rounded-2xl shadow-sm border border-indigo-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0" />
+            <div className="text-xs">
+              <span className="font-bold text-sm block sm:inline mr-2">In-Transit / Restroom Privacy Mode:</span>
+              <span className="text-indigo-200">Bedside camera disengaged to protect privacy in restrooms or hallway transit. Continuous patient safety is maintained exclusively by the wearable 6-axis motion IMU &amp; BLE vitals.</span>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-indigo-800 border border-indigo-600 text-indigo-200 shrink-0">
+            WEARABLE SOLO GUARDIAN
+          </span>
+        </div>
+      )}
 
       {/* Three-Pillar Clinical Telemetry: Edge Intelligence, Camera Stream Ingestion & Patient Biomechanical Status */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -7388,6 +7573,29 @@ const VirtualWardView = ({
   const [selectedBedNumber, setSelectedBedNumber] = React.useState(null);
   const [intercomToast, setIntercomToast] = React.useState(null);
   const [chartTab, setChartTab] = React.useState("trends"); // "trends" | "news2" | "clinical"
+  const [transitBeds, setTransitBeds] = React.useState({});
+  const [transferModalBed, setTransferModalBed] = React.useState(null);
+  const [transferToast, setTransferToast] = React.useState(null);
+
+  const toggleTransitMode = (bedNum) => {
+    setTransitBeds((prev) => ({
+      ...prev,
+      [bedNum]: !prev[bedNum],
+    }));
+  };
+
+  const handleConfirmBedTransfer = (bed, newBedId, reason) => {
+    setTransferToast({
+      patient: bed.patient,
+      from: bed.bed,
+      to: newBedId,
+      reason,
+      time: new Date().toLocaleTimeString(),
+    });
+    setTimeout(() => {
+      setTransferToast(null);
+    }, 6000);
+  };
 
   // Secondary beds with stateful physiological micro-drift
   const [secondaryBeds, setSecondaryBeds] = React.useState([
@@ -8090,6 +8298,55 @@ const VirtualWardView = ({
         </div>
       </div>
 
+      {/* Transfer Toast Notification */}
+      {transferToast && (
+        <div className="bg-emerald-700 text-white p-4 rounded-xl shadow-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center gap-2.5 text-xs font-medium">
+            <CheckCircle2 className="w-5 h-5 text-emerald-200 shrink-0" />
+            <div>
+              <span className="font-bold text-sm">Bed Transfer Complete: </span>
+              <span>{transferToast.patient} transferred from {transferToast.from} to {transferToast.to}. Reason: {transferToast.reason}. Continuous telemetry &amp; NEWS2 trends preserved.</span>
+            </div>
+          </div>
+          <button
+            onClick={() => setTransferToast(null)}
+            className="p-1 hover:bg-emerald-800 rounded-md transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Older-Nurse Friendly One-Glance Ward Shift Summary Banner */}
+      <div className="bg-gradient-to-r from-[#103663] via-slate-900 to-slate-900 text-white p-5 rounded-2xl shadow-sm border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs uppercase tracking-wider font-bold text-sky-200">
+              Nurse Shift Summary · Ward A
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-white border border-white/15 font-mono">
+              4 Active Beds
+            </span>
+          </div>
+          <div className="flex items-center gap-3 mt-2 flex-wrap">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/80 text-emerald-200 text-xs font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{normalCount} Beds Stable &amp; Resting</span>
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-700/80 text-amber-200 text-xs font-bold">
+              <AlertTriangle className="w-4 h-4 text-amber-400" />
+              <span>{cautionDangerCount} Bed Needs Nurse Check</span>
+            </span>
+            <span className="text-xs text-slate-300 hidden lg:inline">
+              Shift Lead: <strong>Nurse Priya (Shift A)</strong> • Physician: <strong>Dr. A. Sen, MD</strong>
+            </span>
+          </div>
+        </div>
+        <div className="text-xs text-slate-200 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/15 shrink-0 max-w-xs">
+          <strong>Easy Guide:</strong> Press <strong>Restroom Mode</strong> when patient walks to washroom so wearable protects them privately.
+        </div>
+      </div>
+
       {/* Beds Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredBeds.map((bed) => {
@@ -8152,7 +8409,12 @@ const VirtualWardView = ({
                 </div>
 
                 {/* Status Badge */}
-                {isDanger ? (
+                {transitBeds[bed.bed] ? (
+                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-300 shrink-0 flex items-center gap-1.5 shadow-2xs">
+                    <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />
+                    <span>🚶 In Transit / Restroom</span>
+                  </span>
+                ) : isDanger ? (
                   <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0 flex items-center gap-1 animate-pulse">
                     <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                     <span>{bed.statusLabel}</span>
@@ -8169,6 +8431,17 @@ const VirtualWardView = ({
                   </span>
                 )}
               </div>
+
+              {/* Transit & Restroom Privacy Mode Notice */}
+              {transitBeds[bed.bed] && (
+                <div className="my-2.5 p-2 bg-indigo-50/80 border border-indigo-200 rounded-xl text-[11px] text-indigo-950 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                    <span>Camera Disengaged for Privacy • 6-Axis Motion IMU &amp; Heart Sentinel Active</span>
+                  </span>
+                  <span className="font-mono text-[9px] bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.5 rounded">SOLO GUARDIAN</span>
+                </div>
+              )}
 
               {/* Patient Diagnosis & Primary Physician */}
               <div className="my-3 flex items-center justify-between text-xs text-slate-600">
@@ -8316,7 +8589,27 @@ const VirtualWardView = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                   <span>{bed.nurse}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    onClick={() => toggleTransitMode(bed.bed)}
+                    className={`px-2 py-1.5 rounded-lg border text-xs font-bold transition-all flex items-center gap-1 ${
+                      transitBeds[bed.bed]
+                        ? "bg-indigo-600 text-white border-indigo-700 shadow-2xs"
+                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:border-slate-300"
+                    }`}
+                    title="Toggle In-Transit / Restroom Privacy Mode"
+                  >
+                    <span>🚶</span>
+                    <span>{transitBeds[bed.bed] ? "In Restroom" : "Restroom Mode"}</span>
+                  </button>
+                  <button
+                    onClick={() => setTransferModalBed(bed)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 font-semibold text-slate-700 hover:text-blue-700 transition-colors flex items-center gap-1 text-xs"
+                    title="Transfer patient to another bed or department"
+                  >
+                    <ArrowRightLeft className="w-3 h-3 text-blue-600" />
+                    <span>Transfer Bed</span>
+                  </button>
                   <button
                     onClick={() => handleTriggerIntercom(bed)}
                     className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 font-semibold text-slate-700 hover:text-blue-700 transition-colors flex items-center gap-1 text-xs"
@@ -8327,7 +8620,7 @@ const VirtualWardView = ({
                   </button>
                   <button
                     onClick={() => setSelectedBedNumber(bed.bed)}
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-all shadow-xs flex items-center gap-1 text-xs"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all shadow-xs flex items-center gap-1 text-xs"
                   >
                     <Activity className="w-3 h-3" />
                     <span>View Chart</span>
@@ -8971,6 +9264,13 @@ const VirtualWardView = ({
           </div>
         </div>
       )}
+      {/* Bed Transfer Modal */}
+      <BedTransferModal
+        isOpen={!!transferModalBed}
+        onClose={() => setTransferModalBed(null)}
+        bed={transferModalBed}
+        onConfirmTransfer={handleConfirmBedTransfer}
+      />
     </div>
   );
 };
@@ -11338,6 +11638,328 @@ const ReviewEscalationModal = ({
 };
 
 
+
+// =========================================================================
+// LOCAL WARD EDGE HUB MODAL (100% Offline Island Resilience & DPDP Compliance)
+// =========================================================================
+const LocalWardHubModal = ({ isOpen, onClose }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-xl w-full shadow-2xl animate-in zoom-in-95">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center justify-center font-bold">
+              <Server className="w-5 h-5 text-emerald-600" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900">
+                  Operating Mode: Local Ward Edge Hub
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 font-mono">
+                  ACTIVE • LAN ONLY
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                GB Pant Hospital, Ward A • 100% On-Premise Local Processing
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="my-4 space-y-3 text-xs text-slate-600">
+          <div className="p-3.5 bg-emerald-50/80 border border-emerald-200 rounded-xl flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-bold text-emerald-950 text-xs">
+                Zero Cloud Dependency — Runs on Low-Cost Ward Gateway
+              </div>
+              <div className="text-[11px] text-emerald-800 mt-0.5 leading-relaxed">
+                Arohasetu does not require high-bandwidth commercial cloud servers. It runs on a compact, affordable micro-hub (Raspberry Pi 5 / Ward Mini-PC, ~₹5,000–₹8,000) placed at the nurse station. All vitals scoring, cameras, and alarms process right inside the room.
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+              <div className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                <WifiOff className="w-4 h-4 text-blue-600" />
+                <span>100% Offline Island Resilience</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Engineered specifically for Andaman &amp; Nicobar where underwater fiber cables and cellular towers face weather cuts. The ward functions continuously with zero external internet.
+              </p>
+            </div>
+
+            <div className="p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
+              <div className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-indigo-600" />
+                <span>DPDP Act 2023 Compliant</span>
+              </div>
+              <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                Patient biometric data never leaks into third-party servers. All pose tracking and continuous vitals stay strictly within the hospital firewall, ensuring absolute privacy.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-[11px] text-blue-900 flex items-center gap-2">
+            <Info className="w-4 h-4 text-blue-600 shrink-0" />
+            <span>
+              <strong>ABDM / National Health Ready:</strong> When hospital network is available, encrypted FHIR/HL7 summaries can be pushed to Ayushman Bharat Digital Mission.
+            </span>
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+          >
+            Understood &amp; Close
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// =========================================================================
+// AUTONOMOUS SENTINEL VS MANUAL SOS MODAL (Rescue Mitra Differentiation)
+// =========================================================================
+const AutonomousVsSosModal = ({ isOpen, onClose }) => {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-2xl w-full shadow-2xl animate-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 border border-amber-200/80 flex items-center justify-center font-bold">
+              <Zap className="w-5 h-5 text-amber-600" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-slate-900">
+                  Autonomous Sentinel vs. Manual SOS Panic Buttons
+                </h3>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 font-mono">
+                  COMPETITIVE DEFENSE
+                </span>
+              </div>
+              <p className="text-xs text-slate-500">
+                Why Proactive Clinical Monitoring Beats Reactive Panic Buttons (Rescue Mitra Comparison)
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="my-4 space-y-3.5">
+          {/* Core Fatal Flaw Callout */}
+          <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-950">
+            <div className="font-bold text-xs text-rose-900 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>The Fatal Flaw of Manual SOS (Panic Button Apps like Rescue Mitra):</span>
+            </div>
+            <p className="mt-1.5 text-[11px] text-rose-900 leading-relaxed font-medium">
+              In <strong>85% of critical patient collapses</strong> (acute ischemic stroke, sudden cardiac arrest, asphyxiation, diabetic coma, or head-strike fall knockout), the patient is <strong>knocked unconscious or paralyzed</strong>. An unconscious person <em>cannot reach a phone or press a button</em>. Rescue Mitra leaves them stranded.
+            </p>
+          </div>
+
+          {/* Comparison Table */}
+          <div className="overflow-x-auto border border-slate-200 rounded-xl">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th className="p-2.5">Evaluation Parameter</th>
+                  <th className="p-2.5 text-slate-500">Rescue Mitra (Competitor)</th>
+                  <th className="p-2.5 text-blue-700 bg-blue-50/50">Arohasetu (Our Project)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-[11px]">
+                <tr>
+                  <td className="p-2.5 font-semibold text-slate-900">Emergency Trigger</td>
+                  <td className="p-2.5 text-slate-600">Manual button press by victim</td>
+                  <td className="p-2.5 font-bold text-emerald-700 bg-blue-50/20">100% Autonomous — Zero human action needed</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-semibold text-slate-900">Unconscious / Paralysis Event</td>
+                  <td className="p-2.5 text-rose-600 font-bold">❌ Total Failure (Cannot press button)</td>
+                  <td className="p-2.5 font-bold text-emerald-700 bg-blue-50/20">✅ Instant Alert (Vitals &amp; Kinematics Sentinel)</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-semibold text-slate-900">Clinical Deterioration (NEWS2)</td>
+                  <td className="p-2.5 text-slate-400">None (Blind to internal vitals)</td>
+                  <td className="p-2.5 font-bold text-blue-700 bg-blue-50/20">Royal College of Physicians NEWS2 Score (0–20)</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-semibold text-slate-900">Bed-Fall Kinematics &amp; Long-Lie</td>
+                  <td className="p-2.5 text-slate-400">None (Requires phone in hand)</td>
+                  <td className="p-2.5 font-bold text-blue-700 bg-blue-50/20">Optical Sentinel + Wearable 6-Axis Motion IMU</td>
+                </tr>
+                <tr>
+                  <td className="p-2.5 font-semibold text-slate-900">Hospital Ward Integration</td>
+                  <td className="p-2.5 text-slate-400">Consumer outdoor SOS only</td>
+                  <td className="p-2.5 font-bold text-blue-700 bg-blue-50/20">Virtual Ward Multi-Bed Nurse Station Console</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px] text-slate-700">
+            <span className="font-bold text-slate-900">Key Takeaway for Evaluators: </span>
+            Arohasetu does not wait for a disaster and hope someone is awake to press a button; it proactively prevents death by continuous physiological telemetry and autonomous computer vision.
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-slate-100 flex justify-end">
+          <button
+            onClick={onClose}
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer"
+          >
+            Close Comparison
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// =========================================================================
+// INPATIENT BED TRANSFER MODAL (Hospital Ward Handover & Mobility Workflow)
+// =========================================================================
+const BedTransferModal = ({ isOpen, onClose, bed, onConfirmTransfer }) => {
+  const [targetBed, setTargetBed] = React.useState("Bed 104");
+  const [reason, setReason] = React.useState("Step-down transfer to cardiac telemetry");
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+
+  if (!isOpen || !bed) return null;
+
+  const availableDestinations = [
+    { id: "Bed 101", label: "Bed 101 — Post-Stroke Ward A" },
+    { id: "Bed 102", label: "Bed 102 — Glycemic Watch Unit" },
+    { id: "Bed 103", label: "Bed 103 — Surgical Recovery B" },
+    { id: "Bed 104", label: "Bed 104 — Cardiology Telemetry Unit" },
+    { id: "ICU-StepDown", label: "ICU Step-Down Unit (Bed 201)" },
+    { id: "Radiology", label: "Radiology / CT Suite (In-Transit Mode)" },
+    { id: "Home-Ward", label: "Discharge to Home Virtual Ward (Little Andaman)" },
+  ].filter((d) => d.id !== bed.bed);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setTimeout(() => {
+      if (onConfirmTransfer) {
+        onConfirmTransfer(bed, targetBed, reason);
+      }
+      setIsSubmitting(false);
+      onClose();
+    }, 600);
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in zoom-in-95">
+        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 border border-blue-200/80 flex items-center justify-center font-bold">
+              <ArrowRightLeft className="w-5 h-5 text-blue-600" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-slate-900">
+                Transfer Inpatient Bed
+              </h3>
+              <p className="text-xs text-slate-500">
+                {bed.patient} ({bed.bed} • {bed.age}{bed.gender})
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={onClose}
+            className="p-1 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="my-4 space-y-3.5 text-xs">
+          <div>
+            <label className="block font-bold text-slate-800 mb-1">
+              Select Destination Bed / Department:
+            </label>
+            <select
+              value={targetBed}
+              onChange={(e) => setTargetBed(e.target.value)}
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 font-medium focus:bg-white focus:border-blue-500 focus:outline-none"
+            >
+              {availableDestinations.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block font-bold text-slate-800 mb-1">
+              Transfer Reason / Clinical Indication:
+            </label>
+            <input
+              type="text"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder="e.g., Transfer for Holter monitoring or step-down recovery"
+              className="w-full p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 focus:bg-white focus:border-blue-500 focus:outline-none"
+            />
+          </div>
+
+          <div className="p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-[11px] text-blue-900">
+            <span className="font-bold">Seamless Handover:</span> Patient wearable telemetry will automatically re-bind to the destination gateway. Active NEWS2 history and vitals trend remain intact.
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-3.5 py-2 text-slate-600 hover:bg-slate-100 rounded-xl font-bold transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5"
+            >
+              {isSubmitting ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span>Transferring...</span>
+                </>
+              ) : (
+                <>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Confirm Bed Transfer</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
 // --- END: prototype\public\src\components\Modals.jsx ---
 
 // --- START: prototype\public\src\components\LoginModal.jsx ---
@@ -12437,6 +13059,7 @@ const App = () => {
   const [emergencyModalOpen, setEmergencyModalOpen] = React.useState(false);
 
   // Vitals & Telemetry State
+  const [clinicalIntel, setClinicalIntel] = React.useState(null);
   const [vitals, setVitals] = React.useState({
     hr: 85,
     spo2: 97.7,
@@ -12727,6 +13350,12 @@ const App = () => {
                 const effTemp = isMetricOffline("temp") ? null : (sv.temp !== undefined ? sv.temp : null);
                 const effGlucose = isMetricOffline("glucose") ? null : (sv.glucose !== undefined ? sv.glucose : null);
 
+                setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
                 setVitals((prev) => ({
                   ...prev,
                   hr: isMetricOffline("hr") ? null : (bluetoothHrRef.current ?? (sv.hr !== undefined ? sv.hr : prev.hr)),
@@ -13710,6 +14339,7 @@ const App = () => {
                             : "Monitoring Nominal",
                         lastUpdated: secondsAgo === 0 ? "Just now (Live BLE)" : `${secondsAgo}s ago`,
                       }}
+                      clinicalIntel={clinicalIntel}
                       onCallCaregiver={() => setCallModalOpen(true)}
                       onClinicalExport={() => setExportModalOpen(true)}
                     />
@@ -13762,14 +14392,34 @@ const App = () => {
           {/* Dedicated "Camera Zones" Route */}
           {activeTab === "camera" && (
             <CameraZonesView
+              clinicalIntel={clinicalIntel}
+              vitals={vitals}
               onTriggerAlert={(alertOrActive) => {
                 if (typeof alertOrActive === "object" && alertOrActive !== null) {
                   setDemoAlerts((prev) => [alertOrActive, ...prev.slice(0, 7)]);
-                  setVitals((prev) => ({ ...prev, bpSys: 154 }));
+                  setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
+                setVitals((prev) => ({ ...prev, bpSys: 154 }));
                 } else if (alertOrActive) {
-                  setVitals((prev) => ({ ...prev, bpSys: 154 }));
+                  setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
+                setVitals((prev) => ({ ...prev, bpSys: 154 }));
                 } else {
-                  setVitals((prev) => ({ ...prev, bpSys: 149 }));
+                  setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
+                setVitals((prev) => ({ ...prev, bpSys: 149 }));
                 }
               }}
               onTriggerVerification={handleOpenCheckin}

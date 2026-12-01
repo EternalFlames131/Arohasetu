@@ -939,6 +939,7 @@ const App = () => {
   const [emergencyModalOpen, setEmergencyModalOpen] = React.useState(false);
 
   // Vitals & Telemetry State
+  const [clinicalIntel, setClinicalIntel] = React.useState(null);
   const [vitals, setVitals] = React.useState({
     hr: 85,
     spo2: 97.7,
@@ -1229,6 +1230,12 @@ const App = () => {
                 const effTemp = isMetricOffline("temp") ? null : (sv.temp !== undefined ? sv.temp : null);
                 const effGlucose = isMetricOffline("glucose") ? null : (sv.glucose !== undefined ? sv.glucose : null);
 
+                setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
                 setVitals((prev) => ({
                   ...prev,
                   hr: isMetricOffline("hr") ? null : (bluetoothHrRef.current ?? (sv.hr !== undefined ? sv.hr : prev.hr)),
@@ -2212,6 +2219,7 @@ const App = () => {
                             : "Monitoring Nominal",
                         lastUpdated: secondsAgo === 0 ? "Just now (Live BLE)" : `${secondsAgo}s ago`,
                       }}
+                      clinicalIntel={clinicalIntel}
                       onCallCaregiver={() => setCallModalOpen(true)}
                       onClinicalExport={() => setExportModalOpen(true)}
                     />
@@ -2264,14 +2272,34 @@ const App = () => {
           {/* Dedicated "Camera Zones" Route */}
           {activeTab === "camera" && (
             <CameraZonesView
+              clinicalIntel={clinicalIntel}
+              vitals={vitals}
               onTriggerAlert={(alertOrActive) => {
                 if (typeof alertOrActive === "object" && alertOrActive !== null) {
                   setDemoAlerts((prev) => [alertOrActive, ...prev.slice(0, 7)]);
-                  setVitals((prev) => ({ ...prev, bpSys: 154 }));
+                  setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
+                setVitals((prev) => ({ ...prev, bpSys: 154 }));
                 } else if (alertOrActive) {
-                  setVitals((prev) => ({ ...prev, bpSys: 154 }));
+                  setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
+                setVitals((prev) => ({ ...prev, bpSys: 154 }));
                 } else {
-                  setVitals((prev) => ({ ...prev, bpSys: 149 }));
+                  setClinicalIntel({
+                  ews: matching.ews || null,
+                  trends: matching.trends || null,
+                  baselineDeviation: matching.baselineDeviation || null,
+                  contextRisk: matching.contextRisk || null,
+                });
+                setVitals((prev) => ({ ...prev, bpSys: 149 }));
                 }
               }}
               onTriggerVerification={handleOpenCheckin}

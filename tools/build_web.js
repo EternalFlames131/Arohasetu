@@ -262,7 +262,7 @@ const indexHtmlContent = `<!DOCTYPE html>
   </script>
 
   <!-- Arohasetu Precompiled Production Bundle (Instant startup, 0ms latency) -->
-  <script src="/bundle.js"></script>
+  <script src="/bundle.js?v=2.2"></script>
 
 </body>
 </html>

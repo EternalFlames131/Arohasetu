@@ -10,110 +10,110 @@ const TriageMetricStrip = ({
   dangerText = "Emergency escalation armed",
 }) => {
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-6">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
       {/* 1. Patients Monitored */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs">
+      <div className="bg-white border border-slate-200/90 border-t-4 border-t-blue-600 rounded-xl p-5 shadow-xs hover:shadow-sm transition-shadow">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Patients Monitored
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Patients Active
           </span>
-          <div className="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center text-slate-600">
-            <User className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600">
+            <User className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span className="text-3xl font-bold font-mono text-slate-900 tabular-nums">
             {patientsCount}
           </span>
-          <span className="text-xs text-slate-500">Active</span>
+          <span className="text-xs font-semibold text-slate-500">Under Care</span>
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-500">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-          <span>Continuous Bio-Telemetry</span>
+        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 font-medium">
+          <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+          <span>24/7 Auto-Check On</span>
         </div>
       </div>
 
-      {/* 2. Normal (Neutral dark typography with subtle green indicator dot, NO heavy green pill spam) */}
-      <div className="bg-white border border-slate-200/80 rounded-xl p-4 shadow-xs">
+      {/* 2. Normal */}
+      <div className="bg-white border border-slate-200/90 border-t-4 border-t-emerald-500 rounded-xl p-5 shadow-xs hover:shadow-sm transition-shadow">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-            Normal
+          <span className="text-xs font-bold text-slate-600 uppercase tracking-wider">
+            Safe &amp; Stable
           </span>
-          <div className="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center text-slate-600">
-            <CheckCircle2 className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+            <CheckCircle2 className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold font-mono text-slate-900 tabular-nums">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span className="text-3xl font-bold font-mono text-slate-900 tabular-nums">
             {normalCount}
           </span>
-          <span className="text-xs text-slate-500">Patients</span>
+          <span className="text-xs font-semibold text-slate-500">Patients</span>
         </div>
-        <div className="mt-1 flex items-center gap-1.5 text-[11px] text-slate-600">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-          <span>Vitals within target limits</span>
+        <div className="mt-1.5 flex items-center gap-1.5 text-xs text-emerald-700 font-medium">
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
+          <span>Vitals in safe range</span>
         </div>
       </div>
 
-      {/* 3. Caution (Soft amber background with crisp amber text) */}
-      <div className="bg-amber-50/40 border border-amber-200/80 rounded-xl p-4 shadow-xs">
+      {/* 3. Caution */}
+      <div className="bg-amber-50/40 border border-amber-200/90 border-t-4 border-t-amber-500 rounded-xl p-5 shadow-xs hover:shadow-sm transition-shadow">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-amber-800 uppercase tracking-wider">
-            Caution
+          <span className="text-xs font-bold text-amber-900 uppercase tracking-wider">
+            Needs Check
           </span>
-          <div className="w-6 h-6 rounded-md bg-amber-100 text-amber-800 flex items-center justify-center">
-            <AlertTriangle className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+            <AlertTriangle className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-2xl font-bold font-mono text-amber-900 tabular-nums">
+        <div className="mt-2.5 flex items-baseline gap-2">
+          <span className="text-3xl font-bold font-mono text-amber-900 tabular-nums">
             {cautionCount}
           </span>
-          <span className="text-xs font-medium text-amber-700">Needs Review</span>
+          <span className="text-xs font-semibold text-amber-800">Attention</span>
         </div>
-        <div className="mt-1 text-[11px] text-amber-800 truncate font-medium">
+        <div className="mt-1.5 text-xs text-amber-900 truncate font-semibold">
           {cautionText}
         </div>
       </div>
 
       {/* 4. Danger / Critical */}
       <div
-        className={`rounded-xl p-4 shadow-xs border ${
+        className={`rounded-xl p-5 shadow-xs border border-t-4 transition-shadow hover:shadow-sm ${
           dangerCount > 0
-            ? "bg-rose-50 border-rose-200 text-rose-700"
-            : "bg-white border-slate-200/80 text-slate-900"
+            ? "bg-rose-50 border-rose-200 border-t-rose-600 text-rose-800"
+            : "bg-white border-slate-200/90 border-t-slate-300 text-slate-900"
         }`}
       >
         <div className="flex items-center justify-between">
           <span
-            className={`text-xs font-semibold uppercase tracking-wider ${
-              dangerCount > 0 ? "text-rose-700" : "text-slate-500"
+            className={`text-xs font-bold uppercase tracking-wider ${
+              dangerCount > 0 ? "text-rose-800" : "text-slate-600"
             }`}
           >
-            Danger
+            Urgent Help
           </span>
           <div
-            className={`w-6 h-6 rounded-md flex items-center justify-center ${
+            className={`w-7 h-7 rounded-lg flex items-center justify-center ${
               dangerCount > 0
                 ? "bg-rose-100 text-rose-700"
                 : "bg-slate-100 text-slate-500"
             }`}
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="w-4 h-4" />
           </div>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
+        <div className="mt-2.5 flex items-baseline gap-2">
           <span
-            className={`text-2xl font-bold font-mono tabular-nums ${
+            className={`text-3xl font-bold font-mono tabular-nums ${
               dangerCount > 0 ? "text-rose-700" : "text-slate-900"
             }`}
           >
             {dangerCount}
           </span>
-          <span className="text-xs text-slate-500">Critical</span>
+          <span className="text-xs font-semibold text-slate-500">Emergency</span>
         </div>
-        <div className="mt-1 text-[11px] text-slate-500 truncate">
-          {dangerCount > 0 ? dangerText : "Zero active emergencies"}
+        <div className="mt-1.5 text-xs text-slate-600 font-medium truncate">
+          {dangerCount > 0 ? dangerText : "No urgent alarms"}
         </div>
       </div>
     </div>

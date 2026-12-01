@@ -28,6 +28,29 @@ const VirtualWardView = ({
   const [selectedBedNumber, setSelectedBedNumber] = React.useState(null);
   const [intercomToast, setIntercomToast] = React.useState(null);
   const [chartTab, setChartTab] = React.useState("trends"); // "trends" | "news2" | "clinical"
+  const [transitBeds, setTransitBeds] = React.useState({});
+  const [transferModalBed, setTransferModalBed] = React.useState(null);
+  const [transferToast, setTransferToast] = React.useState(null);
+
+  const toggleTransitMode = (bedNum) => {
+    setTransitBeds((prev) => ({
+      ...prev,
+      [bedNum]: !prev[bedNum],
+    }));
+  };
+
+  const handleConfirmBedTransfer = (bed, newBedId, reason) => {
+    setTransferToast({
+      patient: bed.patient,
+      from: bed.bed,
+      to: newBedId,
+      reason,
+      time: new Date().toLocaleTimeString(),
+    });
+    setTimeout(() => {
+      setTransferToast(null);
+    }, 6000);
+  };
 
   // Secondary beds with stateful physiological micro-drift
   const [secondaryBeds, setSecondaryBeds] = React.useState([
@@ -730,6 +753,55 @@ const VirtualWardView = ({
         </div>
       </div>
 
+      {/* Transfer Toast Notification */}
+      {transferToast && (
+        <div className="bg-emerald-700 text-white p-4 rounded-xl shadow-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center gap-2.5 text-xs font-medium">
+            <CheckCircle2 className="w-5 h-5 text-emerald-200 shrink-0" />
+            <div>
+              <span className="font-bold text-sm">Bed Transfer Complete: </span>
+              <span>{transferToast.patient} transferred from {transferToast.from} to {transferToast.to}. Reason: {transferToast.reason}. Continuous telemetry &amp; NEWS2 trends preserved.</span>
+            </div>
+          </div>
+          <button
+            onClick={() => setTransferToast(null)}
+            className="p-1 hover:bg-emerald-800 rounded-md transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Older-Nurse Friendly One-Glance Ward Shift Summary Banner */}
+      <div className="bg-gradient-to-r from-[#103663] via-slate-900 to-slate-900 text-white p-5 rounded-2xl shadow-sm border border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs uppercase tracking-wider font-bold text-sky-200">
+              Nurse Shift Summary · Ward A
+            </span>
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 text-white border border-white/15 font-mono">
+              4 Active Beds
+            </span>
+          </div>
+          <div className="flex items-center gap-3 mt-2 flex-wrap">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-950/80 border border-emerald-700/80 text-emerald-200 text-xs font-bold">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{normalCount} Beds Stable &amp; Resting</span>
+            </span>
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-950/80 border border-amber-700/80 text-amber-200 text-xs font-bold">
+              <AlertTriangle className="w-4 h-4 text-amber-400" />
+              <span>{cautionDangerCount} Bed Needs Nurse Check</span>
+            </span>
+            <span className="text-xs text-slate-300 hidden lg:inline">
+              Shift Lead: <strong>Nurse Priya (Shift A)</strong> • Physician: <strong>Dr. A. Sen, MD</strong>
+            </span>
+          </div>
+        </div>
+        <div className="text-xs text-slate-200 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/15 shrink-0 max-w-xs">
+          <strong>Easy Guide:</strong> Press <strong>Restroom Mode</strong> when patient walks to washroom so wearable protects them privately.
+        </div>
+      </div>
+
       {/* Beds Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredBeds.map((bed) => {
@@ -792,7 +864,12 @@ const VirtualWardView = ({
                 </div>
 
                 {/* Status Badge */}
-                {isDanger ? (
+                {transitBeds[bed.bed] ? (
+                  <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-300 shrink-0 flex items-center gap-1.5 shadow-2xs">
+                    <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse" />
+                    <span>🚶 In Transit / Restroom</span>
+                  </span>
+                ) : isDanger ? (
                   <span className="px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200 shrink-0 flex items-center gap-1 animate-pulse">
                     <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                     <span>{bed.statusLabel}</span>
@@ -809,6 +886,17 @@ const VirtualWardView = ({
                   </span>
                 )}
               </div>
+
+              {/* Transit & Restroom Privacy Mode Notice */}
+              {transitBeds[bed.bed] && (
+                <div className="my-2.5 p-2 bg-indigo-50/80 border border-indigo-200 rounded-xl text-[11px] text-indigo-950 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <ShieldCheck className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
+                    <span>Camera Disengaged for Privacy • 6-Axis Motion IMU &amp; Heart Sentinel Active</span>
+                  </span>
+                  <span className="font-mono text-[9px] bg-indigo-100 text-indigo-800 font-bold px-1.5 py-0.5 rounded">SOLO GUARDIAN</span>
+                </div>
+              )}
 
               {/* Patient Diagnosis & Primary Physician */}
               <div className="my-3 flex items-center justify-between text-xs text-slate-600">
@@ -956,7 +1044,27 @@ const VirtualWardView = ({
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
                   <span>{bed.nurse}</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <button
+                    onClick={() => toggleTransitMode(bed.bed)}
+                    className={`px-2 py-1.5 rounded-lg border text-xs font-bold transition-all flex items-center gap-1 ${
+                      transitBeds[bed.bed]
+                        ? "bg-indigo-600 text-white border-indigo-700 shadow-2xs"
+                        : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:border-slate-300"
+                    }`}
+                    title="Toggle In-Transit / Restroom Privacy Mode"
+                  >
+                    <span>🚶</span>
+                    <span>{transitBeds[bed.bed] ? "In Restroom" : "Restroom Mode"}</span>
+                  </button>
+                  <button
+                    onClick={() => setTransferModalBed(bed)}
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 font-semibold text-slate-700 hover:text-blue-700 transition-colors flex items-center gap-1 text-xs"
+                    title="Transfer patient to another bed or department"
+                  >
+                    <ArrowRightLeft className="w-3 h-3 text-blue-600" />
+                    <span>Transfer Bed</span>
+                  </button>
                   <button
                     onClick={() => handleTriggerIntercom(bed)}
                     className="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 font-semibold text-slate-700 hover:text-blue-700 transition-colors flex items-center gap-1 text-xs"
@@ -967,7 +1075,7 @@ const VirtualWardView = ({
                   </button>
                   <button
                     onClick={() => setSelectedBedNumber(bed.bed)}
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold transition-all shadow-xs flex items-center gap-1 text-xs"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all shadow-xs flex items-center gap-1 text-xs"
                   >
                     <Activity className="w-3 h-3" />
                     <span>View Chart</span>
@@ -1611,6 +1719,13 @@ const VirtualWardView = ({
           </div>
         </div>
       )}
+      {/* Bed Transfer Modal */}
+      <BedTransferModal
+        isOpen={!!transferModalBed}
+        onClose={() => setTransferModalBed(null)}
+        bed={transferModalBed}
+        onConfirmTransfer={handleConfirmBedTransfer}
+      />
     </div>
   );
 };

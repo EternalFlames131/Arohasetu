@@ -23,10 +23,18 @@ const express = require("express");
 const cors = require("cors");
 
 const { generateVitals, hash01, SLOT_MS } = require("./simulator");
-const { vitalsReport, dangerLabels, confirmedDangerLabels } = require("./rules");
+const {
+  vitalsReport,
+  dangerLabels,
+  confirmedDangerLabels,
+  baselineDeviation,
+  computeVitalTrends,
+  computeEarlyWarningScore,
+  computeContextFusion,
+} = require("./rules");
 const { AuthStore } = require("./auth");
 const { MedicationStore } = require("./medications");
-const { cameraZones, deriveCameraEvents, liveFrame } = require("./camerazone");
+const { cameraZones, deriveCameraEvents, liveFrame, evaluateHybridPrivacyState } = require("./camerazone");
 const {
   validateVitals, overallConfidence, recordHeartbeat,
   checkSensorHealth, auditEvent, getAuditLog,
@@ -596,11 +604,74 @@ function callsFor(user, now) {
   return alerts.slice(0, 3).map((a) => callForAlert(a, now)).filter((c) => ids.has(c.patientId));
 }
 
+let hybridCameraMode = "HYBRID_PRIVACY"; // Option A default: local AI ON, external stream OFF until alert
+
+function enrichPatientClinicalIntelligence(p, snap, now) {
+  const report = vitalsReport(p, snap.vitals);
+  const historySnaps = [20, 10, 5].map((minsAgo) => {
+    const t = now - minsAgo * 60000;
+    return { at: t, vitals: generateVitals(p, t).vitals };
+  });
+  historySnaps.push({ at: now, vitals: snap.vitals });
+
+  const trends = computeVitalTrends(historySnaps);
+  const dev = baselineDeviation(p, snap.vitals);
+  const ews = computeEarlyWarningScore(p, snap.vitals, trends);
+
+  const patientMeds = meds.list().filter((m) => m.patientId === p.id && m.active);
+  const todayStr = new Date(now).toISOString().slice(0, 10);
+  const takenIds = new Set(
+    (meds.data?.log || [])
+      .filter((l) => String(l.time || "").startsWith(todayStr))
+      .map((l) => l.medId)
+  );
+  const nowHm = `${String(new Date(now).getHours()).padStart(2, "0")}:${String(new Date(now).getMinutes()).padStart(2, "0")}`;
+  const missedMeds = patientMeds.filter((m) =>
+    (m.times || []).some((t) => t < nowHm) && !takenIds.has(m.id)
+  );
+  const camEvents = deriveCameraEvents(now).filter(
+    (e) => e.patientId === p.id && (now - e.at) < 30 * 60000
+  );
+
+  const contextRisk = computeContextFusion({
+    patient: p,
+    vitals: snap.vitals,
+    report,
+    ews,
+    trends,
+    missedMeds,
+    cameraEvents: camEvents,
+  });
+
+  return { report, baselineDeviation: dev, trends, ews, contextRisk };
+}
+
 function cameraFor(user, now) {
   const ids = ownPatientIds(user);
+  const events = deriveCameraEvents(now).filter((e) => ids.has(e.patientId)).slice(0, 12);
+  const recentEvents = events.filter((e) => (now - e.at) < 15 * 60000);
+  const zones = cameraZones
+    .filter((z) => ids.has(z.patientId))
+    .map((z) => {
+      const p = patients.find((x) => x.id === z.patientId);
+      const snap = p ? snapshotFor(p, now) : null;
+      const intel = p && snap ? enrichPatientClinicalIntelligence(p, snap, now) : null;
+      const hasVitalAlert = intel
+        ? Object.values(intel.report).some((v) => v && typeof v === "object" && (v.status === "danger" || v.status === "caution"))
+        : false;
+      const hybridPrivacy = evaluateHybridPrivacyState({
+        zone: z,
+        ewsLevel: intel?.ews?.level || "low",
+        hasVitalAlert,
+        cameraEvents: recentEvents,
+        mode: hybridCameraMode,
+      });
+      return { ...z, hybridPrivacy };
+    });
   return {
-    zones: cameraZones.filter((z) => ids.has(z.patientId)),
-    events: deriveCameraEvents(now).filter((e) => ids.has(e.patientId)).slice(0, 12),
+    mode: hybridCameraMode,
+    zones,
+    events,
   };
 }
 
@@ -652,7 +723,8 @@ app.get("/api/vitals", requireAuth, (req, res) => {
     lastSynced: simState.globalConnectivity === "interrupted" ? simState.connectivityInterruptedAt : now,
     patients: ownPatients(req.user).map((p) => {
       const snap = snapshotFor(p, now);
-      return { ...snap, report: vitalsReport(p, snap.vitals) };
+      const intel = enrichPatientClinicalIntelligence(p, snap, now);
+      return { ...snap, ...intel };
     }),
   });
 });
@@ -853,16 +925,40 @@ app.get("/api/camera-zones", requireAuth, (req, res) => {
   res.json(cameraFor(req.user, Date.now()));
 });
 
+app.post("/api/camera-zones/privacy-mode", requireAuth, (req, res) => {
+  const mode = req.body?.mode === "ALWAYS_ON" ? "ALWAYS_ON" : "HYBRID_PRIVACY";
+  hybridCameraMode = mode;
+  res.json({ ok: true, mode });
+});
+
 app.get("/api/camera-zones/:id/live", requireAuth, (req, res) => {
+  const now = Date.now();
   const ids = ownPatientIds(req.user);
   const zone = cameraZones.find((z) => z.id === req.params.id);
   if (!zone || !ids.has(zone.patientId)) return res.status(404).json({ error: "not_found" });
+  const p = patients.find((x) => x.id === zone.patientId);
+  const snap = p ? snapshotFor(p, now) : null;
+  const intel = p && snap ? enrichPatientClinicalIntelligence(p, snap, now) : null;
+  const hasVitalAlert = intel
+    ? Object.values(intel.report).some((v) => v && typeof v === "object" && (v.status === "danger" || v.status === "caution"))
+    : false;
+  const recentEvents = deriveCameraEvents(now).filter((e) => e.patientId === zone.patientId && (now - e.at) < 15 * 60000);
+  const hybridPrivacy = evaluateHybridPrivacyState({
+    zone,
+    ewsLevel: intel?.ews?.level || "low",
+    hasVitalAlert,
+    cameraEvents: recentEvents,
+    mode: req.query.override === "1" ? "ALWAYS_ON" : hybridCameraMode,
+  });
   res.json({
     connected: true,
     simulated: true,
     zone: { id: zone.id, name: zone.name, patientName: patientName(zone.patientId) },
-    frame: liveFrame(zone.id),
-    note: "Simulated live preview. On-device Prajñā only — no video is recorded or stored.",
+    hybridPrivacy,
+    frame: hybridPrivacy.streamActive ? liveFrame(zone.id, now) : null,
+    note: hybridPrivacy.streamActive
+      ? "Hybrid Privacy: Stream active due to clinical/camera trigger (or caregiver override). Zero video stored."
+      : "Hybrid Privacy Standby: On-device fall/zone detection ON; live stream sleeping while vitals & room are normal.",
   });
 });
 

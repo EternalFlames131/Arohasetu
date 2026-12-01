@@ -82,4 +82,47 @@ function liveFrame(zoneId, nowMs = Date.now()) {
   };
 }
 
-module.exports = { cameraZones: ZONES, deriveCameraEvents, liveFrame, CAM_SLOT_MS, hash01 };
+/**
+ * Option A: Hybrid Privacy Camera Mode
+ * Local on-device detection stays ON (zero video stored/streamed).
+ * External live video stream stays OFF (PRIVACY_STANDBY) while vitals, EWS, and
+ * room events are normal, and auto-activates when vitals/EWS or camera mishap triggers.
+ */
+function evaluateHybridPrivacyState({ zone, ewsLevel = "low", hasVitalAlert = false, cameraEvents = [], mode = "HYBRID_PRIVACY" }) {
+  const activeCamEvent = (cameraEvents || []).find(
+    (e) => e.zoneId === zone.id || e.patientId === zone.patientId
+  );
+  const triggeredByVitals = hasVitalAlert || ewsLevel === "medium" || ewsLevel === "high";
+  const triggeredByCamera = Boolean(activeCamEvent);
+  const streamActive = mode === "ALWAYS_ON" || triggeredByVitals || triggeredByCamera;
+
+  let triggerReason = "Vitals & room normal — live video stream sleeping for privacy";
+  if (mode === "ALWAYS_ON") {
+    triggerReason = "Always-On monitoring mode selected by caregiver";
+  } else if (triggeredByVitals && triggeredByCamera) {
+    triggerReason = `Auto-activated: Abnormal vitals + ${activeCamEvent.kind.replace(/_/g, " ")}`;
+  } else if (triggeredByVitals) {
+    triggerReason = "Auto-activated: Abnormal vitals / Early Warning Score elevated";
+  } else if (triggeredByCamera) {
+    triggerReason = `Auto-activated: Room AI detected ${activeCamEvent.kind.replace(/_/g, " ")}`;
+  }
+
+  return {
+    mode,
+    localDetection: "ACTIVE_PRIVACY_ONLY",
+    streamState: streamActive ? "AUTO_STREAM_ACTIVE" : "PRIVACY_STANDBY",
+    streamActive,
+    triggeredByVitals,
+    triggeredByCamera,
+    triggerReason,
+  };
+}
+
+module.exports = {
+  cameraZones: ZONES,
+  deriveCameraEvents,
+  liveFrame,
+  evaluateHybridPrivacyState,
+  CAM_SLOT_MS,
+  hash01,
+};

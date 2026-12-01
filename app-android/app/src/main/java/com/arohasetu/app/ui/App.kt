@@ -457,6 +457,23 @@ fun Dashboard(state: AppState) {
                     }
                     Text("${p.age} yrs • ${p.sex} • ${p.condition} • ${p.location}", color = AppColors.muted, fontSize = 12.sp)
                     if (p.ward != null) Text("${p.ward}", color = AppColors.accent2, fontSize = 12.sp)
+                    val simVitals = VitalSimulator.generateVitals(p.id, p.condition).vitals
+                    val trends = RulesEngine.computeVitalTrends(p.id, p.condition)
+                    val ews = RulesEngine.computeEarlyWarningScore(p.condition, simVitals, trends)
+                    val camRecent = CameraZoneEngine.deriveCameraEvents().filter { it.patientId == p.id }
+                    val contextRisk = RulesEngine.computeContextFusion(p.name, p.condition, simVitals, ews, trends, emptyList(), camRecent)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "EWS ${ews.score}/${ews.maxScore} (${ews.label}) • ${trends.summary}",
+                        color = if (ews.level == "high") AppColors.danger else if (ews.level == "medium") AppColors.warn else AppColors.ok,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        "Context: ${contextRisk.headline}",
+                        color = AppColors.muted,
+                        fontSize = 11.sp
+                    )
                     Spacer(Modifier.height(10.dp))
                     val hrMap = r["hr"] as? Map<*, *> ?: mapOf("value" to "--", "status" to "normal")
                     val spo2Map = r["spo2"] as? Map<*, *> ?: mapOf("value" to "--", "status" to "normal")
@@ -1017,13 +1034,29 @@ fun Camera(state: AppState) {
 
 @Composable
 private fun CameraCard(state: AppState, zone: CameraZone) {
-    val now = state.tick
-    val frame = CameraZoneEngine.liveFrame(zone.id, if (now > 0) now else System.currentTimeMillis())
+    val now = if (state.tick > 0) state.tick else System.currentTimeMillis()
+    val frame = CameraZoneEngine.liveFrame(zone.id, now)
+    val camEvents = CameraZoneEngine.deriveCameraEvents(now).filter { it.patientId == zone.patientId && (now - it.at) < 15 * 60_000L }
+    val p = state.patients().firstOrNull { it.id == zone.patientId }
+    val ewsLevel = if (p != null) {
+        val v = VitalSimulator.generateVitals(p.id, p.condition, now).vitals
+        val t = RulesEngine.computeVitalTrends(p.id, p.condition, now)
+        RulesEngine.computeEarlyWarningScore(p.condition, v, t).level
+    } else "low"
+    val hybrid = CameraZoneEngine.evaluateHybridPrivacyState(zone, ewsLevel, ewsLevel != "low", camEvents)
     Card(colors = CardDefaults.cardColors(containerColor = AppColors.panel),
         shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp)) {
             Text(zone.name, color = AppColors.txt, fontWeight = FontWeight.Bold)
             Text(zone.room, color = AppColors.muted, fontSize = 12.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                if (hybrid.streamActive) "HYBRID PRIVACY: AUTO-WOKEN (${hybrid.triggerReason})"
+                else "HYBRID PRIVACY STANDBY (Option A): ${hybrid.triggerReason}",
+                color = if (hybrid.streamActive) AppColors.danger else AppColors.ok,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            )
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (frame.person) "Person present" else "No person",

@@ -6,12 +6,15 @@
 const SYSTEM_CAMERA_LABEL = /integrated|built[ -]?in|laptop|internal|facetime|computer|user facing|front|hd user|webcam|camera/i;
 const MOBILE_CAMERA_LABEL = /phone|mobile|android|iphone|droidcam|iriun|camo|ivcam|epoccam|continuity|phone link|link to windows|cross device|virtual camera/i;
 
-const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, activePatient }) => {
+const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, activePatient, clinicalIntel = null, vitals = null }) => {
   // 1. Unified Camera Source Abstraction ('LIVE_WEBCAM' | 'PRERECORDED_VIDEO' | 'RTSP_CAMERA')
   // Default to LIVE_WEBCAM so user can immediately verify YOLO and motion monitoring
   const [cameraSource, setCameraSource] = React.useState("LIVE_WEBCAM");
   const [viewMode, setViewMode] = React.useState("video"); // 'video' | 'radar'
   const [privacyRadarOnly, setPrivacyRadarOnly] = React.useState(false);
+  const [hybridPrivacyMode, setHybridPrivacyMode] = React.useState(true); // Option A default
+  const [manualStreamOverride, setManualStreamOverride] = React.useState(false);
+  const [transitRestroomMode, setTransitRestroomMode] = React.useState(false);
   const [hardwareStreamPaused, setHardwareStreamPaused] = React.useState(false);
   const [streamRetryKey, setStreamRetryKey] = React.useState(Date.now());
   const [customDemoVideoUrl, setCustomDemoVideoUrl] = React.useState("/videos/patient_bed_fall_demo.mp4");
@@ -1583,6 +1586,40 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
           </button>
 
           <button
+            onClick={() => setTransitRestroomMode(!transitRestroomMode)}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-2xs ${
+              transitRestroomMode
+                ? "bg-indigo-600 text-white border-indigo-700 shadow-indigo-200"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+            title="Toggle In-Transit & Restroom Privacy Mode: Disengages camera stream while keeping wearable 6-axis IMU active"
+          >
+            <span>🚶</span>
+            <span>{transitRestroomMode ? "Transit Guard Active" : "Transit / Restroom"}</span>
+          </button>
+
+          <button
+            onClick={() => {
+              const next = !hybridPrivacyMode;
+              setHybridPrivacyMode(next);
+              fetch("/api/camera-zones/privacy-mode", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mode: next ? "HYBRID_PRIVACY" : "ALWAYS_ON" }),
+              }).catch(() => {});
+            }}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 shadow-2xs ${
+              hybridPrivacyMode
+                ? "bg-slate-900 text-white border-slate-800"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+            title="Option A Hybrid Privacy: On-device fall/zone AI stays ON (0 video saved); live stream sleeps while vitals are normal and auto-wakes on alert"
+          >
+            <span>🛡️</span>
+            <span>{hybridPrivacyMode ? "Hybrid Privacy (Option A)" : "Always-On Stream"}</span>
+          </button>
+
+          <button
             onClick={() => setPrivacyRadarOnly(!privacyRadarOnly)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all flex items-center gap-1.5 shadow-2xs ${
               privacyRadarOnly
@@ -1596,6 +1633,61 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
           </button>
         </div>
       </div>
+
+      {/* Option A: Hybrid Privacy Camera Mode Status Banner */}
+      {hybridPrivacyMode && (() => {
+        const ewsLevel = clinicalIntel?.ews?.level || "low";
+        const camAlerts = clinicalIntel?.contextRisk?.cameraAlertCount || 0;
+        const autoWoken = ewsLevel === "medium" || ewsLevel === "high" || camAlerts > 0;
+        const activeStream = autoWoken || manualStreamOverride;
+        return (
+          <div className={`p-3.5 rounded-2xl shadow-xs border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
+            autoWoken
+              ? "bg-rose-50 border-rose-200 text-rose-950"
+              : "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+          }`}>
+            <div className="flex items-center gap-2.5">
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${autoWoken ? "bg-rose-600 animate-ping" : "bg-emerald-600 animate-pulse"}`} />
+              <div className="text-xs">
+                <span className="font-bold mr-1.5">
+                  {autoWoken
+                    ? "Hybrid Privacy: AUTO-WOKEN BY ALERT"
+                    : activeStream
+                    ? "Hybrid Privacy: CAREGIVER CHECK-IN ACTIVE"
+                    : "Hybrid Privacy Standby (Option A):"}
+                </span>
+                <span>
+                  {autoWoken
+                    ? `Local fall AI + external stream active (${clinicalIntel?.contextRisk?.headline || "Abnormal vitals / room event"}).`
+                    : "Local on-device fall & zone AI is ON (zero video saved). External stream is sleeping while vitals & room are normal."}
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => setManualStreamOverride(!manualStreamOverride)}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-800 hover:bg-slate-50 shrink-0 cursor-pointer"
+            >
+              {manualStreamOverride ? "Return to Privacy Standby" : "Caregiver Peek"}
+            </button>
+          </div>
+        );
+      })()}
+
+      {/* Transit & Restroom Privacy Mode Notice */}
+      {transitRestroomMode && (
+        <div className="bg-indigo-900 text-white p-3.5 rounded-2xl shadow-sm border border-indigo-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+          <div className="flex items-center gap-2.5">
+            <span className="w-2.5 h-2.5 rounded-full bg-indigo-400 animate-pulse shrink-0" />
+            <div className="text-xs">
+              <span className="font-bold text-sm block sm:inline mr-2">In-Transit / Restroom Privacy Mode:</span>
+              <span className="text-indigo-200">Bedside camera disengaged to protect privacy in restrooms or hallway transit. Continuous patient safety is maintained exclusively by the wearable 6-axis motion IMU &amp; BLE vitals.</span>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-indigo-800 border border-indigo-600 text-indigo-200 shrink-0">
+            WEARABLE SOLO GUARDIAN
+          </span>
+        </div>
+      )}
 
       {/* Three-Pillar Clinical Telemetry: Edge Intelligence, Camera Stream Ingestion & Patient Biomechanical Status */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

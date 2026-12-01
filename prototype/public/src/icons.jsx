@@ -718,6 +718,44 @@ const Info = (props) => (
   />
 );
 
+const Zap = (props) => (
+  <IconBase
+    {...props}
+    d={<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />}
+  />
+);
+
+const WifiOff = (props) => (
+  <IconBase
+    {...props}
+    d={
+      <>
+        <line x1="2" x2="22" y1="2" y2="22" />
+        <path d="M12 20h.01" />
+        <path d="M8.5 16.5a5 5 0 0 1 7 0" />
+        <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+        <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+        <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+        <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+      </>
+    }
+  />
+);
+
+const ArrowRightLeft = (props) => (
+  <IconBase
+    {...props}
+    d={
+      <>
+        <path d="m16 3 4 4-4 4" />
+        <path d="M20 7H4" />
+        <path d="m8 21-4-4 4-4" />
+        <path d="M4 17h16" />
+      </>
+    }
+  />
+);
+
 
 
 

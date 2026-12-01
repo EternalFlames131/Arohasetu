@@ -53,4 +53,39 @@ object CameraZoneEngine {
         val lighting = if (Hash.hash01("$zoneId:day:${(t / 900).toInt()}") < 0.12) "night" else "day"
         return LiveFrame(nowMs, motion, person, lighting)
     }
+
+    data class HybridPrivacyState(
+        val mode: String,
+        val localDetection: String,
+        val streamState: String,
+        val streamActive: Boolean,
+        val triggerReason: String
+    )
+
+    fun evaluateHybridPrivacyState(
+        zone: CameraZone,
+        ewsLevel: String,
+        hasVitalAlert: Boolean,
+        recentEvents: List<CamEvent>,
+        mode: String = "HYBRID_PRIVACY"
+    ): HybridPrivacyState {
+        val camEvent = recentEvents.firstOrNull { it.zoneId == zone.id || it.patientId == zone.patientId }
+        val byVitals = hasVitalAlert || ewsLevel == "medium" || ewsLevel == "high"
+        val byCam = camEvent != null
+        val active = mode == "ALWAYS_ON" || byVitals || byCam
+        val reason = when {
+            mode == "ALWAYS_ON" -> "Always-On monitoring mode selected"
+            byVitals && byCam -> "Auto-activated: Abnormal vitals + ${camEvent!!.kind.replace('_', ' ')}"
+            byVitals -> "Auto-activated: Abnormal vitals / Early Warning Score elevated"
+            byCam -> "Auto-activated: Room AI detected ${camEvent!!.kind.replace('_', ' ')}"
+            else -> "Vitals & room normal — live video stream sleeping for privacy"
+        }
+        return HybridPrivacyState(
+            mode = mode,
+            localDetection = "ACTIVE_PRIVACY_ONLY",
+            streamState = if (active) "AUTO_STREAM_ACTIVE" else "PRIVACY_STANDBY",
+            streamActive = active,
+            triggerReason = reason
+        )
+    }
 }
