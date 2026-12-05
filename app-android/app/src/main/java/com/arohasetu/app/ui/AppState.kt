@@ -43,6 +43,7 @@ class AppState(private val ctx: Context) {
             // If offline, this retries silently and recovers when online.
             if (currentUser != null) {
                 refreshFromServer()
+                checkAutoSmsEscalation()
             }
         }
     }
@@ -160,6 +161,28 @@ class AppState(private val ctx: Context) {
         }
         // Local fallback
         return RulesEngine.report(p.id, p.name, vitalsOf(p).vitals)
+    }
+
+    var lastDispatchBanner by mutableStateOf<String?>(null)
+
+    fun vitalsTriple(p: Patient): Triple<String, String, String> {
+        val r = reportOf(p)
+        val hr = (r["hr"] as? Map<*, *>)?.get("value")?.toString() ?: "--"
+        val spo2 = (r["spo2"] as? Map<*, *>)?.get("value")?.toString() ?: "--"
+        val sbp = (r["sbp"] as? Map<*, *>)?.get("value")?.toString() ?: "--"
+        val dbp = (r["dbp"] as? Map<*, *>)?.get("value")?.toString() ?: "--"
+        return Triple(hr, spo2, "$sbp/$dbp")
+    }
+
+    fun checkAutoSmsEscalation() {
+        if (currentUser == null) return
+        val currentAlerts = alerts()
+        if (currentAlerts.none { it.status.equals("danger", ignoreCase = true) }) return
+        val pMap = patients.associateBy { it.id }
+        val sent = EmergencyDispatchManager.checkAndAutoSend(ctx, currentAlerts, pMap) { p -> vitalsTriple(p) }
+        if (sent.isNotEmpty()) {
+            lastDispatchBanner = sent.joinToString(" | ") { it.summary }
+        }
     }
 
     private fun parseServerReport(sp: Sync.ServerPatient): Map<String, Any> {

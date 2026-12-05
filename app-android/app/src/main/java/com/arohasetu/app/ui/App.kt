@@ -898,17 +898,218 @@ private fun AddMedDialog(state: AppState, onClose: () -> Unit) {
 
 @Composable
 fun Alerts(state: AppState) {
+    val ctx = LocalContext.current
     val alerts = state.alerts()
+    var cfg by remember { mutableStateOf(EmergencyDispatchManager.loadConfig(ctx)) }
+    var familyInput by remember { mutableStateOf(cfg.familyPhone) }
+    var backupInput by remember { mutableStateOf(cfg.backupPhone) }
+    var hospitalInput by remember { mutableStateOf(cfg.hospitalPhone) }
+    var autoSms by remember { mutableStateOf(cfg.autoSmsEnabled) }
+    var directCall by remember { mutableStateOf(cfg.directCallEnabled) }
+    var configExpanded by remember { mutableStateOf(false) }
+    var feedbackMsg by remember { mutableStateOf<String?>(null) }
+    var hasSmsPerm by remember { mutableStateOf(EmergencyDispatchManager.hasSmsPermission(ctx)) }
+    var hasCallPerm by remember { mutableStateOf(EmergencyDispatchManager.hasCallPermission(ctx)) }
+
+    val permLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { grants ->
+        hasSmsPerm = grants[Manifest.permission.SEND_SMS] == true || EmergencyDispatchManager.hasSmsPermission(ctx)
+        hasCallPerm = grants[Manifest.permission.CALL_PHONE] == true || EmergencyDispatchManager.hasCallPermission(ctx)
+        feedbackMsg = when {
+            hasSmsPerm && hasCallPerm -> "Phone & Offline SMS permissions granted."
+            hasSmsPerm -> "Offline SMS permission granted (Dialer opens for calls)."
+            else -> "Permissions declined — safe dialer & SMS app composer remain active."
+        }
+    }
+
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            Section("Alerts & Emergency Calls")
-            Text("REAL auto-trigger + escalation logic • SIMULATED placement", color = AppColors.muted, fontSize = 11.sp)
+            Section("Alerts & Direct Emergency Calls")
+            Text("Option B Active: Offline cellular SMS + 1-tap dialer • 108/112 always confirms", color = AppColors.muted, fontSize = 11.sp)
         }
+
+        state.lastDispatchBanner?.let { banner ->
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = AppColors.ok.copy(alpha = 0.14f)),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth().border(1.dp, AppColors.ok, RoundedCornerShape(10.dp))
+                ) {
+                    Text(
+                        "Auto-SMS Sent: $banner",
+                        color = AppColors.ok,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(10.dp)
+                    )
+                }
+            }
+        }
+
+        feedbackMsg?.let { msg ->
+            item {
+                Card(
+                    colors = CardDefaults.cardColors(containerColor = AppColors.panel),
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth().border(1.dp, AppColors.accent2, RoundedCornerShape(10.dp))
+                ) {
+                    Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(msg, color = AppColors.txt, fontSize = 11.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { feedbackMsg = null }) {
+                            Text("OK", color = AppColors.accent2, fontSize = 11.sp)
+                        }
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = AppColors.panel),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().border(1.dp, AppColors.accent2.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+            ) {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().clickable { configExpanded = !configExpanded }
+                    ) {
+                        Icon(Icons.Default.PhoneInTalk, contentDescription = null, tint = AppColors.accent2, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text("Real Phone & Offline SMS Setup", color = AppColors.txt, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(
+                                if (cfg.familyPhone.isNotBlank()) "Target: ${cfg.familyPhone} • Auto-SMS: ${if (autoSms && hasSmsPerm) "ON" else "Manual"}"
+                                else "Tap to add your phone numbers for real SMS / Call testing",
+                                color = AppColors.muted, fontSize = 10.sp
+                            )
+                        }
+                        Text(if (configExpanded) "Hide" else "Configure", color = AppColors.accent2, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                    if (configExpanded) {
+                        OutlinedTextField(
+                            value = familyInput,
+                            onValueChange = { familyInput = it },
+                            label = { Text("Family / Caregiver Number (e.g. +9198...)", fontSize = 11.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = backupInput,
+                            onValueChange = { backupInput = it },
+                            label = { Text("Backup Doctor / Relative Number", fontSize = 11.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        OutlinedTextField(
+                            value = hospitalInput,
+                            onValueChange = { hospitalInput = it },
+                            label = { Text("Hospital / Ward Station Phone", fontSize = 11.sp) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.weight(1f)) {
+                                Text("Auto-Send Offline Cellular SMS", color = AppColors.txt, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("Sends SIM SMS automatically on DANGER alerts (no internet needed)", color = AppColors.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = autoSms, onCheckedChange = { checked ->
+                                autoSms = checked
+                                if (checked && !hasSmsPerm) {
+                                    permLauncher.launch(arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.CALL_PHONE))
+                                }
+                            })
+                        }
+
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.weight(1f)) {
+                                Text("1-Tap Direct Calling (Skip Dialer)", color = AppColors.txt, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text("108/112 still opens dialer confirmation for safety", color = AppColors.muted, fontSize = 10.sp)
+                            }
+                            Switch(checked = directCall, onCheckedChange = { checked ->
+                                directCall = checked
+                                if (checked && !hasCallPerm) {
+                                    permLauncher.launch(arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.CALL_PHONE))
+                                }
+                            })
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                            Button(
+                                onClick = {
+                                    val updated = EmergencyDispatchManager.Config(
+                                        familyInput, backupInput, hospitalInput, autoSms, directCall
+                                    )
+                                    EmergencyDispatchManager.saveConfig(ctx, updated)
+                                    cfg = updated
+                                    feedbackMsg = "Saved offline! Emergency numbers stored on device."
+                                },
+                                colors = ButtonDefaults.buttonColors(containerColor = AppColors.accent),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Save Numbers", color = AppColors.bg, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    val target = familyInput.ifBlank { backupInput }
+                                    val p = state.patients.firstOrNull()
+                                    val (hr, spo2, bp) = if (p != null) state.vitalsTriple(p) else Triple("85", "97", "124/82")
+                                    val body = EmergencyDispatchManager.buildEmergencyMessage(
+                                        p?.name ?: "Demo Patient",
+                                        p?.address ?: DemoData.REGION,
+                                        "Live Judge Test Alert",
+                                        hr, spo2, bp
+                                    )
+                                    val res = if (autoSms && hasSmsPerm && target.isNotBlank()) {
+                                        EmergencyDispatchManager.sendSmsDirect(ctx, target, body)
+                                    } else {
+                                        EmergencyDispatchManager.openSmsComposer(ctx, target.ifBlank { "+919830011001" }, body)
+                                    }
+                                    feedbackMsg = res.summary
+                                },
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                Text("Test SMS", color = AppColors.accent2, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+
+                        if (!hasSmsPerm || !hasCallPerm) {
+                            OutlinedButton(
+                                onClick = {
+                                    permLauncher.launch(arrayOf(Manifest.permission.SEND_SMS, Manifest.permission.CALL_PHONE))
+                                },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Grant Phone & SMS Permissions", color = AppColors.warn, fontSize = 11.sp)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         if (alerts.isEmpty()) {
             item { Text("No active alerts.", color = AppColors.muted) }
         }
         items(alerts) { a ->
             val call = state.callFor(a)
+            val patientObj = state.patients.firstOrNull { it.id == a.patientId }
+            val (hr, spo2, bp) = if (patientObj != null) state.vitalsTriple(patientObj) else Triple("--", "--", "--/--")
+            val smsBody = EmergencyDispatchManager.buildEmergencyMessage(
+                patientName = a.patientName,
+                address = patientObj?.address ?: DemoData.REGION,
+                trigger = a.message,
+                hr = hr,
+                spo2 = spo2,
+                bp = bp
+            )
+
             Card(colors = CardDefaults.cardColors(containerColor = AppColors.panel2),
                 shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()
                     .border(1.dp, if (a.status == "danger") AppColors.danger else AppColors.warn, RoundedCornerShape(12.dp))) {
@@ -921,17 +1122,61 @@ fun Alerts(state: AppState) {
                     Text(a.message, color = AppColors.txt, fontSize = 12.sp)
                     Text("Metric: ${a.metric}", color = AppColors.muted, fontSize = 11.sp)
                     Spacer(Modifier.height(8.dp))
-                    Text("Emergency call chain", color = AppColors.accent2, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("Emergency call & SMS ladder", color = AppColors.accent2, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     call.steps.forEach { s ->
-                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 3.dp)) {
+                        val resolvedNum = EmergencyDispatchManager.resolveStepNumber(ctx, s.label, s.number)
+                        val isHelpline = EmergencyDispatchManager.isPublicHelpline(resolvedNum)
+                        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)) {
                             Text("•", color = stepColor(s.status), fontSize = 14.sp)
                             Spacer(Modifier.width(8.dp))
-                            Column {
+                            Column(Modifier.weight(1f)) {
                                 Text(s.label, color = AppColors.txt, fontSize = 12.sp)
-                                Text(s.number, color = AppColors.muted, fontSize = 10.sp)
+                                Text(
+                                    if (isHelpline) "$resolvedNum (Dialer confirmation)" else resolvedNum,
+                                    color = AppColors.muted, fontSize = 10.sp
+                                )
                             }
-                            Spacer(Modifier.weight(1f))
-                            Text(s.status.uppercase(), color = stepColor(s.status), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(s.status.uppercase(), color = stepColor(s.status), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(end = 6.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    val res = EmergencyDispatchManager.dialPhone(ctx, resolvedNum, directCall)
+                                    feedbackMsg = res.summary
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Text("Call", fontSize = 10.sp, color = AppColors.ok, fontWeight = FontWeight.Bold)
+                            }
+                            Spacer(Modifier.width(4.dp))
+                            OutlinedButton(
+                                onClick = {
+                                    val res = if (!isHelpline && autoSms && hasSmsPerm) {
+                                        EmergencyDispatchManager.sendSmsDirect(ctx, resolvedNum, smsBody)
+                                    } else {
+                                        EmergencyDispatchManager.openSmsComposer(ctx, resolvedNum, smsBody)
+                                    }
+                                    feedbackMsg = res.summary
+                                },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                                modifier = Modifier.height(28.dp)
+                            ) {
+                                Text("SMS", fontSize = 10.sp, color = AppColors.accent2, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        val logs = EmergencyDispatchManager.getLogs()
+        if (logs.isNotEmpty()) {
+            item {
+                Card(colors = CardDefaults.cardColors(containerColor = AppColors.panel), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(12.dp)) {
+                        Text("Recent Real Cellular Actions", color = AppColors.txt, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(4.dp))
+                        logs.take(5).forEach { logLine ->
+                            Text(logLine, color = AppColors.muted, fontSize = 10.sp)
                         }
                     }
                 }
@@ -1037,7 +1282,7 @@ private fun CameraCard(state: AppState, zone: CameraZone) {
     val now = if (state.tick > 0) state.tick else System.currentTimeMillis()
     val frame = CameraZoneEngine.liveFrame(zone.id, now)
     val camEvents = CameraZoneEngine.deriveCameraEvents(now).filter { it.patientId == zone.patientId && (now - it.at) < 15 * 60_000L }
-    val p = state.patients().firstOrNull { it.id == zone.patientId }
+    val p = state.patients.firstOrNull { it.id == zone.patientId }
     val ewsLevel = if (p != null) {
         val v = VitalSimulator.generateVitals(p.id, p.condition, now).vitals
         val t = RulesEngine.computeVitalTrends(p.id, p.condition, now)

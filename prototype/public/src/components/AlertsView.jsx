@@ -510,11 +510,40 @@ const AlertsView = ({
                 <p className="text-xs text-slate-600">{tier.note}</p>
               </div>
 
-              <div className="text-right shrink-0">
+              <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
                 <span className="text-xs font-mono font-medium text-slate-500 block">
                   {tier.time}
                 </span>
-                <span className="text-[11px] text-emerald-700 font-semibold mt-1 inline-block">
+                <div className="flex items-center gap-1.5">
+                  {(() => {
+                    const cleanTel = (tier.phone || "").match(/\+?\d[\d\s\-]{2,}\d|\b\d{3,5}\b/)?.[0]?.replace(/[^\d+]/g, "") || "108";
+                    const smsBody = encodeURIComponent(
+                      `[AROHASETU ALERT] ${ladderData.patientTitle} (${ladderData.locationText}). Check patient status immediately.`
+                    );
+                    const isEmergencyLine = cleanTel === "108" || cleanTel === "112";
+                    return (
+                      <>
+                        <a
+                          href={`tel:${cleanTel}`}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition-colors"
+                          title={isEmergencyLine ? "Opens phone dialer confirmation" : `Call ${cleanTel}`}
+                        >
+                          <span>📞 {isEmergencyLine ? "Dial 108" : "Call Now"}</span>
+                        </a>
+                        {!isEmergencyLine && (
+                          <a
+                            href={`sms:${cleanTel}?body=${smsBody}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition-colors"
+                            title={`Send SMS via device messaging app to ${cleanTel}`}
+                          >
+                            <span>💬 Send SMS</span>
+                          </a>
+                        )}
+                      </>
+                    );
+                  })()}
+                </div>
+                <span className="text-[11px] text-emerald-700 font-semibold inline-block">
                   GPS &amp; Vital Telemetry Synced
                 </span>
               </div>
