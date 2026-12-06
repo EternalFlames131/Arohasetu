@@ -1565,7 +1565,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
               title="Overhead Optical Camera Stream · Zone A (Real-time Kinematic Pose Tracking)"
             >
               <Activity className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Bedside Zone Feed</span>
+              <span>Prerecorded Video</span>
             </button>
             <button
               onClick={() => handleSelectSource("RTSP_CAMERA")}
@@ -2037,9 +2037,27 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
             )}
 
             {cameraSource === "PRERECORDED_VIDEO" && (
-              <span className="text-[11px] font-mono font-bold text-slate-600 px-2.5 py-1 bg-white border border-slate-200 rounded-lg shadow-2xs">
-                {formatVideoTime(videoCurrentTime)} / {formatVideoTime(videoDuration)}
-              </span>
+              <>
+                <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-2xs transition-colors">
+                  <span>{customVideoFileName ? `Video: ${customVideoFileName.slice(0, 16)}` : "Upload .mp4 Video"}</span>
+                  <input
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files && e.target.files[0];
+                      if (!file) return;
+                      const url = URL.createObjectURL(file);
+                      setCustomDemoVideoUrl(url);
+                      setCustomVideoFileName(file.name);
+                      setPlaybackState("STOPPED");
+                    }}
+                  />
+                </label>
+                <span className="text-[11px] font-mono font-bold text-slate-600 px-2.5 py-1 bg-white border border-slate-200 rounded-lg shadow-2xs">
+                  {formatVideoTime(videoCurrentTime)} / {formatVideoTime(videoDuration)}
+                </span>
+              </>
             )}
 
             <span className="text-[11px] font-mono font-bold text-indigo-700 px-2.5 py-1 bg-indigo-50/80 border border-indigo-100 rounded-lg shadow-2xs">

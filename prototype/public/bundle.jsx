@@ -6154,7 +6154,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
               title="Overhead Optical Camera Stream · Zone A (Real-time Kinematic Pose Tracking)"
             >
               <Activity className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Bedside Zone Feed</span>
+              <span>Prerecorded Video</span>
             </button>
             <button
               onClick={() => handleSelectSource("RTSP_CAMERA")}
@@ -6626,9 +6626,27 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
             )}
 
             {cameraSource === "PRERECORDED_VIDEO" && (
-              <span className="text-[11px] font-mono font-bold text-slate-600 px-2.5 py-1 bg-white border border-slate-200 rounded-lg shadow-2xs">
-                {formatVideoTime(videoCurrentTime)} / {formatVideoTime(videoDuration)}
-              </span>
+              <>
+                <label className="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-2xs transition-colors">
+                  <span>{customVideoFileName ? `Video: ${customVideoFileName.slice(0, 16)}` : "Upload .mp4 Video"}</span>
+                  <input
+                    type="file"
+                    accept="video/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files && e.target.files[0];
+                      if (!file) return;
+                      const url = URL.createObjectURL(file);
+                      setCustomDemoVideoUrl(url);
+                      setCustomVideoFileName(file.name);
+                      setPlaybackState("STOPPED");
+                    }}
+                  />
+                </label>
+                <span className="text-[11px] font-mono font-bold text-slate-600 px-2.5 py-1 bg-white border border-slate-200 rounded-lg shadow-2xs">
+                  {formatVideoTime(videoCurrentTime)} / {formatVideoTime(videoDuration)}
+                </span>
+              </>
             )}
 
             <span className="text-[11px] font-mono font-bold text-indigo-700 px-2.5 py-1 bg-indigo-50/80 border border-indigo-100 rounded-lg shadow-2xs">
@@ -12989,10 +13007,36 @@ const App = () => {
       const english = keyByEnglish.has(visible)
         ? visible
         : englishByLocalized.get(visible) || remembered;
-      if (!english || !keyByEnglish.has(english)) return;
-      translatedTextOriginals.current.set(node, english);
-      const next = `${match[1]}${localizedText(english)}${match[3]}`;
-      if (next !== raw) node.nodeValue = next;
+      if (english && keyByEnglish.has(english)) {
+        translatedTextOriginals.current.set(node, english);
+        const next = `${match[1]}${localizedText(english)}${match[3]}`;
+        if (next !== raw) node.nodeValue = next;
+        return;
+      }
+      // Phrase-level translation for dynamic alerts & compound status text
+      const baseText = remembered || visible;
+      if (curLang === "en") {
+        if (remembered && raw !== `${match[1]}${remembered}${match[3]}`) {
+          node.nodeValue = `${match[1]}${remembered}${match[3]}`;
+        }
+        return;
+      }
+      let out = baseText;
+      let changed = false;
+      for (const [enPhrase, key] of keyByEnglish.entries()) {
+        if (enPhrase.length >= 6 && out.includes(enPhrase)) {
+          const tr = translationDictionary[curLang]?.[key];
+          if (typeof tr === "string" && tr !== enPhrase) {
+            out = out.split(enPhrase).join(tr);
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        translatedTextOriginals.current.set(node, baseText);
+        const next = `${match[1]}${out}${match[3]}`;
+        if (next !== raw) node.nodeValue = next;
+      }
     };
 
     const applyAttribute = (element, name) => {
@@ -13052,7 +13096,30 @@ const App = () => {
   const [fallRecoveryWatch, setFallRecoveryWatch] = React.useState(null); // { startedAt, secondsLeft, status: 'watching'|'recovered'|'escalated' }
   const fallRecoveryTimerRef = React.useRef(null);
 
+  const playAlertTone = (kind = "fall") => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const beeps = kind === "escalation" ? [0, 0.22, 0.44] : [0, 0.2];
+      const freqs = kind === "escalation" ? [980, 980, 1120] : [880, 660];
+      beeps.forEach((offset, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freqs[idx] || 880;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.16);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + offset);
+        osc.stop(ctx.currentTime + offset + 0.17);
+      });
+    } catch (e) {}
+  };
+
   const handleOpenCheckin = (scenario) => {
+    playAlertTone("fall");
     // Caretaker-first autonomous mode: NEVER prompt the patient ("Are you okay?").
     // Immediately send a fall + vitals report to the caretaker and start a 60s recovery watch.
     const now = Date.now();
@@ -13085,6 +13152,7 @@ const App = () => {
         if (prev.secondsLeft <= 1) {
           clearInterval(fallRecoveryTimerRef.current);
           fallRecoveryTimerRef.current = null;
+          playAlertTone("escalation");
           const escTime = Date.now();
           setDemoAlerts((alertsPrev) => [
             {
@@ -14635,6 +14703,14 @@ const App = () => {
                 ? `${activePatient.name} recovered safely. Emergency escalation cancelled.`
                 : `Caretaker notified with fall + vitals report. Escalating to 108/112 if not back in bed within ${fallRecoveryWatch.secondsLeft}s.`}
             </p>
+            {fallRecoveryWatch.status === "watching" && (
+              <button
+                onClick={handleFallRecovered}
+                className="mt-2 px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer"
+              >
+                Patient Returned to Bed (Resolve)
+              </button>
+            )}
           </div>
         )}
         <ReviewEscalationModal
