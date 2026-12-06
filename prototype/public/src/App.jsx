@@ -797,7 +797,7 @@ const App = () => {
         })
         .catch(() => {});
     }
-  }, []);
+  }, [token]);
 
   // Load the bundled dictionary and apply translations to rendered UI text. The
   // observer also covers labels added later as dashboard panels refresh or change.
@@ -1262,7 +1262,8 @@ const App = () => {
           }
         } else {
           if (vitalsRes.status === 401) {
-            localStorage.removeItem("arohasetu_token");
+            try { localStorage.removeItem("arohasetu_token"); } catch (e) {}
+            if (isMounted) setToken("");
           }
           consecutiveFailures++;
           if (consecutiveFailures >= 2 && isMounted) {

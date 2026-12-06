@@ -150,12 +150,28 @@ class SentinelHub:
     Central coordinator managing EdgeNode, active camera selection,
     and serving MJPEG / JSON telemetry.
     """
+    def _detect_laptop_webcam_index(self):
+        """Skip idle virtual/Phone-Link black cameras (mean < 2.0) and pick the real laptop webcam."""
+        try:
+            for idx in range(3):
+                cap = cv2.VideoCapture(idx, cv2.CAP_DSHOW)
+                if cap.isOpened():
+                    ret, frame = cap.read()
+                    cap.release()
+                    if ret and frame is not None and float(frame.mean()) >= 2.0:
+                        return idx
+                else:
+                    cap.release()
+        except Exception:
+            pass
+        return 0
+
     def __init__(self):
         self.lock = threading.Lock()
         self.running = True
         self.camera_active = False # On-demand hardware lifecycle (Camera OFF by default)
         self.active_streamers = 0  # Active MJPEG client count
-        self.camera_index = 0
+        self.camera_index = self._detect_laptop_webcam_index()
         self.source = "PRERECORDED_VIDEO" # "PRERECORDED_VIDEO", "LIVE_WEBCAM", "RTSP_CAMERA"
         self.camera_source_type = "PRERECORDED_VIDEO"
         self.playback_state = "STOPPED"   # "STOPPED", "CALIBRATING", "PLAYING", "PAUSED", "VIDEO_ENDED"

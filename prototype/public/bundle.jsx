@@ -6615,28 +6615,9 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                   </select>
                 ) : (
                   <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 shadow-2xs text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchHardwareDevice(0)}
-                      className={`px-2 py-0.5 rounded font-medium ${
-                        hardwareCameraIndex === 0
-                          ? "bg-indigo-50 text-indigo-700 font-bold"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                        💻 This computer
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleSwitchHardwareDevice(1)}
-                      className={`px-2 py-0.5 rounded font-medium ${
-                        hardwareCameraIndex === 1
-                          ? "bg-indigo-50 text-indigo-700 font-bold"
-                          : "text-slate-600 hover:text-slate-900"
-                      }`}
-                    >
-                        📱 Connected mobile
-                    </button>
+                    <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-bold">
+                      💻 Primary Laptop Webcam
+                    </span>
                   </div>
                 ))}
             </div>
@@ -12960,7 +12941,7 @@ const App = () => {
         })
         .catch(() => {});
     }
-  }, []);
+  }, [token]);
 
   // Load the bundled dictionary and apply translations to rendered UI text. The
   // observer also covers labels added later as dashboard panels refresh or change.
@@ -13425,7 +13406,8 @@ const App = () => {
           }
         } else {
           if (vitalsRes.status === 401) {
-            localStorage.removeItem("arohasetu_token");
+            try { localStorage.removeItem("arohasetu_token"); } catch (e) {}
+            if (isMounted) setToken("");
           }
           consecutiveFailures++;
           if (consecutiveFailures >= 2 && isMounted) {
