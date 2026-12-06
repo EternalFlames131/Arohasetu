@@ -6,7 +6,7 @@
 const SYSTEM_CAMERA_LABEL = /integrated|built[ -]?in|laptop|internal|facetime|computer|user facing|front|hd user|webcam|camera/i;
 const MOBILE_CAMERA_LABEL = /phone|mobile|android|iphone|droidcam|iriun|camo|ivcam|epoccam|continuity|phone link|link to windows|cross device|virtual camera/i;
 
-const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, activePatient, clinicalIntel = null, vitals = null }) => {
+const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovered, currentUser, activePatient, clinicalIntel = null, vitals = null }) => {
   // 1. Unified Camera Source Abstraction ('LIVE_WEBCAM' | 'PRERECORDED_VIDEO' | 'RTSP_CAMERA')
   // Default to LIVE_WEBCAM so user can immediately verify YOLO and motion monitoring
   const [cameraSource, setCameraSource] = React.useState("LIVE_WEBCAM");
@@ -676,6 +676,9 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
               if (onTriggerAlert) onTriggerAlert(true);
             }
           } else if (!isHighRisk && data.torso_angle < 24.0) {
+            if (alarmLatchedRef.current && onFallRecovered) {
+              onFallRecovered();
+            }
             alarmLatchedRef.current = false;
           }
         }

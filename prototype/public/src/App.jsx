@@ -908,10 +908,88 @@ const App = () => {
   const [loginModalOpen, setLoginModalOpen] = React.useState(false);
   const [checkinModalOpen, setCheckinModalOpen] = React.useState(false);
   const [checkinScenario, setCheckinScenario] = React.useState("trip_fall");
+  const [fallRecoveryWatch, setFallRecoveryWatch] = React.useState(null); // { startedAt, secondsLeft, status: 'watching'|'recovered'|'escalated' }
+  const fallRecoveryTimerRef = React.useRef(null);
 
   const handleOpenCheckin = (scenario) => {
-    setCheckinScenario(scenario || "trip_fall");
-    setCheckinModalOpen(true);
+    // Caretaker-first autonomous mode: NEVER prompt the patient ("Are you okay?").
+    // Immediately send a fall + vitals report to the caretaker and start a 60s recovery watch.
+    const now = Date.now();
+    const vitalsNormal =
+      (vitals.hr >= 55 && vitals.hr <= 105) &&
+      (vitals.spo2 >= 94) &&
+      (vitals.bpSys >= 95 && vitals.bpSys <= 145);
+    const vitalsSummary = vitalsNormal
+      ? `Vitals are currently NORMAL (HR ${vitals.hr ?? "--"} bpm, SpO2 ${vitals.spo2 ?? "--"}%, BP ${vitals.bpSys ?? "--"}/${vitals.bpDia ?? "--"} mmHg), but the patient fell off the bed.`
+      : `Vitals are ABNORMAL (HR ${vitals.hr ?? "--"} bpm, SpO2 ${vitals.spo2 ?? "--"}%, BP ${vitals.bpSys ?? "--"}/${vitals.bpDia ?? "--"} mmHg) alongside a bed fall.`;
+
+    const caretakerAlert = {
+      id: "FALL-" + now,
+      patientId: activePatient.id,
+      patientName: activePatient.name,
+      severity: "danger",
+      type: "camera_fall",
+      title: `${activePatient.name}: Fell Off Bed (Caretaker Alert)`,
+      message: `${activePatient.name} has fallen off the bed (${scenario || "fall"}). ${vitalsSummary} Watching for 60s recovery before escalating to 108/112.`,
+      createdAt: now,
+      status: "New",
+    };
+    setDemoAlerts((prev) => [caretakerAlert, ...prev.slice(0, 9)]);
+    setFallRecoveryWatch({ startedAt: now, secondsLeft: 60, status: "watching" });
+
+    if (fallRecoveryTimerRef.current) clearInterval(fallRecoveryTimerRef.current);
+    fallRecoveryTimerRef.current = setInterval(() => {
+      setFallRecoveryWatch((prev) => {
+        if (!prev || prev.status !== "watching") return prev;
+        if (prev.secondsLeft <= 1) {
+          clearInterval(fallRecoveryTimerRef.current);
+          fallRecoveryTimerRef.current = null;
+          const escTime = Date.now();
+          setDemoAlerts((alertsPrev) => [
+            {
+              id: "AUTH-" + escTime,
+              patientId: activePatient.id,
+              patientName: activePatient.name,
+              severity: "danger",
+              type: "authority_escalation",
+              title: `${activePatient.name}: Escalated to 108/112 (60s Unrecovered Fall)`,
+              message: `${activePatient.name} fell off the bed and has NOT returned to bed after 60 seconds (still on the floor). Emergency authorities (108/112) notified with live vitals & GPS.`,
+              createdAt: escTime,
+              status: "New",
+            },
+            ...alertsPrev.slice(0, 9),
+          ]);
+          return { ...prev, secondsLeft: 0, status: "escalated" };
+        }
+        return { ...prev, secondsLeft: prev.secondsLeft - 1 };
+      });
+    }, 1000);
+  };
+
+  const handleFallRecovered = () => {
+    if (fallRecoveryTimerRef.current) {
+      clearInterval(fallRecoveryTimerRef.current);
+      fallRecoveryTimerRef.current = null;
+    }
+    setFallRecoveryWatch((prev) => {
+      if (!prev || prev.status !== "watching") return prev;
+      const elapsed = Math.max(1, Math.round((Date.now() - prev.startedAt) / 1000));
+      setDemoAlerts((alertsPrev) => [
+        {
+          id: "REC-" + Date.now(),
+          patientId: activePatient.id,
+          patientName: activePatient.name,
+          severity: "normal",
+          type: "fall_recovered",
+          title: `${activePatient.name}: Returned to Bed (${elapsed}s)`,
+          message: `${activePatient.name} got back into bed within ${elapsed} seconds. Caretaker notified — emergency dispatch cancelled.`,
+          createdAt: Date.now(),
+          status: "Resolved",
+        },
+        ...alertsPrev.slice(0, 9),
+      ]);
+      return { ...prev, secondsLeft: 0, status: "recovered" };
+    });
   };
 
   // Physiological Drift & Clinical Simulation Engine
@@ -2275,6 +2353,7 @@ const App = () => {
             <CameraZonesView
               clinicalIntel={clinicalIntel}
               vitals={vitals}
+              onFallRecovered={handleFallRecovered}
               onTriggerAlert={(alertOrActive) => {
                 if (typeof alertOrActive === "object" && alertOrActive !== null) {
                   setDemoAlerts((prev) => [alertOrActive, ...prev.slice(0, 7)]);
@@ -2385,15 +2464,38 @@ const App = () => {
           onClose={() => setLoginModalOpen(false)}
           onLogin={handleLogin}
         />
-        <ResidentCheckinModal
-          isOpen={checkinModalOpen}
-          onClose={() => setCheckinModalOpen(false)}
-          scenario={checkinScenario}
-          activePatient={activePatient}
-          onEmergencyConfirmed={() => {
-            setVitals((prev) => ({ ...prev, bpSys: 178, hr: 124 }));
-          }}
-        />
+        {fallRecoveryWatch && (
+          <div className={`fixed bottom-4 left-4 z-50 max-w-md rounded-xl border p-3.5 shadow-lg text-xs ${
+            fallRecoveryWatch.status === "escalated"
+              ? "bg-rose-950 text-white border-rose-700"
+              : fallRecoveryWatch.status === "recovered"
+              ? "bg-emerald-900 text-white border-emerald-700"
+              : "bg-slate-900 text-white border-slate-700"
+          }`}>
+            <div className="flex items-center justify-between gap-3">
+              <span className="font-bold">
+                {fallRecoveryWatch.status === "escalated"
+                  ? "108/112 Authorities Notified — Patient Still on Floor"
+                  : fallRecoveryWatch.status === "recovered"
+                  ? "Patient Returned to Bed — Resolved"
+                  : `Caretaker Alert Sent — 60s Recovery Watch (${fallRecoveryWatch.secondsLeft}s)`}
+              </span>
+              <button
+                onClick={() => setFallRecoveryWatch(null)}
+                className="text-slate-300 hover:text-white font-bold cursor-pointer"
+              >
+                Dismiss
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-200 mt-1">
+              {fallRecoveryWatch.status === "escalated"
+                ? `${activePatient.name} did not return to bed within 60 seconds. Emergency authorities alerted.`
+                : fallRecoveryWatch.status === "recovered"
+                ? `${activePatient.name} recovered safely. Emergency escalation cancelled.`
+                : `Caretaker notified with fall + vitals report. Escalating to 108/112 if not back in bed within ${fallRecoveryWatch.secondsLeft}s.`}
+            </p>
+          </div>
+        )}
         <ReviewEscalationModal
           isOpen={reviewEscalationModalOpen}
           onClose={() => setReviewEscalationModalOpen(false)}
