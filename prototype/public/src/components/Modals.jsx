@@ -754,7 +754,7 @@ const ReviewEscalationModal = ({
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs flex items-center gap-1.5">
-                  <span>🚨 YES — Dispatch 108/112</span>
+                  <span>YES — Dispatch 108/112</span>
                 </span>
                 {decision === "dispatched" && <span className="text-[10px] font-bold bg-white text-rose-700 px-1.5 py-0.2 rounded">CONFIRMED</span>}
               </div>
@@ -773,7 +773,7 @@ const ReviewEscalationModal = ({
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs flex items-center gap-1.5">
-                  <span>👨‍⚕️ NO — Notify Family Only</span>
+                  <span>NO — Notify Family Only</span>
                 </span>
                 {decision === "caregiver" && <span className="text-[10px] font-bold bg-white text-blue-700 px-1.5 py-0.2 rounded">NOTIFIED</span>}
               </div>
@@ -792,7 +792,7 @@ const ReviewEscalationModal = ({
                   : "bg-slate-800/80 text-amber-300 border-amber-500/30 hover:bg-slate-800"
               }`}
             >
-              <span>⏱️ HOLD — 30-Second Active Observation Window</span>
+              <span>HOLD — 30-Second Observation Window</span>
               {decision === "observation" && <span>({observationSeconds}s left)</span>}
             </button>
           </div>

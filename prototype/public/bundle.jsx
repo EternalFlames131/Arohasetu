@@ -2384,8 +2384,8 @@ const PatientOverviewCard = ({
                 {patient.name}
               </h2>
               {patient.bedNumber && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-900 border border-blue-300 shadow-2xs">
-                  🛏️ {patient.bedNumber}
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                  {patient.bedNumber}
                 </span>
               )}
               {/* Monitoring Status Badge with Live Pulse & WCAG Non-Color Cues */}
@@ -2449,15 +2449,14 @@ const PatientOverviewCard = ({
         <div className="flex items-center gap-2 sm:self-center shrink-0">
           <button
             onClick={() => setIsTransitMode(!isTransitMode)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-bold transition-all shadow-2xs cursor-pointer ${
+            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
               isTransitMode
-                ? "bg-indigo-600 text-white border-indigo-700"
+                ? "bg-slate-900 text-white border-slate-900"
                 : "border-slate-200/90 bg-white hover:bg-slate-50 text-slate-800 hover:border-slate-300"
             }`}
-            title="Toggle In-Transit / Restroom Privacy Mode"
+            title="Toggle Restroom Privacy Mode (Camera Off, Watch Only)"
           >
-            <span>🚶</span>
-            <span>{isTransitMode ? "In Restroom (Guarded)" : "Restroom / Transit"}</span>
+            <span>{isTransitMode ? "Restroom Mode (Watch Only)" : "Restroom Mode"}</span>
           </button>
 
           <button
@@ -2505,7 +2504,7 @@ const PatientOverviewCard = ({
                     : "bg-slate-50 text-slate-700 border-slate-200"
                 }`}
               >
-                <span>📈 {clinicalIntel.trends.summary}</span>
+                <span>Trend: {clinicalIntel.trends.summary}</span>
               </span>
             )}
           </div>
@@ -2523,10 +2522,10 @@ const PatientOverviewCard = ({
         <div className="mt-3.5 p-3 bg-indigo-50/80 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse shrink-0" />
-            <span className="font-bold">In-Transit / Restroom Privacy Active:</span>
-            <span className="text-[11px] text-indigo-900">Overhead camera disengaged for privacy. Wearable 6-axis accelerometer &amp; pulse telemetry are actively protecting the patient.</span>
+            <span className="font-semibold">Restroom Privacy Active:</span>
+            <span className="text-[11px] text-indigo-900">Room camera paused for privacy. Wearable motion &amp; pulse monitoring remain active.</span>
           </div>
-          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-100 text-indigo-800 shrink-0">SOLO GUARDIAN</span>
+          <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-800 shrink-0">Watch Only</span>
         </div>
       )}
     </div>
@@ -4827,8 +4826,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
     ? "http://127.0.0.1:5050"
     : "";
 
-  // Live Camera Source Modes: "HARDWARE_YOLO" (NVIDIA GPU MJPEG stream) vs "BROWSER_WEBCAM" (direct WebRTC in browser)
-  const [liveCameraMode, setLiveCameraMode] = React.useState("HARDWARE_YOLO");
+  // Live Camera Source Modes: "BROWSER_WEBCAM" (direct WebRTC + YOLO /process_frame) vs "HARDWARE_YOLO"
+  const [liveCameraMode, setLiveCameraMode] = React.useState("BROWSER_WEBCAM");
   const userSwitchedModeRef = React.useRef(false);
   const [availableWebcams, setAvailableWebcams] = React.useState([]);
   const [selectedCameraDeviceId, setSelectedCameraDeviceId] = React.useState(() => {
@@ -4983,14 +4982,13 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
           const directData = await directProbe.json();
           setLocalYoloActive(true);
           setLocalYoloInfo(directData);
-          setLiveCameraMode("HARDWARE_YOLO");
           setHardwareStreamPaused(false);
           setStreamRetryKey(Date.now());
           setCameraSwitchError("");
           setIsStartingDaemon(false);
           setDaemonFeedback({
             type: "success",
-            message: `✅ YOLO Edge Sentinel is ONLINE (${directData.device || "GPU/CPU"} · Port 5050)`
+            message: `YOLO Edge Sentinel connected (${directData.device || "CPU/GPU"} · Browser Camera Ready)`
           });
           setTimeout(() => setDaemonFeedback(null), 5000);
           return;
@@ -5016,13 +5014,12 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
       // If backend reports already running or immediately online
       if (launchData.status === "ALREADY_RUNNING" || launchData.status === "ONLINE") {
         setLocalYoloActive(true);
-        setLiveCameraMode("HARDWARE_YOLO");
         setHardwareStreamPaused(false);
         setStreamRetryKey(Date.now());
         setIsStartingDaemon(false);
         setDaemonFeedback({
           type: "success",
-          message: "✅ YOLO Edge Sentinel is ONLINE and actively streaming!"
+          message: "YOLO Edge Sentinel is active on your browser camera."
         });
         setTimeout(() => setDaemonFeedback(null), 5000);
         return;
@@ -5060,7 +5057,6 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
             const data = await res.json();
             setLocalYoloActive(true);
             setLocalYoloInfo(data);
-            setLiveCameraMode("HARDWARE_YOLO");
             setHardwareStreamPaused(false);
             setStreamRetryKey(Date.now());
             setCameraSwitchError("");
@@ -6190,8 +6186,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
             }`}
             title="Toggle In-Transit & Restroom Privacy Mode: Disengages camera stream while keeping wearable 6-axis IMU active"
           >
-            <span>🚶</span>
-            <span>{transitRestroomMode ? "Transit Guard Active" : "Transit / Restroom"}</span>
+            <span>{transitRestroomMode ? "Restroom Mode (Watch Only)" : "Restroom Mode"}</span>
           </button>
 
           <button
@@ -6211,8 +6206,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
             }`}
             title="Option A Hybrid Privacy: On-device fall/zone AI stays ON (0 video saved); live stream sleeps while vitals are normal and auto-wakes on alert"
           >
-            <span>🛡️</span>
-            <span>{hybridPrivacyMode ? "Hybrid Privacy (Option A)" : "Always-On Stream"}</span>
+            <span>{hybridPrivacyMode ? "Hybrid Privacy (Auto-Wake)" : "Always-On Stream"}</span>
           </button>
 
           <button
@@ -6554,7 +6548,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                     }`}
                   >
                     <Camera className="w-3 h-3" />
-                    <span>🌐 In-Browser</span>
+                    <span>Browser Camera</span>
                   </button>
 
                   <button
@@ -6592,7 +6586,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                     }`}
                   >
                     <Activity className={`w-3 h-3 ${isStartingDaemon ? "animate-spin text-amber-500" : ""}`} />
-                    <span>{isStartingDaemon ? "Starting YOLO…" : localYoloActive ? (hardwareStreamPaused ? "⚡ YOLO Edge · Paused" : "⚡ YOLO Edge · ON") : "⚡ YOLO Edge · Offline"}</span>
+                    <span>{isStartingDaemon ? "Starting YOLO…" : localYoloActive ? (hardwareStreamPaused ? "YOLO · Paused" : "YOLO · Active") : "YOLO · Offline"}</span>
                   </button>
               </div>
 
@@ -11496,7 +11490,7 @@ const ReviewEscalationModal = ({
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs flex items-center gap-1.5">
-                  <span>🚨 YES — Dispatch 108/112</span>
+                  <span>YES — Dispatch 108/112</span>
                 </span>
                 {decision === "dispatched" && <span className="text-[10px] font-bold bg-white text-rose-700 px-1.5 py-0.2 rounded">CONFIRMED</span>}
               </div>
@@ -11515,7 +11509,7 @@ const ReviewEscalationModal = ({
             >
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs flex items-center gap-1.5">
-                  <span>👨‍⚕️ NO — Notify Family Only</span>
+                  <span>NO — Notify Family Only</span>
                 </span>
                 {decision === "caregiver" && <span className="text-[10px] font-bold bg-white text-blue-700 px-1.5 py-0.2 rounded">NOTIFIED</span>}
               </div>
@@ -11534,7 +11528,7 @@ const ReviewEscalationModal = ({
                   : "bg-slate-800/80 text-amber-300 border-amber-500/30 hover:bg-slate-800"
               }`}
             >
-              <span>⏱️ HOLD — 30-Second Active Observation Window</span>
+              <span>HOLD — 30-Second Observation Window</span>
               {decision === "observation" && <span>({observationSeconds}s left)</span>}
             </button>
           </div>

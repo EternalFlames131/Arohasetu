@@ -237,8 +237,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
     ? "http://127.0.0.1:5050"
     : "";
 
-  // Live Camera Source Modes: "HARDWARE_YOLO" (NVIDIA GPU MJPEG stream) vs "BROWSER_WEBCAM" (direct WebRTC in browser)
-  const [liveCameraMode, setLiveCameraMode] = React.useState("HARDWARE_YOLO");
+  // Live Camera Source Modes: "BROWSER_WEBCAM" (direct WebRTC + YOLO /process_frame) vs "HARDWARE_YOLO"
+  const [liveCameraMode, setLiveCameraMode] = React.useState("BROWSER_WEBCAM");
   const userSwitchedModeRef = React.useRef(false);
   const [availableWebcams, setAvailableWebcams] = React.useState([]);
   const [selectedCameraDeviceId, setSelectedCameraDeviceId] = React.useState(() => {
@@ -393,14 +393,13 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
           const directData = await directProbe.json();
           setLocalYoloActive(true);
           setLocalYoloInfo(directData);
-          setLiveCameraMode("HARDWARE_YOLO");
           setHardwareStreamPaused(false);
           setStreamRetryKey(Date.now());
           setCameraSwitchError("");
           setIsStartingDaemon(false);
           setDaemonFeedback({
             type: "success",
-            message: `✅ YOLO Edge Sentinel is ONLINE (${directData.device || "GPU/CPU"} · Port 5050)`
+            message: `YOLO Edge Sentinel connected (${directData.device || "CPU/GPU"} · Browser Camera Ready)`
           });
           setTimeout(() => setDaemonFeedback(null), 5000);
           return;
@@ -426,13 +425,12 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
       // If backend reports already running or immediately online
       if (launchData.status === "ALREADY_RUNNING" || launchData.status === "ONLINE") {
         setLocalYoloActive(true);
-        setLiveCameraMode("HARDWARE_YOLO");
         setHardwareStreamPaused(false);
         setStreamRetryKey(Date.now());
         setIsStartingDaemon(false);
         setDaemonFeedback({
           type: "success",
-          message: "✅ YOLO Edge Sentinel is ONLINE and actively streaming!"
+          message: "YOLO Edge Sentinel is active on your browser camera."
         });
         setTimeout(() => setDaemonFeedback(null), 5000);
         return;
@@ -470,7 +468,6 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
             const data = await res.json();
             setLocalYoloActive(true);
             setLocalYoloInfo(data);
-            setLiveCameraMode("HARDWARE_YOLO");
             setHardwareStreamPaused(false);
             setStreamRetryKey(Date.now());
             setCameraSwitchError("");
@@ -1600,8 +1597,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
             }`}
             title="Toggle In-Transit & Restroom Privacy Mode: Disengages camera stream while keeping wearable 6-axis IMU active"
           >
-            <span>🚶</span>
-            <span>{transitRestroomMode ? "Transit Guard Active" : "Transit / Restroom"}</span>
+            <span>{transitRestroomMode ? "Restroom Mode (Watch Only)" : "Restroom Mode"}</span>
           </button>
 
           <button
@@ -1621,8 +1617,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
             }`}
             title="Option A Hybrid Privacy: On-device fall/zone AI stays ON (0 video saved); live stream sleeps while vitals are normal and auto-wakes on alert"
           >
-            <span>🛡️</span>
-            <span>{hybridPrivacyMode ? "Hybrid Privacy (Option A)" : "Always-On Stream"}</span>
+            <span>{hybridPrivacyMode ? "Hybrid Privacy (Auto-Wake)" : "Always-On Stream"}</span>
           </button>
 
           <button
@@ -1964,7 +1959,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                     }`}
                   >
                     <Camera className="w-3 h-3" />
-                    <span>🌐 In-Browser</span>
+                    <span>Browser Camera</span>
                   </button>
 
                   <button
@@ -2002,7 +1997,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                     }`}
                   >
                     <Activity className={`w-3 h-3 ${isStartingDaemon ? "animate-spin text-amber-500" : ""}`} />
-                    <span>{isStartingDaemon ? "Starting YOLO…" : localYoloActive ? (hardwareStreamPaused ? "⚡ YOLO Edge · Paused" : "⚡ YOLO Edge · ON") : "⚡ YOLO Edge · Offline"}</span>
+                    <span>{isStartingDaemon ? "Starting YOLO…" : localYoloActive ? (hardwareStreamPaused ? "YOLO · Paused" : "YOLO · Active") : "YOLO · Offline"}</span>
                   </button>
               </div>
 
