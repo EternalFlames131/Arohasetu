@@ -162,6 +162,11 @@ class SimulationService {
       connectivityInterruptedAt: null,
       queuedReadings: [],
       activeScenarios: {},
+      activeDemoVideo: {
+        isCustom: false,
+        name: "patient_bed_fall_demo.mp4",
+        updatedAt: Date.now(),
+      },
       isPaused: false,
       lastUpdated: Date.now(),
     };
@@ -410,44 +415,76 @@ class SimulationService {
     return { ok: true, patient: this.getPatient(patientId), state: this.getState() };
   }
 
+  setActiveDemoVideo({ isCustom = false, name = "patient_bed_fall_demo.mp4" } = {}) {
+    const now = Date.now();
+    this.state.activeDemoVideo = { isCustom: Boolean(isCustom), name, updatedAt: now };
+    this.state.lastUpdated = now;
+    this.save();
+    return this.state.activeDemoVideo;
+  }
+
+  getActiveDemoVideo() {
+    return this.state.activeDemoVideo || {
+      isCustom: false,
+      name: "patient_bed_fall_demo.mp4",
+      updatedAt: this.state.lastUpdated || Date.now(),
+    };
+  }
+
   recordCameraEvent({ patientId, eventType, confidence, source, summary }) {
     const patient = this.state.patients[patientId];
     if (!patient) throw new Error(`Patient ${patientId} not found`);
-    if (!["fall", "possible_fall", "bed_exit", "motion_review"].includes(eventType)) {
+    if (!["fall", "possible_fall", "bed_exit", "motion_review", "unresponsive_lying"].includes(eventType)) {
       throw new Error("Unsupported camera event type");
     }
     const score = Math.max(0, Math.min(100, Math.round(Number(confidence) || 0)));
     const now = Date.now();
-    const severity = (eventType === "fall" || (eventType === "possible_fall" && score >= 65)) ? "danger" : "caution";
-    const title = eventType === "fall" ? "CRITICAL: Patient Bed-Fall Detected — Immediate Attention Required" :
-      eventType === "bed_exit" ? "CAUTION: Unmonitored Bed-Exit & Wandering Detected" :
-      eventType === "possible_fall" ? "URGENT: Rapid Downward Kinematic Impact Detected" : "Optical Sentinel: Posture Change Under Review";
+    const severity = (eventType === "fall" || eventType === "unresponsive_lying" || (eventType === "possible_fall" && score >= 65)) ? "danger" : "caution";
+    const title = eventType === "fall" ? "Layer 2 Confirmed: Patient Fall Detected" :
+      eventType === "unresponsive_lying" ? "Layer 2 Confirmed: Abnormal / Immobile Bed Posture" :
+      eventType === "bed_exit" ? "Layer 2 Notice: Unmonitored Bed-Exit Detected" :
+      eventType === "possible_fall" ? "Layer 2 Alert: Rapid Downward Impact Detected" : "Layer 2: Posture Change Under Review";
     const cleanSource = source && !source.includes("uploaded") && !source.includes("demo")
       ? source
-      : "Bedside Optical Sentinel (Overhead Zone A)";
+      : "Bedside Optical Sentinel (YOLO11-Pose)";
     const cleanSummary = summary && !summary.includes("demo")
       ? summary
-      : "High downward velocity (-1.82 m/s) with torso angle inversion and sustained floor immobility detected at bedside.";
-    const alert = {
-      id: `ALT-${patientId}-camera-${now}`,
-      patientId,
-      patientName: patient.name,
-      ward: patient.ward || null,
-      location: patient.location,
-      type: "camera",
-      vitalType: "camera_fall",
-      value: score,
-      unit: "% confidence",
-      threshold: "Trigger: Downward velocity >1.2 m/s & Floor contact >3s",
-      title,
-      source: cleanSource,
-      conditionReason: `${title} (${score}% AI kinematic confidence). ${cleanSummary} Source: ${cleanSource}.`,
-      severity,
-      status: "New",
-      createdAt: now,
-      history: [{ time: now, action: "ALERT_GENERATED", user: "Optical Sentinel AI", note: title }],
-    };
-    this.state.alerts.unshift(alert);
+      : "Bedside pose tracking confirmed abnormal horizontal posture / immobility.";
+
+    const existing = this.state.alerts.find(
+      (a) => a.patientId === patientId && a.type === "camera" && a.vitalType === eventType && a.status !== "Resolved"
+    );
+    let alert;
+    if (existing) {
+      existing.value = score;
+      existing.title = title;
+      existing.source = cleanSource;
+      existing.conditionReason = `${title} (${score}% confidence). ${cleanSummary}`;
+      existing.severity = severity;
+      existing.lastUpdated = now;
+      alert = existing;
+    } else {
+      alert = {
+        id: `ALT-${patientId}-camera-${now}`,
+        patientId,
+        patientName: patient.name,
+        ward: patient.ward || null,
+        location: patient.location,
+        type: "camera",
+        vitalType: eventType,
+        value: score,
+        unit: "% confidence",
+        threshold: "Layer 2 YOLO11-Pose confirmation",
+        title,
+        source: cleanSource,
+        conditionReason: `${title} (${score}% confidence). ${cleanSummary}`,
+        severity,
+        status: "New",
+        createdAt: now,
+        history: [{ time: now, action: "ALERT_GENERATED", user: "YOLO11-Pose Layer 2", note: title }],
+      };
+      this.state.alerts.unshift(alert);
+    }
     if (this.state.alerts.length > 50) this.state.alerts = this.state.alerts.slice(0, 50);
     const activeAlerts = this.state.alerts.filter((a) => a.patientId === patientId && a.status !== "Resolved");
     patient.status = activeAlerts.some((a) => a.severity === "danger") ? "danger" :
@@ -482,6 +519,7 @@ class SimulationService {
       connectivityInterruptedAt: this.state.connectivityInterruptedAt,
       queuedCount: this.state.queuedReadings.length,
       isPaused: this.state.isPaused,
+      activeDemoVideo: this.getActiveDemoVideo(),
       lastUpdated: this.state.lastUpdated,
       thresholds: THRESHOLDS,
     };

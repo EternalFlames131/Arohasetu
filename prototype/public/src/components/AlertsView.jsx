@@ -6,6 +6,7 @@ const AlertsView = ({
   currentUser,
   activePatient,
   liveAlerts = [],
+  calls = [],
   onAcknowledgeAlert,
   onRecordFollowup,
   onResolveAlert,
@@ -14,120 +15,44 @@ const AlertsView = ({
   const [followupText, setFollowupText] = React.useState("");
   const [resolutionText, setResolutionText] = React.useState("");
   const [actionModalType, setActionModalType] = React.useState(null); // 'followup' | 'resolve'
-  const isNurse = currentUser?.role === "nurse" || currentUser?.email === "wardnurse@demo.in";
 
-  const getCallLadderForUser = (user, patient) => {
-    const email = user?.email || "asharma@demo.in";
-
-    if (email === "rprakash@demo.in" || user?.name?.includes("Prakash")) {
-      return {
-        patientTitle: "Ram Prakash (Little Andaman)",
-        locationText: "Hut Bay, Little Andaman • Autonomous Satellite/Cellular Call Relay",
-        ladder: [
-          {
-            tier: "Tier 1: Primary Family Caregiver",
-            contact: "Rajesh Prakash (Son)",
-            phone: "+91 94742 19203",
-            status: "Answered",
-            statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
-            time: "10:14:08 AM (Call duration: 48s)",
-            note: "Caregiver confirmed father checked blood glucose (142 mg/dL) after breakfast. Resident upright on verandah.",
-          },
-          {
-            tier: "Tier 2: Backup Emergency Contact",
-            contact: "Sunita Prakash (Daughter-in-law)",
-            phone: "+91 94742 19204",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Triggers if Tier 1 unanswered for 45s)",
-            note: "Stationed near Hut Bay Primary Health Centre (PHC).",
-          },
-          {
-            tier: "Tier 3: Island Emergency & Marine Ambulance (108)",
-            contact: "Little Andaman Marine Ambulance & 108 Hub",
-            phone: "108 / 112 (Hut Bay Wharf Jetty)",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Auto-dispatches with GPS & Live CGM Packet)",
-            note: "Direct coordination with Hut Bay PHC & Marine Evacuation.",
-          },
-        ],
-      };
-    }
-
-    if (email === "wardnurse@demo.in" || user?.role === "nurse") {
-      return {
-        patientTitle: "GB Pant Hospital Virtual Ward",
-        locationText: "Inpatient Clinical Telemetry Center • Rapid Response System (RRS)",
-        ladder: [
-          {
-            tier: "Tier 1: On-Duty Inpatient Nurse Intercom",
-            contact: "Nurse Priya / Nurse Anjali (Shift Handover Desk)",
-            phone: "Ext. 402 (Ward A Central Console)",
-            status: "Answered",
-            statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
-            time: "Continuous Active Audio Link (Latency: 0.02ms)",
-            note: "Station nurse acknowledging real-time telemetry threshold events for Beds 101–104.",
-          },
-          {
-            tier: "Tier 2: Attending Medical Emergency Team (MET)",
-            contact: "Dr. A. Sen, MD (Cardiology On-Call)",
-            phone: "Ext. 104 / Speed Dial 94342 81100",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Automatic escalation if NEWS2 Score >= 5)",
-            note: "On-call physician mobile paging with encrypted vital packet.",
-          },
-          {
-            tier: "Tier 3: Code Blue / ICU Outreach Resuscitation Team",
-            contact: "GB Pant Critical Care Emergency Outreach",
-            phone: "Code Blue Speed Dial (Ext. 222)",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Immediate mobilization on Cardiac Arrest / NEWS2 >= 7)",
-            note: "Crash cart and ICU crash team dispatched to bedside.",
-          },
-        ],
-      };
-    }
-
-    // Default: Anita Sharma
-    return {
-      patientTitle: "Anita Sharma (Junglighat)",
-      locationText: "Living Room, Junglighat, Port Blair • Deterministic Autonomous Emergency Call Chain",
-      ladder: [
-        {
-          tier: "Tier 1: Family Caregiver",
-          contact: "Priya Sharma (Daughter)",
-          phone: "+91 94342 81101",
-          status: "Answered",
-          statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
-          time: "11:02:14 AM (Call duration: 1m 24s)",
-          note: "Caregiver confirmed patient is responsive, sitting in living room. Rechecking BP in 15m.",
-        },
-        {
-          tier: "Tier 2: Backup Emergency Contact",
-          contact: "Rajesh Sharma (Son)",
-          phone: "+91 94342 81102",
-          status: "Standby",
-          statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-          time: "Armed (Triggers if Tier 1 unanswered for 45s)",
-          note: "Located at Aberdeen Bazaar, Port Blair (approx. 6 mins to Junglighat).",
-        },
-        {
-          tier: "Tier 3: Port Blair 108 Emergency Ambulance",
-          contact: "108 Emergency Dispatch Hub (GB Pant Control)",
-          phone: "108 / 112 (Toll-Free Emergency)",
-          status: "Standby",
-          statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-          time: "Armed (Auto-dispatches with live GPS & vital telemetry packet)",
-          note: "Direct voice broadcast with GB Pant Hospital Triage Desk.",
-        },
-      ],
-    };
+  const BED_TO_SERVER_ID = {
+    "bed-101": "P1", "ARO-8042": "P1", P1: "P1",
+    "bed-102": "P2", "ARO-9120": "P2", P2: "P2",
+    "bed-103": "P3", "ARO-6319": "P3", P3: "P3",
+    "bed-104": "P4", "ARO-4981": "P4", P4: "P4",
   };
+  const targetPatientId =
+    BED_TO_SERVER_ID[activePatient?.id] ||
+    BED_TO_SERVER_ID[activePatient?.patientId] ||
+    activePatient?.id ||
+    "P1";
 
-  const ladderData = getCallLadderForUser(currentUser, activePatient);
+  const activeCall = (calls || []).find((c) => !c.patientId || c.patientId === targetPatientId || c.patientId === activePatient?.id) || (calls || [])[0] || null;
+  const ladderRows = activeCall?.ladder || [
+    {
+      label: "family",
+      title: "Primary Caregiver",
+      to: targetPatientId === "P2" ? "+91 98300 12001" : activePatient?.ward ? "Ward A Nurse · +91 98300 13001" : "+91 98300 11001",
+      state: "standby",
+      mode: "voice + push",
+    },
+    {
+      label: "backup",
+      title: "Backup Contact / Duty Nurse",
+      to: targetPatientId === "P2" ? "+91 98300 12002" : activePatient?.ward ? "Duty Doctor · +91 98300 13002" : "+91 98300 11002",
+      state: "standby",
+      mode: "voice",
+    },
+    {
+      label: "emergency",
+      title: "108 EMS & Nearby Hospital",
+      to: "108 / 112 Dispatch (Simulated)",
+      state: "standby",
+      mode: "voice-dispatch",
+      emergency: true,
+    },
+  ];
 
   // Status badge styling helper
   const getStatusBadge = (status) => {
@@ -135,7 +60,7 @@ const AlertsView = ({
       case "New":
         return {
           label: "New Alert",
-          className: "bg-rose-50 text-rose-700 border-rose-200 animate-pulse font-bold",
+          className: "bg-rose-50 text-rose-700 border-rose-200 font-semibold",
         };
       case "Acknowledged":
         return {
@@ -463,93 +388,64 @@ const AlertsView = ({
         </div>
       )}
 
-      {/* 2. THREE-TIER AUTONOMOUS EMERGENCY CALL CHAIN ESCALATION (PRESERVED & INTEGRATED) */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-6">
+      {/* 2. LIVE 3-TIER EMERGENCY ESCALATION LADDER (FROM /api/calls) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-5">
           <div>
-            <h3 className="text-base font-bold text-slate-900 tracking-tight">
-              3-Tier Autonomous Emergency Escalation Ladder
+            <h3 className="text-base font-semibold text-slate-900">
+              Emergency Escalation Ladder
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Target Profile:{" "}
-              <span className="font-semibold text-blue-700">
-                {ladderData.patientTitle}
-              </span>{" "}
-              • {ladderData.locationText}
+              {activePatient?.name || "Patient"} · Caregiver (0s) → Backup (5s) → 108 / Hospital (10s)
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Zero-Human-Delay Dispatch</span>
-          </div>
+          <span className="text-xs font-mono text-slate-500">
+            {activeCall ? `Status: ${activeCall.status}` : "Standby (Simulated protocol)"}
+          </span>
         </div>
 
-        <div className="space-y-4">
-          {ladderData.ladder.map((tier, idx) => (
+        <div className="space-y-3">
+          {ladderRows.map((tier, idx) => (
             <div
-              key={idx}
-              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              key={tier.label || idx}
+              className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+                tier.state === "answered" && tier.emergency
+                  ? "bg-rose-50 border-rose-200"
+                  : tier.state === "dialing"
+                  ? "bg-amber-50/70 border-amber-200"
+                  : "bg-slate-50/60 border-slate-200"
+              }`}
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    {tier.tier}
-                  </span>
-                  <span
-                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${tier.statusColor}`}
-                  >
-                    {tier.status}
-                  </span>
+              <div>
+                <div className="text-xs font-medium text-slate-500">
+                  Tier {idx + 1} · {tier.title || tier.label}
                 </div>
-                <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <span>{tier.contact}</span>
-                  <span className="text-xs text-slate-500 font-mono font-normal">
-                    ({tier.phone})
-                  </span>
+                <div className="text-sm font-semibold text-slate-900 mt-0.5 font-mono">
+                  {tier.to}
                 </div>
-                <p className="text-xs text-slate-600">{tier.note}</p>
               </div>
-
-              <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
-                <span className="text-xs font-mono font-medium text-slate-500 block">
-                  {tier.time}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {(() => {
-                    const cleanTel = (tier.phone || "").match(/\+?\d[\d\s\-]{2,}\d|\b\d{3,5}\b/)?.[0]?.replace(/[^\d+]/g, "") || "108";
-                    const smsBody = encodeURIComponent(
-                      `[AROHASETU ALERT] ${ladderData.patientTitle} (${ladderData.locationText}). Check patient status immediately.`
-                    );
-                    const isEmergencyLine = cleanTel === "108" || cleanTel === "112";
-                    return (
-                      <>
-                        <a
-                          href={`tel:${cleanTel}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition-colors"
-                          title={isEmergencyLine ? "Opens phone dialer confirmation" : `Call ${cleanTel}`}
-                        >
-                          <span>📞 {isEmergencyLine ? "Dial 108" : "Call Now"}</span>
-                        </a>
-                        {!isEmergencyLine && (
-                          <a
-                            href={`sms:${cleanTel}?body=${smsBody}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition-colors"
-                            title={`Send SMS via device messaging app to ${cleanTel}`}
-                          >
-                            <span>💬 Send SMS</span>
-                          </a>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-                <span className="text-[11px] text-emerald-700 font-semibold inline-block">
-                  GPS &amp; Vital Telemetry Synced
-                </span>
-              </div>
+              <span className="text-xs font-medium px-2.5 py-1 rounded-md border bg-white text-slate-700 border-slate-200 self-start md:self-center">
+                {tier.state === "dialing"
+                  ? (tier.emergency ? "Dispatching..." : "Alerting...")
+                  : tier.state === "answered"
+                  ? (tier.emergency ? "Dispatched (Simulated)" : "Acknowledged")
+                  : tier.state === "unanswered"
+                  ? "No Answer"
+                  : "Standby"}
+              </span>
             </div>
           ))}
         </div>
+
+        {activeCall?.log && activeCall.log.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-slate-100 space-y-1">
+            {activeCall.log.map((entry, idx) => (
+              <div key={idx} className="text-xs font-mono text-slate-600">
+                {new Date(entry.t).toLocaleTimeString()} · {entry.msg.replace("[SIMULATED PROTOCOL] ", "")}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
     </div>

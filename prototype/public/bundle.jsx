@@ -599,28 +599,23 @@ const HeartPulse = (props) => (
   />
 );
 
-// Official Arohasetu Brand Logo Mark matching the user-provided identity
-const BrandLogo = ({ className = "w-9 h-9", imgClassName = "w-5 h-5", rounded = "rounded-xl", withBg = true }) => {
+// Official Arohasetu Brand Logo Mark (Blue outer heart + Green 24/7 hands)
+const BrandLogo = ({ className = "w-9 h-9", imgClassName = "w-6 h-6", rounded = "rounded-xl", withBg = true }) => {
+  const mark = (
+    <svg className={withBg ? imgClassName : className} viewBox="0 0 721 679" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M217.336 64.9567C221.273 64.5768 225.155 64.6233 229.093 64.7169C286.426 66.0791 330.457 89.6247 369.089 130.421C399.493 95.051 444.502 70.2546 491.082 65.608C540.102 60.9919 588.938 76.0928 626.8 107.571C668.63 142.371 695.188 192.149 700.812 246.271C704.428 282.918 700.375 329.516 678.876 361.251C670.116 374.182 648.261 376.815 636.242 365.84C614.852 346.305 633.251 325.832 639.496 304.643C656.428 248.979 639.322 191.671 594.924 154.016C568.225 131.802 533.89 120.927 499.273 123.721C497.505 124.167 491.928 124.389 489.855 124.649C452.637 129.33 420.498 151.891 399.432 182.343C396.644 186.371 393.761 191.39 390.705 195.167C385.575 201.404 378.117 205.275 370.063 205.883C345.729 207.907 341.148 188.073 328.653 173.203C229.725 55.4692 53.0763 162.223 95.7219 305.243C99.3543 317.425 107.205 329.187 108.546 341.104C110.401 357.593 98.0377 371.685 81.3823 372.696C73.5536 373.246 65.8355 370.603 59.9856 365.375C42.448 349.651 34.5837 304.295 33.276 281.451C27.1228 173.954 105.785 70.099 217.336 64.9567Z" fill="#1D4ED8" />
+      <path d="M193.087 469.142C199.884 469.029 209.87 469.386 215.409 473.66C226.702 482.388 236.666 499.019 246.442 509.952C264.286 529.912 279.778 545.942 301.482 561.346C375.635 613.963 435.084 570.844 486.822 512.994C493.25 505.395 499.151 497.326 505.339 489.54C508.611 485.425 512.74 478.979 516.84 475.885C536.039 461.388 565.042 470.82 567.981 496.033C570.031 513.638 557.683 524.951 547.799 537.929C547.733 538.047 547.672 538.164 547.606 538.282C528.342 561.934 502.513 588.755 478.4 606.411C457.137 621.985 434.134 635.109 409.942 641.701C367.072 653.804 321.121 647.946 282.659 625.474C244.064 603.256 212.831 571.286 185.847 536.199C179.531 527.989 170.495 517.649 167.773 507.695C164.685 496.4 168.944 482.157 178.557 475.25C183.622 471.493 187.125 470.693 193.087 469.142Z" fill="#1D4ED8" />
+      <path d="M534.262 203.075C555.431 199.009 573.468 221.024 564.915 240.426C559.682 252.295 541.625 266.163 531.76 275.427L451.936 350.265C442.485 359.295 431.971 368.45 422.995 377.84C410.967 390.418 415.067 405.536 402.456 419.177C379.382 444.136 339.661 437.727 326.458 406.274C323.995 400.377 322.834 390.606 318.727 385.829C309.431 375.019 296.267 365.854 285.507 356.441C284.103 354.958 278.05 350.096 276.307 348.638L255.998 331.735C251.762 328.235 247.083 324.695 243.827 320.26C241.252 316.737 239.5 312.682 238.699 308.392C234.073 284.39 258.256 267.93 279.658 277.72C286.949 281.055 295.334 288.854 301.702 294.086L333.041 319.742C347.061 331.119 360.165 343.866 379.707 337.205C388.881 334.08 403.481 317.98 410.75 311.18L488.035 238.569C494.148 232.868 500.27 227.145 506.354 221.421C515.157 213.143 521.636 204.988 534.262 203.075ZM371.008 403.448C380.831 401.995 387.663 392.925 386.356 383.083C385.048 373.241 376.081 366.273 366.221 367.434C359.713 368.201 354.12 372.418 351.589 378.465C349.058 384.508 349.981 391.453 354.003 396.625C358.025 401.802 364.524 404.407 371.008 403.448Z" fill="#16A34A" />
+    </svg>
+  );
   if (withBg) {
     return (
-      <div className={`${className} ${rounded} bg-[#E8F6F5] border border-[#C2E8E4] flex items-center justify-center shrink-0 shadow-xs overflow-hidden`}>
-        <svg className={imgClassName} viewBox="0 0 100 100" fill="none">
-          <g fill="none" stroke="#103663" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M 50,78 C 34,65 20,53 20,38 C 20,25 30.5,17 41.5,17 C 46.5,17 48.8,19.5 50,22 C 51.2,19.5 53.5,17 58.5,17 C 69.5,17 80,25 80,38 C 80,53 66,65 50,78 Z" />
-            <path d="M 20,50 L 41,50 L 45,61 L 52.5,33 L 57.5,50 L 80,50" />
-          </g>
-        </svg>
+      <div className={`${className} ${rounded} bg-white border border-slate-200 flex items-center justify-center shrink-0 shadow-xs overflow-hidden`}>
+        {mark}
       </div>
     );
   }
-  return (
-    <svg className={className} viewBox="0 0 100 100" fill="none">
-      <g fill="none" stroke="#103663" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M 50,78 C 34,65 20,53 20,38 C 20,25 30.5,17 41.5,17 C 46.5,17 48.8,19.5 50,22 C 51.2,19.5 53.5,17 58.5,17 C 69.5,17 80,25 80,38 C 80,53 66,65 50,78 Z" />
-        <path d="M 20,50 L 41,50 L 45,61 L 52.5,33 L 57.5,50 L 80,50" />
-      </g>
-    </svg>
-  );
+  return mark;
 };
 
 const Droplets = (props) => (
@@ -1394,14 +1389,14 @@ const Sparkline = ({ data = [], color = "#10B981", width = 110, height = 28, str
 
 // --- START: prototype\public\src\components\Sidebar.jsx ---
 // prototype/public/src/components/Sidebar.jsx
-// Left Navigation Sidebar (Collapsible, Enterprise Clinical Grade)
+// Quiet Clinical Navigation Sidebar
 
 const Sidebar = ({
   activeTab,
   setActiveTab,
   collapsed,
   setCollapsed,
-  alertCount = 3,
+  alertCount = 0,
   mobileOpen,
   setMobileOpen,
   user,
@@ -1409,68 +1404,54 @@ const Sidebar = ({
   const isNurse = user?.role === "nurse" || user?.email === "wardnurse@demo.in";
 
   const navItems = [
-    { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-    ...(!isNurse ? [{ id: "family-monitor", label: "Family Monitor", icon: Activity, badge: "Remote" }] : []),
+    { id: "dashboard", label: "Monitor", icon: LayoutDashboard },
+    ...(isNurse ? [{ id: "ward", label: "Virtual Ward", icon: Building2 }] : []),
     { id: "medicines", label: "Medicines", icon: Pill },
-    { id: "camera", label: "Camera Zones", icon: Video, badge: "Live CCTV" },
-    ...(isNurse ? [{ id: "ward", label: "Virtual Ward", icon: Building2, badge: "Hospital" }] : []),
-    { id: "alerts", label: "Alerts", icon: Bell, count: alertCount },
-    { id: "devices", label: "Medical Devices", icon: Smartphone },
+    { id: "alerts", label: "Alerts", icon: Bell, count: alertCount > 0 ? alertCount : undefined },
+    { id: "devices", label: "Devices", icon: Smartphone },
   ];
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-40 lg:hidden"
+          className="fixed inset-0 bg-slate-900/25 z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-slate-200/80 flex flex-col transition-all duration-200 ease-in-out ${
-          collapsed ? "w-20" : "w-64"
+        className={`fixed top-0 left-0 bottom-0 z-50 bg-white border-r border-slate-200/80 flex flex-col transition-[width,transform] duration-150 ease-out ${
+          collapsed ? "w-20" : "w-60"
         } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-200/80">
           <div className="flex items-center gap-3 min-w-0">
-            {/* Arohasetu Brand Logo Mark matching official identity */}
-            <BrandLogo className="w-9 h-9" imgClassName="w-5 h-5" rounded="rounded-xl" withBg={true} />
+            <BrandLogo className="w-9 h-9" imgClassName="w-6 h-6" rounded="rounded-lg" withBg={true} />
             {!collapsed && (
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-bold text-base text-[#103663] tracking-tight">
-                    Arohasetu
-                  </span>
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-[#08A6A6] bg-[#08A6A6]/10 border border-[#08A6A6]/30 px-1 py-0.2 rounded">
-                    Care
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-500 truncate leading-tight mt-0.5">
-                  Notice sooner, care better
-                </p>
+                <span className="font-semibold text-base text-[#103663] tracking-tight block leading-tight">
+                  Arohasetu
+                </span>
+                <span className="text-[11px] text-slate-500 block leading-tight">
+                  Patient Safety Monitor
+                </span>
               </div>
             )}
           </div>
 
-          {/* Desktop Collapse Toggle */}
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex w-7 h-7 rounded-md items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="hidden lg:flex w-7 h-7 rounded-md items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
             title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             aria-label="Toggle sidebar"
           >
-            {collapsed ? (
-              <ChevronRight className="w-4 h-4" />
-            ) : (
-              <ChevronLeft className="w-4 h-4" />
-            )}
+            {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
         </div>
 
-        {/* Navigation Items */}
+        {/* Navigation */}
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -1483,34 +1464,26 @@ const Sidebar = ({
                   if (setMobileOpen) setMobileOpen(false);
                 }}
                 title={collapsed ? item.label : undefined}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors group relative ${
+                className={`w-full h-9 flex items-center gap-2.5 px-3 rounded-lg text-sm transition-colors relative cursor-pointer ${
                   isActive
-                    ? "bg-slate-100 text-slate-900 font-semibold"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                } ${collapsed ? "justify-center" : ""}`}
+                    ? "bg-slate-100 text-slate-900 font-medium"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-normal"
+                } ${collapsed ? "justify-center px-0" : ""}`}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-blue-600 rounded-r" />
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-[#103663] rounded-r" />
                 )}
                 <Icon
-                  className={`w-4 h-4 shrink-0 transition-colors ${
-                    isActive
-                      ? "text-blue-600 stroke-[2]"
-                      : "text-slate-400 group-hover:text-slate-600"
+                  className={`w-4 h-4 shrink-0 ${
+                    isActive ? "text-[#103663]" : "text-slate-400"
                   }`}
                 />
                 {!collapsed && (
                   <span className="truncate flex-1 text-left">{item.label}</span>
                 )}
-
                 {!collapsed && item.count !== undefined && (
-                  <span className="px-1.5 py-0.2 text-[11px] font-bold font-mono rounded-full bg-rose-50 text-rose-700 border border-rose-200/90">
+                  <span className="text-xs font-mono font-medium text-rose-700 tabular-nums">
                     {item.count}
-                  </span>
-                )}
-                {!collapsed && item.badge && (
-                  <span className="px-1.5 py-0.2 text-[10px] font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                    {item.badge}
                   </span>
                 )}
               </button>
@@ -1518,26 +1491,26 @@ const Sidebar = ({
           })}
         </nav>
 
-        {/* Bottom Status Chip */}
-        <div className="p-3 border-t border-slate-200/80 bg-slate-50/50">
+        {/* Quiet Android APK Link */}
+        <div className="p-3 border-t border-slate-200/80">
           {!collapsed ? (
-            <div className="rounded-lg border border-slate-200 bg-white p-2.5 shadow-2xs">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0 animate-pulse" />
-                <span className="text-xs font-semibold text-slate-800">
-                  Simulation Demo
-                </span>
-              </div>
-              <p className="text-[11px] text-slate-500 mt-1 leading-normal">
-                Simulated for demonstration purposes.
-              </p>
-              <a href="/downloads/Arohasetu-Demo.apk" download className="mt-2 flex items-center gap-1.5 text-[11px] font-semibold text-blue-700 hover:text-blue-900">
-                <Download className="h-3.5 w-3.5" /> Download Android demo
-              </a>
-            </div>
+            <a
+              href="/downloads/Arohasetu-Demo.apk"
+              download
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+            >
+              <Download className="w-4 h-4 text-slate-400 shrink-0" />
+              <span>Android App (APK)</span>
+            </a>
           ) : (
-            <a href="/downloads/Arohasetu-Demo.apk" download className="w-full flex justify-center py-2 text-blue-700" title="Download Arohasetu Android demo APK" aria-label="Download Arohasetu Android demo APK">
-              <Download className="h-4 w-4" />
+            <a
+              href="/downloads/Arohasetu-Demo.apk"
+              download
+              className="w-full flex justify-center py-2 text-slate-500 hover:text-slate-900"
+              title="Download Android App (APK)"
+              aria-label="Download Android App (APK)"
+            >
+              <Download className="w-4 h-4" />
             </a>
           )}
         </div>
@@ -1569,13 +1542,11 @@ const TopBar = ({
   const [notifOpen, setNotifOpen] = React.useState(false);
 
   const tabTitles = {
-    dashboard: "Patient Telemetry Dashboard",
-    "family-monitor": "Family Remote Monitor & Care Assistant",
-    medicines: "Medication Administration Record",
-    camera: "Live Camera Zones & CCTV",
-    ward: "Virtual Ward Telemetry Center",
-    alerts: "Clinical Alerts & Call Escalation",
-    devices: "Paired Medical Devices & Hardware Fleet",
+    dashboard: "Patient Monitor",
+    medicines: "Medicines",
+    ward: "Virtual Ward",
+    alerts: "Alerts & Escalation",
+    devices: "Connected Devices",
   };
 
   const languages = [
@@ -1632,18 +1603,11 @@ const TopBar = ({
           <LayoutDashboard className="w-5 h-5" />
         </button>
 
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
-            <span className="hover:text-slate-600 transition-colors">Arohasetu</span>
-            <span className="text-slate-300">/</span>
-            <span className="text-slate-700 font-semibold capitalize">
-              {activeTab}
-            </span>
-          </div>
-          <h1 className="text-base lg:text-lg font-bold text-slate-900 leading-tight">
-            {tabTitles[activeTab] || "Clinical Dashboard"}
-          </h1>
-        </div>
+        <BrandLogo className="w-8 h-8 lg:hidden" imgClassName="w-5 h-5" rounded="rounded-lg" withBg={true} />
+
+        <h1 className="text-base font-semibold text-slate-900 leading-tight truncate">
+          {tabTitles[activeTab] || "Patient Monitor"}
+        </h1>
       </div>
 
       {/* Right: Telemetry Status, Bell, Language, Profile */}
@@ -1673,10 +1637,10 @@ const TopBar = ({
           {notifOpen && (
             <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg p-3 z-50 animate-in fade-in slide-in-from-top-1">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-900">
                   Active Alerts ({notificationCount})
                 </span>
-                <span className="text-[11px] text-blue-600 font-medium font-mono">Live Queue</span>
+                <span className="text-xs text-[#1D4ED8] font-mono">Live queue</span>
               </div>
               {liveAlerts.length === 0 ? (
                 <div className="p-4 text-center text-slate-500 text-xs bg-slate-50 rounded-lg border border-slate-100 my-1">
@@ -1754,7 +1718,7 @@ const TopBar = ({
             className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 bg-white hover:bg-slate-50 border border-slate-200/80 hover:border-slate-300 rounded-full transition-colors shadow-2xs"
             aria-label="User profile menu"
           >
-            <div className="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full bg-[#103663] text-white font-semibold text-xs flex items-center justify-center">
               {initials}
             </div>
             <div className="text-left hidden md:block">
@@ -1780,8 +1744,8 @@ const TopBar = ({
               </div>
 
               <div className="py-1">
-                <p className="px-3 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                  Switch Demo Account
+                <p className="px-3 py-1 text-xs font-medium text-slate-400">
+                  Switch account
                 </p>
                 {demoAccounts.map((acc) => (
                   <button
@@ -2344,22 +2308,19 @@ const TriageMetricStrip = ({
 
 // --- START: prototype\public\src\components\PatientOverviewCard.jsx ---
 // prototype/public/src/components/PatientOverviewCard.jsx
-// Patient Overview Card (Enterprise Clinical Grade)
+// Calm Clinical Patient Header Card
 
 const PatientOverviewCard = ({
   patient = {
     name: "Anita Sharma",
     age: 67,
     gender: "Female",
-    location: "Home → Living Room, Junglighat, Port Blair",
-    status: "Monitoring",
-    lastUpdated: "2 min ago",
+    location: "Junglighat, Port Blair",
+    status: "Monitoring Nominal",
+    lastUpdated: "Just now",
   },
-  clinicalIntel = null,
   onCallCaregiver,
-  onClinicalExport,
 }) => {
-  const [isTransitMode, setIsTransitMode] = React.useState(false);
   const initials = patient.name
     ? patient.name
         .split(" ")
@@ -2368,166 +2329,89 @@ const PatientOverviewCard = ({
         .join("")
     : "AS";
 
+  const statusStr = String(patient.status || "Normal");
+  const isCritical = /critical|danger/i.test(statusStr);
+  const isCaution = /caution|warning/i.test(statusStr);
+
+  const badgeStyle = isCritical
+    ? "bg-rose-50 text-rose-800 border-rose-200"
+    : isCaution
+    ? "bg-amber-50 text-amber-900 border-amber-200"
+    : "bg-emerald-50 text-emerald-800 border-emerald-200";
+
+  const dotStyle = isCritical
+    ? "bg-rose-600"
+    : isCaution
+    ? "bg-amber-600"
+    : "bg-emerald-600";
+
+  const statusText = isCritical
+    ? "Critical Alert"
+    : isCaution
+    ? "Needs Check"
+    : "Normal";
+
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs hover:shadow-sm transition-shadow mb-6">
+    <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 mb-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        {/* Left: Avatar + Identity + Location */}
-        <div className="flex items-start sm:items-center gap-4">
-          {/* Clinical Avatar Badge */}
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#103663] to-blue-700 text-white font-bold text-lg flex items-center justify-center shrink-0 shadow-sm border border-blue-400/20">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-lg bg-[#103663] text-white font-semibold text-sm flex items-center justify-center shrink-0">
             {initials}
           </div>
 
-          <div>
+          <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+              <h2 className="text-base font-semibold text-slate-900 leading-tight">
                 {patient.name}
               </h2>
               {patient.bedNumber && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                <span className="px-2 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">
                   {patient.bedNumber}
                 </span>
               )}
-              {/* Monitoring Status Badge with Live Pulse & WCAG Non-Color Cues */}
-              {(() => {
-                const s = String(patient.status || "Monitoring");
-                const isCrit = /critical|danger/i.test(s);
-                const isCaut = /caution|warning/i.test(s);
-                const badgeClass = isCrit
-                  ? "bg-rose-50 text-rose-800 border-rose-300 font-semibold"
-                  : isCaut
-                  ? "bg-amber-50 text-amber-800 border-amber-300 font-semibold"
-                  : "bg-emerald-50 text-emerald-800 border-emerald-200/80 font-medium";
-                const dotClass = isCrit
-                  ? "bg-rose-500 animate-ping"
-                  : isCaut
-                  ? "bg-amber-500 animate-pulse"
-                  : "bg-emerald-500 animate-pulse";
-                const cue = isCrit ? "● Critical: " : isCaut ? "▲ Caution: " : "✓ ";
-                return (
-                  <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs border ${badgeClass}`}>
-                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotClass}`} />
-                    <span>{cue}{s}</span>
-                  </span>
-                );
-              })()}
-              <span className="text-xs text-slate-400 font-mono">
-                ID: {patient.patientId || patient.id || "ARO-8042"}
+              <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-medium border ${badgeStyle}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${dotStyle}`} />
+                <span>{statusText}</span>
+              </span>
+              <span className="text-xs text-slate-400 font-mono tabular-nums">
+                {patient.patientId || patient.id || "ARO-8042"}
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
-              <span className="font-medium text-slate-700">
-                {patient.age} {typeof patient.age === "number" ? "years" : ""} | {patient.gender}
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 mt-1">
+              <span>
+                {patient.age} {typeof patient.age === "number" ? "yrs" : ""} · {patient.gender}
               </span>
-              <span className="text-slate-300">•</span>
-              <div className="flex items-center gap-1 text-slate-600">
+              <span className="text-slate-300">·</span>
+              <span className="inline-flex items-center gap-1 text-slate-600">
                 <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                <span className="truncate">{patient.location}</span>
-              </div>
+                <span>{patient.location}</span>
+              </span>
               {patient.condition && (
                 <>
-                  <span className="text-slate-300">•</span>
-                  <span className="text-slate-700 font-semibold truncate max-w-xs">{patient.condition}</span>
+                  <span className="text-slate-300">·</span>
+                  <span className="text-slate-600 truncate">{patient.condition}</span>
                 </>
               )}
-              {patient.attendingDoc && (
-                <>
-                  <span className="text-slate-300 hidden sm:inline">•</span>
-                  <span className="text-indigo-700 font-medium hidden sm:inline truncate max-w-xs">{patient.attendingDoc}</span>
-                </>
-              )}
-              <span className="text-slate-300 hidden md:inline">•</span>
-              <span className="text-slate-400 hidden md:inline">
-                Last updated: <span className="font-mono text-slate-600">{patient.lastUpdated}</span>
-              </span>
             </div>
           </div>
         </div>
 
-        {/* Right: Quick-Action Buttons */}
-        <div className="flex items-center gap-2 sm:self-center shrink-0">
-          <button
-            onClick={() => setIsTransitMode(!isTransitMode)}
-            className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-semibold transition-all cursor-pointer ${
-              isTransitMode
-                ? "bg-slate-900 text-white border-slate-900"
-                : "border-slate-200/90 bg-white hover:bg-slate-50 text-slate-800 hover:border-slate-300"
-            }`}
-            title="Toggle Restroom Privacy Mode (Camera Off, Watch Only)"
-          >
-            <span>{isTransitMode ? "Restroom Mode (Watch Only)" : "Restroom Mode"}</span>
-          </button>
-
-          <button
-            onClick={onCallCaregiver}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200/90 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs transition-colors cursor-pointer"
-            title="Initiate Caregiver / Nurse Voice Link"
-          >
-            <Phone className="w-3.5 h-3.5 text-blue-600" />
-            <span>Call Caregiver</span>
-          </button>
-
-          <button
-            onClick={onClinicalExport}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200/90 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-800 shadow-2xs transition-colors cursor-pointer"
-            title="Download Telemetry Audit & Vitals Summary"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-600" />
-            <span>Clinical Export</span>
-          </button>
-        </div>
-      </div>
-
-      {clinicalIntel && clinicalIntel.ews && (
-        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg font-bold border ${
-                clinicalIntel.ews.level === "high"
-                  ? "bg-rose-50 text-rose-800 border-rose-200"
-                  : clinicalIntel.ews.level === "medium"
-                  ? "bg-amber-50 text-amber-800 border-amber-200"
-                  : "bg-emerald-50 text-emerald-800 border-emerald-200"
-              }`}
+        <div className="flex items-center gap-3 shrink-0">
+          <span className="text-xs font-mono text-slate-400 tabular-nums hidden md:inline">
+            Synced {patient.lastUpdated || "Just now"}
+          </span>
+          {onCallCaregiver && (
+            <button
+              onClick={onCallCaregiver}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-800 transition-colors cursor-pointer"
             >
-              <span>EWS {clinicalIntel.ews.score}/{clinicalIntel.ews.maxScore}</span>
-              <span>•</span>
-              <span>{clinicalIntel.ews.label}</span>
-            </span>
-
-            {clinicalIntel.trends && (
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-medium border ${
-                  clinicalIntel.trends.status === "trending"
-                    ? "bg-amber-50/70 text-amber-900 border-amber-200"
-                    : "bg-slate-50 text-slate-700 border-slate-200"
-                }`}
-              >
-                <span>Trend: {clinicalIntel.trends.summary}</span>
-              </span>
-            )}
-          </div>
-
-          {clinicalIntel.contextRisk && (
-            <div className="text-[11px] font-medium text-slate-600 flex items-center gap-1.5">
-              <span className="font-semibold text-slate-800">Context Fusion:</span>
-              <span>{clinicalIntel.contextRisk.headline}</span>
-            </div>
+              <Phone className="w-3.5 h-3.5 text-slate-500" />
+              <span>Contact Caregiver</span>
+            </button>
           )}
         </div>
-      )}
-
-      {isTransitMode && (
-        <div className="mt-3.5 p-3 bg-indigo-50/80 border border-indigo-200 rounded-xl text-xs text-indigo-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-indigo-600 animate-pulse shrink-0" />
-            <span className="font-semibold">Restroom Privacy Active:</span>
-            <span className="text-[11px] text-indigo-900">Room camera paused for privacy. Wearable motion &amp; pulse monitoring remain active.</span>
-          </div>
-          <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-100 text-indigo-800 shrink-0">Watch Only</span>
-        </div>
-      )}
+      </div>
     </div>
   );
 };
@@ -2536,298 +2420,1436 @@ const PatientOverviewCard = ({
 
 // --- START: prototype\public\src\components\VitalSignsTable.jsx ---
 // prototype/public/src/components/VitalSignsTable.jsx
-// Comprehensive Vital Signs Table (Enterprise Clinical Grade)
+// Layer 1 Clinical Telemetry Instrument Grid
 
 const VitalSignsTable = ({ vitalsData }) => {
-  // Default values matching clinical prompt specs with live override support
   const data = vitalsData || {
-    hr: 85,
-    spo2: 97.7,
-    bpSys: 149,
-    bpDia: 97,
-    temp: 37.0,
-    glucose: 112,
-    lastSync: "2 min ago",
-    hardwareSource: "BLE Telemetry Gateway (Tier 1 Certified)",
+    hr: 74,
+    spo2: 98.1,
+    bpSys: 124,
+    bpDia: 78,
+    temp: 36.8,
+    glucose: 108,
+    lastSync: "Just now",
+    hardwareSource: "Wearable Telemetry",
   };
 
-  // Calculate dynamic clinical status and colors based on current telemetry values
-  // A null value means the feeding wearable is disconnected (reliability safeguard #4)
   let hrStatusType = "normal";
-  let hrStatusLabel = "Stable";
+  let hrStatusLabel = "Normal";
   if (data.hr == null) {
     hrStatusType = "offline";
-    hrStatusLabel = "No Signal (Sensor Offline)";
+    hrStatusLabel = "No signal";
   } else if (data.hr < 60) {
     hrStatusType = "danger";
-    hrStatusLabel = `Bradycardia (${data.hr} bpm)`;
+    hrStatusLabel = "Bradycardia";
   } else if (data.hr > 100) {
     hrStatusType = "danger";
-    hrStatusLabel = `Tachycardia (${data.hr} bpm)`;
+    hrStatusLabel = "Tachycardia";
   }
 
   let spo2StatusType = "normal";
   let spo2StatusLabel = "Normal";
   if (data.spo2 == null) {
     spo2StatusType = "offline";
-    spo2StatusLabel = "No Signal (Sensor Offline)";
+    spo2StatusLabel = "No signal";
   } else if (data.spo2 < 92) {
     spo2StatusType = "danger";
-    spo2StatusLabel = `Hypoxemia (${data.spo2}%)`;
+    spo2StatusLabel = "Hypoxemia";
   } else if (data.spo2 < 95) {
     spo2StatusType = "caution";
-    spo2StatusLabel = `Borderline (${data.spo2}%)`;
+    spo2StatusLabel = "Borderline";
   }
 
   let bpStatusType = "normal";
-  let bpStatusLabel = "Normal (<120/80)";
+  let bpStatusLabel = "Normal";
   if (data.bpSys == null || data.bpDia == null) {
     bpStatusType = "offline";
-    bpStatusLabel = "No Signal (Sensor Offline)";
+    bpStatusLabel = "No signal";
   } else if (data.bpSys >= 160 || data.bpDia >= 100) {
     bpStatusType = "danger";
-    bpStatusLabel = `Stage 2 Crisis (${data.bpSys}/${data.bpDia})`;
+    bpStatusLabel = "Hypertensive crisis";
   } else if (data.bpSys >= 140 || data.bpDia >= 90) {
     bpStatusType = "caution";
-    bpStatusLabel = `Elevated Sys >140 (${data.bpSys}/${data.bpDia})`;
+    bpStatusLabel = "Elevated";
   } else if (data.bpSys >= 130 || data.bpDia >= 85) {
     bpStatusType = "caution";
-    bpStatusLabel = `Pre-hypertension (${data.bpSys}/${data.bpDia})`;
+    bpStatusLabel = "Pre-hypertensive";
   }
 
   let tempStatusType = "normal";
   let tempStatusLabel = "Normal";
   if (data.temp == null) {
     tempStatusType = "offline";
-    tempStatusLabel = "No Signal (Sensor Offline)";
+    tempStatusLabel = "No signal";
   } else if (data.temp >= 38.0) {
     tempStatusType = "danger";
-    tempStatusLabel = `Pyrexia (${data.temp} °C)`;
+    tempStatusLabel = "Fever";
   } else if (data.temp >= 37.5) {
     tempStatusType = "caution";
-    tempStatusLabel = `Low-Grade Fever (${data.temp} °C)`;
+    tempStatusLabel = "Mild fever";
   } else if (data.temp < 35.5) {
     tempStatusType = "danger";
-    tempStatusLabel = `Hypothermia (${data.temp} °C)`;
+    tempStatusLabel = "Hypothermia";
   }
 
   let gluStatusType = "normal";
   let gluStatusLabel = "Normal";
   if (data.glucose == null) {
     gluStatusType = "offline";
-    gluStatusLabel = "No Signal (Sensor Offline)";
+    gluStatusLabel = "No signal";
   } else if (data.glucose > 180) {
     gluStatusType = "danger";
-    gluStatusLabel = `Hyperglycemia (${data.glucose})`;
+    gluStatusLabel = "High";
   } else if (data.glucose > 140) {
     gluStatusType = "caution";
-    gluStatusLabel = `Elevated (${data.glucose})`;
+    gluStatusLabel = "Elevated";
   } else if (data.glucose < 70) {
     gluStatusType = "danger";
-    gluStatusLabel = `Hypoglycemia (${data.glucose})`;
+    gluStatusLabel = "Low";
   }
 
-  const rows = [
+  const primaryTiles = [
     {
       id: "hr",
       name: "Heart Rate",
       code: "HR",
       icon: Heart,
-      iconColor: hrStatusType === "danger" ? "text-rose-600" : "text-rose-500",
       value: data.hr == null ? "—" : `${data.hr}`,
       unit: "bpm",
-      target: "60-100 bpm",
+      target: "60–100 bpm",
       statusType: hrStatusType,
       statusLabel: hrStatusLabel,
-      sparkData: data.sparkHr || [81, 83, 84, 82, 86, 84, data.hr || 85],
-      sparkColor: hrStatusType === "danger" ? "#F43F5E" : hrStatusType === "caution" ? "#F59E0B" : "#10B981",
+      sparkData: data.sparkHr || [72, 74, 73, 75, 74, 73, data.hr || 74],
     },
     {
       id: "spo2",
       name: "Oxygen Saturation",
       code: "SpO2",
       icon: Wind,
-      iconColor: spo2StatusType === "danger" ? "text-rose-600" : "text-sky-500",
       value: data.spo2 == null ? "—" : typeof data.spo2 === "number" ? data.spo2.toFixed(1) : `${data.spo2}`,
       unit: "%",
-      target: "95-100%",
+      target: "95–100%",
       statusType: spo2StatusType,
       statusLabel: spo2StatusLabel,
-      sparkData: data.sparkSpo2 || [97.2, 97.5, 98.0, 97.4, 97.8, 97.6, data.spo2 || 97.7],
-      sparkColor: spo2StatusType === "danger" ? "#F43F5E" : spo2StatusType === "caution" ? "#F59E0B" : "#10B981",
+      sparkData: data.sparkSpo2 || [97.8, 98.0, 98.2, 97.9, 98.1, 98.0, data.spo2 || 98.1],
     },
     {
       id: "bp",
       name: "Blood Pressure",
       code: "NIBP",
       icon: Activity,
-      iconColor: bpStatusType === "danger" ? "text-rose-600" : bpStatusType === "caution" ? "text-amber-500" : "text-emerald-500",
       value: data.bpSys == null || data.bpDia == null ? "—" : `${data.bpSys}/${data.bpDia}`,
       unit: "mmHg",
       target: "<120/80 mmHg",
       statusType: bpStatusType,
       statusLabel: bpStatusLabel,
-      sparkData: data.sparkBp || [138, 142, 145, 144, 148, 146, data.bpSys || 149],
-      sparkColor: bpStatusType === "danger" ? "#F43F5E" : bpStatusType === "caution" ? "#F59E0B" : "#10B981",
+      sparkData: data.sparkBp || [122, 124, 123, 125, 124, 123, data.bpSys || 124],
     },
     {
       id: "temp",
-      name: "Body Temperature",
+      name: "Temperature",
       code: "TEMP",
       icon: Thermometer,
-      iconColor: tempStatusType === "danger" ? "text-rose-600" : "text-orange-500",
       value: data.temp == null ? "—" : typeof data.temp === "number" ? data.temp.toFixed(1) : `${data.temp}`,
       unit: "°C",
-      target: "36.1-37.2 °C",
+      target: "36.1–37.2 °C",
       statusType: tempStatusType,
       statusLabel: tempStatusLabel,
-      sparkData: data.sparkTemp || [36.8, 36.9, 37.1, 37.0, 36.9, 37.0, data.temp || 37.0],
-      sparkColor: tempStatusType === "danger" ? "#F43F5E" : tempStatusType === "caution" ? "#F59E0B" : "#10B981",
-    },
-    {
-      id: "glucose",
-      name: "Blood Glucose",
-      code: "GLU",
-      icon: Droplets,
-      iconColor: gluStatusType === "danger" ? "text-rose-600" : "text-indigo-500",
-      value: data.glucose == null ? "—" : `${data.glucose}`,
-      unit: "mg/dL",
-      target: "70-140 mg/dL",
-      statusType: gluStatusType,
-      statusLabel: gluStatusLabel,
-      sparkData: data.sparkGlucose || [118, 115, 110, 114, 109, 111, data.glucose || 112],
-      sparkColor: gluStatusType === "danger" ? "#F43F5E" : gluStatusType === "caution" ? "#F59E0B" : "#10B981",
+      sparkData: data.sparkTemp || [36.7, 36.8, 36.8, 36.7, 36.8, 36.8, data.temp || 36.8],
     },
   ];
 
-  return (
-    <div className="bg-white border border-slate-200/80 rounded-xl shadow-xs overflow-hidden mb-6">
-      {/* Table Header & Global Sync Status */}
-      <div className="p-4 sm:px-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-md bg-blue-50 text-blue-600 flex items-center justify-center">
-            <Activity className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="text-sm font-bold text-slate-900 tracking-tight">
-              Vital Signs Telemetry
-            </h3>
-            <p className="text-[11px] text-slate-500 font-normal">
-              Hardware Source:{" "}
-              <span className="text-slate-700 font-medium">
-                {data.hardwareSource}
-              </span>
-            </p>
-          </div>
-        </div>
+  const toneFor = (st) => {
+    if (st === "danger") {
+      return {
+        cellBg: "bg-white",
+        pill: "bg-rose-50 text-rose-800 border-rose-200",
+        dot: "bg-rose-600",
+        spark: "#E11D48",
+      };
+    }
+    if (st === "caution") {
+      return {
+        cellBg: "bg-white",
+        pill: "bg-amber-50 text-amber-900 border-amber-200",
+        dot: "bg-amber-600",
+        spark: "#D97706",
+      };
+    }
+    if (st === "offline") {
+      return {
+        cellBg: "bg-slate-50",
+        pill: "bg-slate-100 text-slate-600 border-slate-200",
+        dot: "bg-slate-400",
+        spark: "#94A3B8",
+      };
+    }
+    return {
+      cellBg: "bg-white",
+      pill: "bg-emerald-50 text-emerald-800 border-emerald-200",
+      dot: "bg-emerald-600",
+      spark: "#059669",
+    };
+  };
 
-        <div className="flex items-center gap-2 self-start sm:self-center">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-50 border border-slate-200 text-slate-600">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Last updated: {data.lastSync} (Real-time Sync)</span>
-          </span>
+  const gluTone = toneFor(gluStatusType);
+
+  return (
+    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+      {/* Header */}
+      <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Activity className="w-4 h-4 text-[#1D4ED8]" />
+          <h3 className="text-sm font-semibold text-slate-900">
+            Layer 1 · Wearable Vitals
+          </h3>
         </div>
+        <span className="text-xs font-mono text-slate-400 tabular-nums">
+          {data.hardwareSource || "Wearable Telemetry"} · {data.lastSync || "Just now"}
+        </span>
       </div>
 
-      {/* Structured Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-              <th className="py-2.5 px-5">Vital Name</th>
-              <th className="py-2.5 px-5">Current Value &amp; Target Range</th>
-              <th className="py-2.5 px-5">Status</th>
-              <th className="py-2.5 px-5 text-right">Trend (Sparkline)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-100 text-sm">
-            {rows.map((row) => {
-              const Icon = row.icon;
-              return (
-                <tr
-                  key={row.id}
-                  className="hover:bg-slate-50/70 transition-colors"
-                >
-                  {/* Vital Name */}
-                  <td className="py-4 px-5">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200/70 flex items-center justify-center shrink-0">
-                        <Icon className={`w-4 h-4 ${row.iconColor}`} />
-                      </div>
-                      <div>
-                        <div className="font-bold text-slate-900 text-sm">
-                          {row.name}
-                        </div>
-                        <span className="text-[11px] text-slate-500 font-mono font-medium">
-                          {row.code}
-                        </span>
-                      </div>
-                    </div>
-                  </td>
+      {/* 2x2 Primary Clinical Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 bg-slate-200 gap-px">
+        {primaryTiles.map((tile) => {
+          const Icon = tile.icon;
+          const t = toneFor(tile.statusType);
+          return (
+            <div key={tile.id} className={`${t.cellBg} p-4 flex flex-col justify-between gap-3`}>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Icon className="w-4 h-4 text-slate-400 shrink-0" />
+                  <span className="text-xs font-medium text-slate-700 truncate">
+                    {tile.name}
+                  </span>
+                </div>
+                <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border shrink-0 ${t.pill}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${t.dot}`} />
+                  <span>{tile.statusLabel}</span>
+                </span>
+              </div>
 
-                  {/* Current Value & Target Range (Larger high-legibility numbers) */}
-                  <td className="py-4 px-5">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="font-mono text-xl font-extrabold text-slate-900 tabular-nums">
-                        {row.value}
-                      </span>
-                      <span className="text-xs text-slate-600 font-semibold">
-                        {row.unit}
-                      </span>
-                    </div>
-                    <div className="text-xs text-slate-500 font-medium mt-0.5">
-                      Safe Range: <span className="text-slate-700 font-semibold">{row.target}</span>
-                    </div>
-                  </td>
+              <div className="flex items-end justify-between gap-3">
+                <div>
+                  <div className="flex items-baseline gap-1.5">
+                    <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums leading-none">
+                      {tile.value}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      {tile.unit}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-400 mt-1.5 tabular-nums">
+                    Normal {tile.target}
+                  </div>
+                </div>
 
-                  {/* Status Badge */}
-                  <td className="py-4 px-5">
-                    {row.statusType === "offline" ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-dashed border-slate-300">
-                        <Wifi className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                        <span>{row.statusLabel}</span>
-                      </span>
-                    ) : row.statusType === "caution" ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-900 border border-amber-300/80 shadow-2xs">
-                        <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span>Needs Check · {row.statusLabel}</span>
-                      </span>
-                    ) : row.statusType === "danger" ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-800 border border-rose-300 shadow-2xs">
-                        <Activity className="w-3.5 h-3.5 text-rose-600 shrink-0" />
-                        <span>Urgent · {row.statusLabel}</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50/70 text-emerald-800 border border-emerald-200/70">
-                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                        <span>Safe · {row.statusLabel}</span>
-                      </span>
-                    )}
-                  </td>
+                <div className="shrink-0">
+                  <Sparkline
+                    data={tile.sparkData}
+                    color={t.spark}
+                    width={84}
+                    height={26}
+                    idPrefix={`spk-${tile.id}`}
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
-                  {/* Trend Sparkline */}
-                  <td className="py-3 px-5 text-right">
-                    <div className="inline-flex items-center justify-end">
-                      <Sparkline
-                        data={row.sparkData}
-                        color={row.sparkColor}
-                        width={110}
-                        height={26}
-                        idPrefix={`spk-${row.id}`}
-                      />
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      {/* Secondary Glucose Strip */}
+      <div className={`${gluTone.cellBg} border-t border-slate-200 px-5 py-3 flex items-center justify-between gap-3`}>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Droplets className="w-4 h-4 text-slate-400 shrink-0" />
+          <span className="text-xs font-medium text-slate-700">Blood Glucose</span>
+          <span className="text-xs text-slate-400 hidden sm:inline">Normal 70–140 mg/dL</span>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-baseline gap-1">
+            <span className="font-mono text-base font-semibold text-slate-900 tabular-nums">
+              {data.glucose == null ? "—" : data.glucose}
+            </span>
+            <span className="text-xs text-slate-500">mg/dL</span>
+          </div>
+          <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium border ${gluTone.pill}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${gluTone.dot}`} />
+            <span>{gluStatusLabel}</span>
+          </span>
+        </div>
       </div>
     </div>
   );
 };
 
 // --- END: prototype\public\src\components\VitalSignsTable.jsx ---
+
+// --- START: prototype\public\src\components\TwoLayerConsole.jsx ---
+// prototype/public/src/components/TwoLayerConsole.jsx
+// Focused 2-Layer Clinical Console:
+//   Layer 1: Wearable Vitals (always on)
+//   Layer 2: Gated Bedside Camera with 2-way toggle:
+//            - "Live": Browser live webcam (getUserMedia) + YOLO11-Pose frame inference
+//            - "Upload": In-browser local video only (URL.createObjectURL, never uploaded to server) + Loop option
+//            Supports manual Turn On / Turn Off, and auto-activates on abnormal Layer 1 vitals.
+//   Layer 3: Live Caregiver -> Backup -> 108 EMS Escalation Ladder (from /api/calls)
+
+const TwoLayerConsole = ({
+  activePatient,
+  vitals,
+  hybridPrivacy = null,
+  alerts = [],
+  calls = [],
+  onAcknowledgeAlert,
+  onResolveAlert,
+  onReportCameraDetection,
+  onCallCaregiver,
+}) => {
+  const [cameraMode, setCameraMode] = React.useState("upload"); // "live" | "upload"
+  const [manualOn, setManualOn] = React.useState(false);
+  const [loopUpload, setLoopUpload] = React.useState(true);
+  const [localVideoUrl, setLocalVideoUrl] = React.useState("");
+  const [localVideoName, setLocalVideoName] = React.useState("");
+  const [videoCodecFallback, setVideoCodecFallback] = React.useState(false);
+  const [videoCodecError, setVideoCodecError] = React.useState("");
+  const [webcamError, setWebcamError] = React.useState("");
+  const [streamEpoch, setStreamEpoch] = React.useState(Date.now());
+  const [yoloState, setYoloState] = React.useState({
+    connected: false,
+    personDetected: false,
+    posture: "Camera off (standby)",
+    riskLevel: "SAFE",
+    torsoAngle: 0,
+    downwardVelocity: 0,
+    motionEnergy: 0,
+    confidence: 0,
+    summary: "Waiting for Layer 1 trigger or manual camera start.",
+  });
+  const [cameraConfirmed, setCameraConfirmed] = React.useState(false);
+  const [fallenSeconds, setFallenSeconds] = React.useState(0);
+  const [bedBaseline, setBedBaseline] = React.useState(null);
+  const FALL_HOLD_SECONDS = 10;
+
+  const videoRef = React.useRef(null);
+  const overlayCanvasRef = React.useRef(null);
+  const captureCanvasRef = React.useRef(null);
+  const webcamStreamRef = React.useRef(null);
+  const fallStartMsRef = React.useRef(null);
+  const lastFallSeenMsRef = React.useRef(0);
+  const bedBaselineRef = React.useRef(null);
+  const lastComRef = React.useRef(null);
+  const captureNextBaselineRef = React.useRef(false);
+  const reportedRef = React.useRef(false);
+  const prevHasCamAlertRef = React.useRef(false);
+  const wasAbnormalRef = React.useRef(false);
+
+  const BED_TO_SERVER_ID = {
+    "bed-101": "P1", "ARO-8042": "P1", P1: "P1",
+    "bed-102": "P2", "ARO-9120": "P2", P2: "P2",
+    "bed-103": "P3", "ARO-6319": "P3", P3: "P3",
+    "bed-104": "P4", "ARO-4981": "P4", P4: "P4",
+  };
+  const targetPatientId =
+    BED_TO_SERVER_ID[activePatient?.id] ||
+    BED_TO_SERVER_ID[activePatient?.patientId] ||
+    activePatient?.id ||
+    "P1";
+
+  const patientAlerts = React.useMemo(
+    () => (alerts || []).filter((a) => (!a.patientId || a.patientId === targetPatientId) && a.status !== "Resolved"),
+    [alerts, targetPatientId]
+  );
+
+  const vitalAnalysis = React.useMemo(() => {
+    const issues = [];
+    let severity = "normal";
+    const v = vitals || {};
+    if (v.hr == null || v.spo2 == null || v.bpSys == null || v.temp == null || v.glucose == null) {
+      issues.push("Wearable signal offline");
+      severity = "danger";
+    }
+    if (v.hr != null) {
+      if (v.hr > 120 || v.hr < 50) {
+        issues.push(`Heart Rate ${v.hr} bpm`);
+        severity = "danger";
+      } else if (v.hr > 100 || v.hr < 60) {
+        issues.push(`Heart Rate ${v.hr} bpm`);
+        if (severity === "normal") severity = "caution";
+      }
+    }
+    if (v.spo2 != null) {
+      if (v.spo2 <= 90) {
+        issues.push(`SpO2 ${v.spo2}%`);
+        severity = "danger";
+      } else if (v.spo2 < 95) {
+        issues.push(`SpO2 ${v.spo2}%`);
+        if (severity === "normal") severity = "caution";
+      }
+    }
+    if (v.bpSys != null && v.bpDia != null) {
+      if (v.bpSys >= 160 || v.bpDia >= 100 || v.bpSys <= 85) {
+        issues.push(`BP ${v.bpSys}/${v.bpDia} mmHg`);
+        severity = "danger";
+      } else if (v.bpSys >= 136 || v.bpDia >= 86) {
+        issues.push(`BP ${v.bpSys}/${v.bpDia} mmHg`);
+        if (severity === "normal") severity = "caution";
+      }
+    }
+    if (v.temp != null) {
+      if (v.temp >= 38.3 || v.temp <= 35.0) {
+        issues.push(`Temp ${v.temp} °C`);
+        severity = "danger";
+      } else if (v.temp >= 37.5) {
+        issues.push(`Temp ${v.temp} °C`);
+        if (severity === "normal") severity = "caution";
+      }
+    }
+    if (v.glucose != null) {
+      if (v.glucose > 180 || v.glucose < 60) {
+        issues.push(`Glucose ${v.glucose} mg/dL`);
+        severity = "danger";
+      } else if (v.glucose > 140 || v.glucose < 70) {
+        issues.push(`Glucose ${v.glucose} mg/dL`);
+        if (severity === "normal") severity = "caution";
+      }
+    }
+    if (patientAlerts.some((a) => a.type !== "camera" && a.severity === "danger")) {
+      severity = "danger";
+    } else if (severity === "normal" && patientAlerts.some((a) => a.type !== "camera" && a.severity === "caution")) {
+      severity = "caution";
+    }
+    return {
+      abnormal: severity !== "normal" || Boolean(hybridPrivacy?.triggeredByVitals),
+      danger: severity === "danger",
+      severity,
+      summary: issues.length > 0 ? issues.join(" · ") : "All readings within normal bounds",
+    };
+  }, [vitals, patientAlerts, hybridPrivacy?.triggeredByVitals]);
+
+  const activeCameraAlert = patientAlerts.find((a) => a.type === "camera");
+  const hasActiveCameraAlert = Boolean(activeCameraAlert);
+  const layer2Active = vitalAnalysis.abnormal || hasActiveCameraAlert || manualOn;
+  const activeCall = (calls || []).find((c) => !c.patientId || c.patientId === targetPatientId) || null;
+  const dangerAlert = patientAlerts.find((a) => a.severity === "danger") || null;
+
+  // Refs for frame inference loop so 1.2s polling never restarts active webcam/video stream
+  const vitalAbnormalRef = React.useRef(vitalAnalysis.abnormal);
+  vitalAbnormalRef.current = vitalAnalysis.abnormal;
+  const hasCameraAlertRef = React.useRef(hasActiveCameraAlert);
+  hasCameraAlertRef.current = hasActiveCameraAlert;
+  const loopUploadRef = React.useRef(loopUpload);
+  loopUploadRef.current = loopUpload;
+  const targetPatientIdRef = React.useRef(targetPatientId);
+  targetPatientIdRef.current = targetPatientId;
+  const onReportRef = React.useRef(onReportCameraDetection);
+  onReportRef.current = onReportCameraDetection;
+
+  const stopWebcam = React.useCallback(() => {
+    if (webcamStreamRef.current) {
+      webcamStreamRef.current.getTracks().forEach((t) => t.stop());
+      webcamStreamRef.current = null;
+    }
+    if (videoRef.current && videoRef.current.srcObject) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  // Reset confirmation flags cleanly when vitals return to normal or camera alert is resolved
+  React.useEffect(() => {
+    if (prevHasCamAlertRef.current && !hasActiveCameraAlert) {
+      reportedRef.current = false;
+      fallStartMsRef.current = null;
+      lastFallSeenMsRef.current = 0;
+      setFallenSeconds(0);
+      setCameraConfirmed(false);
+    }
+    prevHasCamAlertRef.current = hasActiveCameraAlert;
+
+    if (vitalAnalysis.abnormal) {
+      wasAbnormalRef.current = true;
+    } else if (wasAbnormalRef.current && !hasActiveCameraAlert) {
+      wasAbnormalRef.current = false;
+      fallStartMsRef.current = null;
+      lastFallSeenMsRef.current = 0;
+      reportedRef.current = false;
+      setFallenSeconds(0);
+      setCameraConfirmed(false);
+      setManualOn(false);
+      stopWebcam();
+      fetch("/api/yolo/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "stop" }),
+      }).catch(() => {});
+    }
+  }, [vitalAnalysis.abnormal, hasActiveCameraAlert, stopWebcam]);
+
+  // Cleanup object URL and unmount-only webcam stop
+  React.useEffect(() => {
+    return () => {
+      if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+    };
+  }, [localVideoUrl]);
+
+  React.useEffect(() => {
+    return () => {
+      stopWebcam();
+    };
+  }, [stopWebcam]);
+
+  // Draw 17 COCO keypoints + bounding box on canvas overlay
+  const drawOverlay = React.useCallback((result, frameW, frameH, confirmed) => {
+    const canvas = overlayCanvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const cw = canvas.width;
+    const ch = canvas.height;
+    ctx.clearRect(0, 0, cw, ch);
+    if (!result || !result.person_detected) return;
+
+    const sx = cw / (frameW || 320);
+    const sy = ch / (frameH || 180);
+    const isHighRisk = result.risk_level === "HIGH_RISK" || confirmed;
+    const strokeColor = isHighRisk ? "#E11D48" : "#0D9488";
+
+    if (Array.isArray(result.bbox) && result.bbox.length === 4) {
+      const [x1, y1, x2, y2] = result.bbox;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x1 * sx, y1 * sy, (x2 - x1) * sx, (y2 - y1) * sy);
+    }
+
+    const kps = result.keypoints || [];
+    const pairs = [
+      [0, 1], [0, 2], [1, 2], [1, 3], [2, 4], [3, 5], [4, 6],
+      [5, 6], [5, 7], [7, 9], [6, 8], [8, 10],
+      [11, 12], [5, 11], [6, 12],
+      [11, 13], [13, 15], [12, 14], [14, 16],
+    ];
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 2;
+    for (const [a, b] of pairs) {
+      const pa = kps[a];
+      const pb = kps[b];
+      if (pa && pb && (pa[2] ?? 1) > 0.25 && (pb[2] ?? 1) > 0.25) {
+        ctx.beginPath();
+        ctx.moveTo(pa[0] * sx, pa[1] * sy);
+        ctx.lineTo(pb[0] * sx, pb[1] * sy);
+        ctx.stroke();
+      }
+    }
+    ctx.fillStyle = "#FFFFFF";
+    for (const pt of kps) {
+      if (pt && (pt[2] ?? 1) > 0.25) {
+        ctx.beginPath();
+        ctx.arc(pt[0] * sx, pt[1] * sy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }, []);
+
+  // Reset fallback/error, start-state baseline, and fall timer when toggling camera active/mode/uploaded file
+  React.useEffect(() => {
+    setWebcamError("");
+    setVideoCodecError("");
+    setVideoCodecFallback(false);
+    fallStartMsRef.current = null;
+    lastFallSeenMsRef.current = 0;
+    bedBaselineRef.current = null;
+    lastComRef.current = null;
+    captureNextBaselineRef.current = false;
+    setBedBaseline(null);
+    setFallenSeconds(0);
+    setStreamEpoch(Date.now());
+  }, [layer2Active, cameraMode, localVideoUrl]);
+
+  // Activate Live Webcam or Browser-Local Upload video + YOLO11-Pose verification
+  React.useEffect(() => {
+    if (!layer2Active) {
+      stopWebcam();
+      if (overlayCanvasRef.current) {
+        const ctx = overlayCanvasRef.current.getContext("2d");
+        ctx.clearRect(0, 0, overlayCanvasRef.current.width, overlayCanvasRef.current.height);
+      }
+      fetch("/api/yolo/control", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "stop" }),
+      }).catch(() => {});
+      return;
+    }
+
+    let cancelled = false;
+    let inFlight = false;
+
+    const startLiveCam = async () => {
+      try {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          throw new Error("Browser webcam API unavailable");
+        }
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        webcamStreamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => {});
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setWebcamError("Camera permission denied or no webcam found — falling back to local edge camera.");
+        }
+      }
+    };
+
+    if (cameraMode === "live") {
+      if (!webcamError) {
+        startLiveCam();
+      }
+    } else {
+      stopWebcam();
+      if (videoRef.current && !videoCodecFallback) {
+        videoRef.current.play().catch(() => {});
+      }
+    }
+
+    if ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && webcamError)) {
+      fetch("/api/yolo/source", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          source: cameraMode === "live" ? "LIVE_WEBCAM" : "PRERECORDED_VIDEO",
+          autoStart: true,
+        }),
+      }).catch(() => {});
+    }
+
+    // Shared Start-State (In-Bed Baseline) + 10-second Departure Fall Confirmation
+    const evaluatePoseWithBaseline = (data, defaultSummary, sourceLabel) => {
+      const angle = Number(data.torso_angle || 0);
+      const motion = Number(data.motion_energy_percent ?? 0);
+      const vel = Math.abs(Number(data.downward_velocity || 0));
+      const cxNorm = data.com_x_norm != null ? Number(data.com_x_norm) : null;
+      const cyNorm = data.com_y_norm != null ? Number(data.com_y_norm) : null;
+
+      if (data.person_detected && cxNorm != null && cyNorm != null) {
+        lastComRef.current = { cxNorm, cyNorm };
+        if (captureNextBaselineRef.current || (!bedBaselineRef.current && data.risk_level !== "HIGH_RISK" && vel < 0.65)) {
+          const locked = { cxNorm, cyNorm };
+          bedBaselineRef.current = locked;
+          captureNextBaselineRef.current = false;
+          setBedBaseline(locked);
+        }
+      }
+
+      const base = bedBaselineRef.current;
+      let inBedStartZone = false;
+      let leftBedStartZone = false;
+      if (data.person_detected && base && cxNorm != null && cyNorm != null) {
+        const dropY = cyNorm - base.cyNorm;
+        const shiftDist = Math.hypot(cxNorm - base.cxNorm, cyNorm - base.cyNorm);
+        leftBedStartZone = dropY >= 0.13 || shiftDist >= 0.20;
+        inBedStartZone = !leftBedStartZone && data.risk_level !== "HIGH_RISK";
+      }
+
+      const hasFallSignal =
+        data.risk_level === "HIGH_RISK" ||
+        /FALL|IMMOBILITY|COLLAPSE/i.test(String(data.probable_mechanism || data.canonical_event?.probableMechanism || data.posture || ""));
+
+      // Never treat sleeping/resting in the Bed Start State as a fall
+      const isFallenNow = Boolean(
+        data.person_detected &&
+        !inBedStartZone &&
+        (
+          (leftBedStartZone && (hasFallSignal || (angle >= 50 && motion <= 28))) ||
+          (!base && data.risk_level === "HIGH_RISK")
+        )
+      );
+
+      const nowMs = Date.now();
+      if (isFallenNow) {
+        if (fallStartMsRef.current == null) {
+          fallStartMsRef.current = nowMs;
+        }
+        lastFallSeenMsRef.current = nowMs;
+      } else if (fallStartMsRef.current != null && (nowMs - lastFallSeenMsRef.current) > 1200) {
+        fallStartMsRef.current = null;
+        setFallenSeconds(0);
+      }
+
+      const elapsedSec = fallStartMsRef.current != null ? Math.min(999, (nowMs - fallStartMsRef.current) / 1000) : 0;
+      setFallenSeconds(Number(elapsedSec.toFixed(1)));
+
+      const confirmed = hasCameraAlertRef.current || elapsedSec >= FALL_HOLD_SECONDS;
+      if (confirmed && !reportedRef.current) {
+        reportedRef.current = true;
+        setCameraConfirmed(true);
+        onReportRef.current?.({
+          patientId: targetPatientIdRef.current,
+          eventType: "fall",
+          confidence: 94,
+          source: sourceLabel,
+          summary: `YOLO11-Pose detected departure from Bed Start State and sustained fall posture for ${Math.max(10, Math.round(elapsedSec))}s (${Math.round(angle)}° torso). Emergency alarm triggered.`,
+        });
+      }
+
+      const displayPosture = inBedStartZone && angle >= 35
+        ? "Resting in Bed (Start State · Safe)"
+        : (data.posture || "Monitoring");
+
+      return {
+        angle,
+        motion,
+        isFallenNow,
+        inBedStartZone,
+        confirmed,
+        displayPosture,
+        statusSummary: confirmed
+          ? "Confirmed fall (>10s) — Emergency alarm & Layer 3 escalation active."
+          : fallStartMsRef.current != null
+          ? `Left bed & fallen (${elapsedSec.toFixed(1)}s / ${FALL_HOLD_SECONDS}s) — alarm initializes at 10s.`
+          : inBedStartZone
+          ? "Within Bed Start State — sleeping/resting horizontally is treated as safe."
+          : defaultSummary,
+      };
+    };
+
+    // Frame-by-frame YOLO11-Pose verification (works identically for Live Webcam and Browser Upload)
+    const processFrame = async () => {
+      if (cancelled || inFlight) return;
+      const vid = videoRef.current;
+
+      // Default bed_fall_demo or denied getUserMedia: poll /api/yolo/telemetry
+      if ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && webcamError)) {
+        inFlight = true;
+        try {
+          const res = await fetch("/api/yolo/telemetry");
+          if (res.ok && !cancelled) {
+            const data = await res.json();
+            const ev = evaluatePoseWithBaseline(
+              data,
+              data.hypothesis?.mechanism || data.posture || "Monitoring posture.",
+              "Layer 2 YOLO11-Pose Camera"
+            );
+            if (
+              cameraMode === "upload" &&
+              loopUploadRef.current &&
+              data.playback_state === "VIDEO_ENDED" &&
+              !hasCameraAlertRef.current &&
+              fallStartMsRef.current == null &&
+              data.risk_level !== "HIGH_RISK"
+            ) {
+              fetch("/api/yolo/control", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ action: "restart" }),
+              }).catch(() => {});
+            }
+            setYoloState({
+              connected: true,
+              personDetected: Boolean(data.person_detected),
+              posture: ev.displayPosture,
+              riskLevel: ev.confirmed ? "HIGH_RISK" : (ev.isFallenNow ? "CAUTION" : (ev.inBedStartZone ? "SAFE" : (data.risk_level || "SAFE"))),
+              torsoAngle: Math.round(ev.angle),
+              downwardVelocity: Number(data.downward_velocity || 0),
+              motionEnergy: Math.round(ev.motion),
+              confidence: Math.round(Number(data.confidence || 90)),
+              summary: ev.statusSummary,
+            });
+          }
+        } catch (e) {
+        } finally {
+          inFlight = false;
+        }
+        return;
+      }
+
+      if (!vid || vid.readyState < 2) return;
+      if (!captureCanvasRef.current) {
+        captureCanvasRef.current = document.createElement("canvas");
+        captureCanvasRef.current.width = 320;
+        captureCanvasRef.current.height = 180;
+      }
+      const cap = captureCanvasRef.current;
+      cap.getContext("2d").drawImage(vid, 0, 0, cap.width, cap.height);
+
+      inFlight = true;
+      try {
+        const blob = await new Promise((resolve) => cap.toBlob(resolve, "image/jpeg", 0.78));
+        if (!blob || cancelled) return;
+        const res = await fetch("/api/yolo/process_frame", {
+          method: "POST",
+          headers: {
+            "Content-Type": "image/jpeg",
+            "X-Source": cameraMode === "live" ? "browser_frame" : "PRERECORDED_VIDEO",
+            "X-Video-Timestamp": (cameraMode === "upload" ? (vid.currentTime || 0) : Date.now() / 1000).toFixed(2),
+          },
+          body: blob,
+        });
+        if (!res.ok || cancelled) return;
+        const data = await res.json();
+        if (!data?.ok || cancelled) return;
+
+        const ev = evaluatePoseWithBaseline(
+          data,
+          data.consensus_summary || data.posture || "Monitoring posture.",
+          cameraMode === "live" ? "Layer 2 Live Camera (YOLO11-Pose)" : "Layer 2 Browser Video (YOLO11-Pose)"
+        );
+
+        setYoloState({
+          connected: true,
+          personDetected: Boolean(data.person_detected),
+          posture: ev.displayPosture,
+          riskLevel: ev.confirmed ? "HIGH_RISK" : (ev.isFallenNow ? "CAUTION" : (ev.inBedStartZone ? "SAFE" : (data.risk_level || "SAFE"))),
+          torsoAngle: Math.round(ev.angle),
+          downwardVelocity: Number(data.downward_velocity || 0),
+          motionEnergy: Math.round(ev.motion),
+          confidence: Math.round(Number(data.confidence || 90)),
+          summary: ev.statusSummary,
+        });
+
+        drawOverlay(data, cap.width, cap.height, ev.confirmed);
+      } catch (e) {
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    const timer = setInterval(processFrame, 350);
+    processFrame();
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+      stopWebcam();
+    };
+  }, [layer2Active, cameraMode, localVideoUrl, videoCodecFallback, webcamError, drawOverlay, stopWebcam]);
+
+  // Browser-only file selection (no server upload)
+  const handleBrowserVideoSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (localVideoUrl) URL.revokeObjectURL(localVideoUrl);
+    setLocalVideoUrl(URL.createObjectURL(file));
+    setLocalVideoName(file.name);
+    setVideoCodecFallback(false);
+    setVideoCodecError("");
+    setCameraMode("upload");
+  };
+
+  const uploadSourceUrl = localVideoUrl || "/videos/patient_bed_fall_demo.mp4";
+  const uploadSourceLabel = localVideoName || "patient_bed_fall_demo.mp4 (default clip)";
+  const usingMjpegFallback =
+    (cameraMode === "upload" && !localVideoUrl) ||
+    (cameraMode === "live" && Boolean(webcamError));
+
+  // Signature 3-Stage Pipeline Indicator values
+  const stage1State = vitalAnalysis.danger ? "danger" : vitalAnalysis.abnormal ? "caution" : "normal";
+  const stage2State = (cameraConfirmed || activeCameraAlert)
+    ? "danger"
+    : layer2Active
+    ? "active"
+    : "standby";
+  const stage3State = activeCall
+    ? (activeCall.status === "dispatched" ? "danger" : activeCall.status === "answered" ? "caution" : "active")
+    : "standby";
+
+  const stepTone = {
+    normal: "border-emerald-200 bg-emerald-50/70 text-emerald-900",
+    caution: "border-amber-200 bg-amber-50/80 text-amber-900",
+    active: "border-teal-300 bg-teal-50/70 text-teal-950",
+    danger: "border-rose-300 bg-rose-50/90 text-rose-950",
+    standby: "border-slate-200 bg-white text-slate-600",
+  };
+
+  const dotTone = {
+    normal: "bg-emerald-600",
+    caution: "bg-amber-600",
+    active: "bg-teal-600",
+    danger: "bg-rose-600",
+    standby: "bg-slate-300",
+  };
+
+  const ladderRows = activeCall?.ladder || [
+    {
+      label: "family",
+      title: "Primary Caregiver",
+      to: targetPatientId === "P2" ? "+91 98300 12001" : activePatient?.ward ? "Ward A Nurse · +91 98300 13001" : "+91 98300 11001",
+      state: "standby",
+    },
+    {
+      label: "backup",
+      title: "Backup Contact / Duty Nurse",
+      to: targetPatientId === "P2" ? "+91 98300 12002" : activePatient?.ward ? "Duty Doctor · +91 98300 13002" : "+91 98300 11002",
+      state: "standby",
+    },
+    {
+      label: "emergency",
+      title: "108 EMS & Nearby Hospital",
+      to: "108 / 112 Dispatch (Simulated)",
+      state: "standby",
+    },
+  ];
+
+  const renderStepBadge = (step) => {
+    if (step.state === "dialing") {
+      return (
+        <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">
+          {step.emergency ? "Dispatching" : "Alerting"}
+        </span>
+      );
+    }
+    if (step.state === "answered") {
+      return (
+        <span className={`text-xs font-medium px-2 py-0.5 rounded border ${
+          step.emergency
+            ? "bg-rose-600 text-white border-rose-600"
+            : "bg-emerald-50 text-emerald-800 border-emerald-200"
+        }`}>
+          {step.emergency ? "Dispatched (Sim)" : "Acknowledged"}
+        </span>
+      );
+    }
+    if (step.state === "unanswered") {
+      return (
+        <span className="text-xs font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+          No Answer
+        </span>
+      );
+    }
+    return <span className="text-xs text-slate-400">Standby</span>;
+  };
+
+  return (
+    <div className="space-y-4">
+      {/* UNIFIED 3-STAGE SAFETY PIPELINE RAIL */}
+      <div className="bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+        {/* Stage 1 */}
+        <div className={`px-4 py-3 border-t-2 ${
+          stage1State === "danger"
+            ? "border-t-rose-600 bg-rose-50/30"
+            : stage1State === "caution"
+            ? "border-t-amber-500 bg-amber-50/25"
+            : "border-t-emerald-600 bg-white"
+        }`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-600">1 · Wearable Vitals</span>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+              stage1State === "danger" ? "text-rose-700" : stage1State === "caution" ? "text-amber-800" : "text-emerald-700"
+            }`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${dotTone[stage1State]}`} />
+              <span>{vitalAnalysis.danger ? "Critical" : vitalAnalysis.abnormal ? "Abnormal" : "Normal"}</span>
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 truncate">{vitalAnalysis.summary}</p>
+        </div>
+
+        {/* Stage 2 */}
+        <div className={`px-4 py-3 border-t-2 ${
+          stage2State === "danger"
+            ? "border-t-rose-600 bg-rose-50/30"
+            : stage2State === "active"
+            ? "border-t-[#1D4ED8] bg-blue-50/25"
+            : "border-t-slate-300 bg-white"
+        }`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-600">2 · Bedside Camera</span>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+              stage2State === "danger" ? "text-rose-700" : stage2State === "active" ? "text-[#1D4ED8]" : "text-slate-500"
+            }`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${
+                stage2State === "danger" ? "bg-rose-600" : stage2State === "active" ? "bg-[#1D4ED8]" : "bg-slate-300"
+              }`} />
+              <span>
+                {cameraConfirmed || activeCameraAlert
+                  ? "Confirmed"
+                  : layer2Active
+                  ? (cameraMode === "live" ? "Live Active" : "Video Active")
+                  : "Standby (Off)"}
+              </span>
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 truncate">
+            {cameraConfirmed || activeCameraAlert
+              ? "Sustained fall verified by YOLO11-Pose"
+              : layer2Active
+              ? (cameraMode === "live" ? "Verifying live camera stream" : `Checking ${uploadSourceLabel}`)
+              : `Armed (${cameraMode === "live" ? "Live" : "Upload"}) · wakes on abnormal vitals`}
+          </p>
+        </div>
+
+        {/* Stage 3 */}
+        <div className={`px-4 py-3 border-t-2 ${
+          stage3State === "danger"
+            ? "border-t-rose-600 bg-rose-50/30"
+            : stage3State === "active"
+            ? "border-t-amber-500 bg-amber-50/25"
+            : stage3State === "caution"
+            ? "border-t-emerald-600 bg-emerald-50/25"
+            : "border-t-slate-300 bg-white"
+        }`}>
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-600">3 · Emergency Escalation</span>
+            <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${
+              stage3State === "danger"
+                ? "text-rose-700"
+                : stage3State === "active"
+                ? "text-amber-800"
+                : stage3State === "caution"
+                ? "text-emerald-700"
+                : "text-slate-500"
+            }`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${dotTone[stage3State]}`} />
+              <span>
+                {activeCall
+                  ? (activeCall.status === "dispatched"
+                      ? "108 Dispatched"
+                      : activeCall.status === "answered"
+                      ? "Acknowledged"
+                      : activeCall.status === "verifying_layer2"
+                      ? "Awaiting Layer 2"
+                      : "Escalating")
+                  : "Standby"}
+              </span>
+            </span>
+          </div>
+          <p className="text-xs text-slate-500 mt-1 truncate">
+            {activeCall
+              ? (activeCall.status === "dispatched"
+                  ? "108 & nearby hospital packet dispatched (simulated)"
+                  : activeCall.status === "answered"
+                  ? "Caregiver / Hospital acknowledged — held"
+                  : activeCall.status === "verifying_layer2"
+                  ? "Caregiver warned · holding 108 until Layer 2 confirms"
+                  : `Auto-escalating (${Math.floor((activeCall.elapsedMs || 0) / 1000)}s elapsed)`)
+              : "Caregiver → Backup → 108 EMS & Hospital"}
+          </p>
+        </div>
+      </div>
+
+      {/* MAIN 2-COLUMN CLINICAL WORKSPACE (BALANCED 6 / 6) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* LEFT COLUMN (6/12): LAYER 1 VITALS + LAYER 3 ESCALATION LADDER */}
+        <div className="lg:col-span-6 space-y-4">
+          <VitalSignsTable vitalsData={vitals} />
+
+          {/* LAYER 3: LIVE EMERGENCY ESCALATION LADDER */}
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <PhoneCall className="w-4 h-4 text-[#1D4ED8]" />
+                <div>
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Layer 3 · Emergency Escalation
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    Caregiver (0s) → Backup (5s) → 108 EMS (10s)
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <a
+                  href="/responder"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium text-slate-800 border border-slate-200 inline-flex items-center"
+                >
+                  Open 108 Desk ↗
+                </a>
+                {onCallCaregiver && (
+                  <button
+                    onClick={onCallCaregiver}
+                    className="h-8 px-2.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-700 cursor-pointer"
+                  >
+                    Call Now
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="divide-y divide-slate-100">
+              {ladderRows.map((step, idx) => (
+                <div
+                  key={step.label || idx}
+                  className={`px-5 py-3 flex items-center justify-between gap-3 ${
+                    step.state === "answered" && step.emergency
+                      ? "bg-rose-50/60"
+                      : step.state === "dialing"
+                      ? "bg-amber-50/50"
+                      : "bg-white"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-slate-900">
+                      Tier {idx + 1} · {step.title || step.label}
+                    </div>
+                    <div className="text-xs font-mono text-slate-500 truncate mt-0.5">
+                      {step.to}
+                    </div>
+                  </div>
+                  {renderStepBadge(step)}
+                </div>
+              ))}
+            </div>
+
+            {(activeCall?.responderStatus || (dangerAlert && dangerAlert.status === "New" && onAcknowledgeAlert) || (activeCall?.log && activeCall.log.length > 0)) && (
+              <div className="px-5 py-3.5 border-t border-slate-200 bg-slate-50/60 space-y-2.5">
+                {activeCall?.responderStatus && (
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+                    <span className="font-semibold">Hospital / 108 Update:</span> {activeCall.responderStatus.note}
+                  </div>
+                )}
+
+                {dangerAlert && dangerAlert.status === "New" && onAcknowledgeAlert && (
+                  <button
+                    onClick={() => onAcknowledgeAlert(dangerAlert.id)}
+                    className="w-full h-9 px-3 rounded-lg bg-[#103663] hover:bg-slate-800 text-white text-xs font-medium transition-colors cursor-pointer"
+                  >
+                    Caregiver Acknowledge (Hold Escalation)
+                  </button>
+                )}
+
+                {activeCall?.log && activeCall.log.length > 0 && (
+                  <div className="space-y-1 max-h-28 overflow-y-auto">
+                    {activeCall.log.slice(-3).map((entry, idx) => (
+                      <div key={idx} className="text-xs text-slate-600 font-mono leading-snug">
+                        {new Date(entry.t).toLocaleTimeString()} · {entry.msg.replace("[SIMULATED PROTOCOL] ", "")}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div className="px-5 py-2.5 border-t border-slate-100 text-xs text-slate-400">
+              Telecom calls and 108/112 dispatch are simulated for safe demonstration.
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT COLUMN (6/12): LAYER 2 GATED BEDSIDE CAMERA + ACTIVE ALERTS */}
+        <div className="lg:col-span-6 space-y-4">
+          {/* LAYER 2: GATED BEDSIDE CAMERA */}
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            {/* Header + 2-Way Mode Toggle + Manual Power Button */}
+            <div className="px-5 py-3.5 border-b border-slate-200 space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  {layer2Active ? (
+                    <Video className="w-4 h-4 text-[#16A34A]" />
+                  ) : (
+                    <CameraOff className="w-4 h-4 text-slate-400" />
+                  )}
+                  <h3 className="text-sm font-semibold text-slate-900">
+                    Layer 2 · Bedside Camera
+                  </h3>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  {/* Live / Upload 2-way toggle */}
+                  <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setCameraMode("live")}
+                      className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                        cameraMode === "live"
+                          ? "bg-white text-slate-900"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      Live
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCameraMode("upload")}
+                      className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+                        cameraMode === "upload"
+                          ? "bg-white text-slate-900"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      Upload
+                    </button>
+                  </div>
+
+                  {/* Manual Turn On / Turn Off toggle */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!vitalAnalysis.abnormal && !activeCameraAlert) {
+                        setManualOn((v) => !v);
+                      }
+                    }}
+                    disabled={vitalAnalysis.abnormal || Boolean(activeCameraAlert)}
+                    title={vitalAnalysis.abnormal ? "Auto-locked ON while vitals are abnormal" : "Manually toggle camera"}
+                    className={`h-8 px-3 rounded-lg text-xs font-medium border transition-colors ${
+                      layer2Active
+                        ? "bg-[#16A34A] text-white border-[#16A34A] hover:bg-emerald-700 disabled:opacity-90"
+                        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                    } ${vitalAnalysis.abnormal ? "cursor-default" : "cursor-pointer"}`}
+                  >
+                    {vitalAnalysis.abnormal || activeCameraAlert ? "Auto On" : manualOn ? "Turn Off" : "Turn On"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Upload mode bar: browser-only file picker + Loop toggle */}
+              {cameraMode === "upload" && (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <label className="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-white font-medium cursor-pointer shrink-0">
+                      <span>Choose Video</span>
+                      <input type="file" accept="video/*" onChange={handleBrowserVideoSelect} className="hidden" />
+                    </label>
+                    <span className="font-mono text-slate-600 truncate max-w-[210px]" title={uploadSourceLabel}>
+                      {uploadSourceLabel}
+                    </span>
+                  </div>
+
+                  <label className="inline-flex items-center gap-1.5 text-slate-700 cursor-pointer select-none shrink-0">
+                    <input
+                      type="checkbox"
+                      checked={loopUpload}
+                      onChange={(e) => setLoopUpload(e.target.checked)}
+                      className="rounded border-slate-300 text-[#1D4ED8] focus:ring-blue-500"
+                    />
+                    <span>Loop</span>
+                  </label>
+                </div>
+              )}
+            </div>
+
+            {/* Camera Body: Standby (OFF) vs Active (Live or Upload) — constant aspect-video + footer height */}
+            {!layer2Active ? (
+              <div>
+                <div className="relative aspect-video bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="w-11 h-11 rounded-xl bg-white border border-slate-200 text-slate-400 flex items-center justify-center mb-3">
+                    <CameraOff className="w-5 h-5" />
+                  </div>
+                  <p className="text-sm font-medium text-slate-800">
+                    Camera Off (Privacy Standby)
+                  </p>
+                  <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1.5 leading-relaxed">
+                    {cameraMode === "live"
+                      ? "Live webcam stays off while vitals are normal. Turns on automatically if vitals go abnormal, or click Turn On."
+                      : "Video stays strictly in your browser (never uploaded to any server). Plays automatically if vitals go abnormal, or click Turn On."}
+                  </p>
+                  <div className="absolute top-2.5 left-2.5 px-2 py-1 rounded bg-white text-xs font-mono text-slate-600 border border-slate-200">
+                    {cameraMode === "live" ? "Live Camera" : "Browser Video"} · Standby
+                  </div>
+                </div>
+
+                <div className="px-5 py-3.5 space-y-1.5 bg-white border-t border-slate-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-700 truncate">
+                      Standby · Camera Off
+                    </span>
+                    <span className="text-xs font-mono text-slate-400 tabular-nums shrink-0">
+                      Torso --° · Motion --%
+                    </span>
+                  </div>
+                  <p className="text-xs leading-relaxed text-slate-500">
+                    Waiting for Layer 1 abnormal vital trigger or manual Turn On.
+                  </p>
+                  {cameraMode === "upload" && (
+                    <p className="text-xs text-slate-400">
+                      Local browser playback only ({loopUpload ? "Looping ON" : "Play once"}) — zero video uploaded to server.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div>
+                <div className="relative aspect-video bg-slate-950 flex items-center justify-center">
+                  {usingMjpegFallback ? (
+                    <img
+                      key={`yolo-mjpeg-${cameraMode}-${streamEpoch}`}
+                      src={`/api/yolo/video_feed?source=${cameraMode === "live" ? "webcam" : "bed_fall_demo"}&t=${streamEpoch}`}
+                      alt="YOLO11-Pose Camera Feed"
+                      className="w-full h-full object-contain"
+                    />
+                  ) : (
+                    <>
+                      <video
+                        ref={videoRef}
+                        src={cameraMode === "upload" ? uploadSourceUrl : undefined}
+                        autoPlay
+                        loop={cameraMode === "upload" ? (loopUpload && !cameraConfirmed && !hasActiveCameraAlert && fallenSeconds === 0) : false}
+                        muted
+                        playsInline
+                        controls={cameraMode === "upload"}
+                        onError={() => {
+                          if (cameraMode === "upload") {
+                            if (!localVideoUrl) setVideoCodecFallback(true);
+                            else setVideoCodecError("Browser could not decode this video format — please use H.264 MP4 or WebM.");
+                          }
+                        }}
+                        className="w-full h-full object-contain"
+                      />
+                      <canvas
+                        ref={overlayCanvasRef}
+                        width={320}
+                        height={180}
+                        className="absolute inset-0 w-full h-full pointer-events-none"
+                      />
+                    </>
+                  )}
+
+                  <div className="absolute top-2.5 left-2.5 px-2 py-1 rounded bg-slate-950/80 text-xs font-mono text-white border border-white/10">
+                    {cameraMode === "live" ? "Live Camera" : "Browser Video"} · {yoloState.connected ? "YOLO11-Pose" : "Starting..."}
+                  </div>
+                  <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
+                    <span className="px-2 py-1 rounded bg-slate-950/80 text-xs font-mono text-emerald-300 border border-white/10">
+                      {bedBaseline ? `Bed Start ${Math.round(bedBaseline.cyNorm * 100)}%` : "Calibrating Start..."}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        fallStartMsRef.current = null;
+                        lastFallSeenMsRef.current = 0;
+                        setFallenSeconds(0);
+                        if (lastComRef.current) {
+                          const locked = { ...lastComRef.current };
+                          bedBaselineRef.current = locked;
+                          setBedBaseline(locked);
+                        } else {
+                          bedBaselineRef.current = null;
+                          captureNextBaselineRef.current = true;
+                          setBedBaseline(null);
+                        }
+                      }}
+                      title="Lock current position as safe In-Bed start state"
+                      className="px-2 py-1 rounded bg-white hover:bg-slate-50 text-xs font-medium text-slate-900 border border-slate-200 cursor-pointer"
+                    >
+                      Set Bed Start
+                    </button>
+                  </div>
+                </div>
+
+                <div className="px-5 py-3.5 space-y-2 bg-white border-t border-slate-200">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-900 truncate">
+                      {yoloState.posture}
+                    </span>
+                    <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
+                      Torso {yoloState.torsoAngle}° · Motion {yoloState.motionEnergy}%
+                    </span>
+                  </div>
+                  {(fallenSeconds > 0 || cameraConfirmed || activeCameraAlert) && (
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className={cameraConfirmed || activeCameraAlert ? "text-rose-700 font-semibold" : "text-amber-700 font-medium"}>
+                          {cameraConfirmed || activeCameraAlert
+                            ? "Fall > 10s Confirmed — Alarm Triggered"
+                            : `Fall Timer: ${fallenSeconds.toFixed(1)}s / ${FALL_HOLD_SECONDS}.0s`}
+                        </span>
+                        <span className="text-slate-500 tabular-nums">
+                          {Math.min(100, Math.round((fallenSeconds / FALL_HOLD_SECONDS) * 100))}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full transition-[width] duration-200 ${
+                            cameraConfirmed || activeCameraAlert ? "bg-rose-600" : "bg-amber-500"
+                          }`}
+                          style={{ width: `${cameraConfirmed || activeCameraAlert ? 100 : Math.min(100, Math.round((fallenSeconds / FALL_HOLD_SECONDS) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <p className={`text-xs leading-relaxed ${
+                    cameraConfirmed || activeCameraAlert ? "text-rose-800 font-medium" : "text-slate-600"
+                  }`}>
+                    {videoCodecError || webcamError || activeCameraAlert?.conditionReason || yoloState.summary}
+                  </p>
+                  {cameraMode === "upload" && (
+                    <p className="text-xs text-slate-400">
+                      {localVideoUrl
+                        ? `Local browser playback only (${loopUpload ? "Looping ON" : "Play once"}) — zero video uploaded to server.`
+                        : "Default edge stream — use Normal / Sitting / Fall (Bed → Floor) in Phone Simulator."}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* ACTIVE CLINICAL ALERTS */}
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Bell className="w-4 h-4 text-slate-600" />
+                <h3 className="text-sm font-semibold text-slate-900">Active Alerts</h3>
+              </div>
+              <span className="text-xs font-mono text-slate-500 tabular-nums">
+                {patientAlerts.length} open
+              </span>
+            </div>
+
+            {patientAlerts.length === 0 ? (
+              <p className="px-5 py-4 text-xs text-slate-500">
+                No active alerts. Continuous monitoring is nominal.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {patientAlerts.slice(0, 4).map((alert) => {
+                  const isDanger = alert.severity === "danger";
+                  return (
+                    <div
+                      key={alert.id}
+                      className={`px-5 py-3.5 ${
+                        isDanger ? "bg-rose-50/45" : "bg-amber-50/45"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className={`text-xs font-semibold ${isDanger ? "text-rose-900" : "text-amber-900"}`}>
+                              {alert.title || alert.patientName}
+                            </span>
+                            <span className="text-xs font-mono text-slate-500">
+                              {alert.status}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-700 mt-1 leading-relaxed">
+                            {alert.conditionReason || alert.message}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          {alert.status === "New" && onAcknowledgeAlert && (
+                            <button
+                              onClick={() => onAcknowledgeAlert(alert.id)}
+                              className="h-8 px-2.5 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-xs font-medium text-slate-800 cursor-pointer"
+                            >
+                              Acknowledge
+                            </button>
+                          )}
+                          {alert.status !== "Resolved" && onResolveAlert && (
+                            <button
+                              onClick={() => onResolveAlert(alert.id)}
+                              className="h-8 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-medium text-white cursor-pointer"
+                            >
+                              Resolve
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// --- END: prototype\public\src\components\TwoLayerConsole.jsx ---
 
 // --- START: prototype\public\src\components\HardwareDiagnosticsBar.jsx ---
 // prototype/public/src/components/HardwareDiagnosticsBar.jsx
@@ -9624,6 +10646,7 @@ const AlertsView = ({
   currentUser,
   activePatient,
   liveAlerts = [],
+  calls = [],
   onAcknowledgeAlert,
   onRecordFollowup,
   onResolveAlert,
@@ -9632,120 +10655,44 @@ const AlertsView = ({
   const [followupText, setFollowupText] = React.useState("");
   const [resolutionText, setResolutionText] = React.useState("");
   const [actionModalType, setActionModalType] = React.useState(null); // 'followup' | 'resolve'
-  const isNurse = currentUser?.role === "nurse" || currentUser?.email === "wardnurse@demo.in";
 
-  const getCallLadderForUser = (user, patient) => {
-    const email = user?.email || "asharma@demo.in";
-
-    if (email === "rprakash@demo.in" || user?.name?.includes("Prakash")) {
-      return {
-        patientTitle: "Ram Prakash (Little Andaman)",
-        locationText: "Hut Bay, Little Andaman • Autonomous Satellite/Cellular Call Relay",
-        ladder: [
-          {
-            tier: "Tier 1: Primary Family Caregiver",
-            contact: "Rajesh Prakash (Son)",
-            phone: "+91 94742 19203",
-            status: "Answered",
-            statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
-            time: "10:14:08 AM (Call duration: 48s)",
-            note: "Caregiver confirmed father checked blood glucose (142 mg/dL) after breakfast. Resident upright on verandah.",
-          },
-          {
-            tier: "Tier 2: Backup Emergency Contact",
-            contact: "Sunita Prakash (Daughter-in-law)",
-            phone: "+91 94742 19204",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Triggers if Tier 1 unanswered for 45s)",
-            note: "Stationed near Hut Bay Primary Health Centre (PHC).",
-          },
-          {
-            tier: "Tier 3: Island Emergency & Marine Ambulance (108)",
-            contact: "Little Andaman Marine Ambulance & 108 Hub",
-            phone: "108 / 112 (Hut Bay Wharf Jetty)",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Auto-dispatches with GPS & Live CGM Packet)",
-            note: "Direct coordination with Hut Bay PHC & Marine Evacuation.",
-          },
-        ],
-      };
-    }
-
-    if (email === "wardnurse@demo.in" || user?.role === "nurse") {
-      return {
-        patientTitle: "GB Pant Hospital Virtual Ward",
-        locationText: "Inpatient Clinical Telemetry Center • Rapid Response System (RRS)",
-        ladder: [
-          {
-            tier: "Tier 1: On-Duty Inpatient Nurse Intercom",
-            contact: "Nurse Priya / Nurse Anjali (Shift Handover Desk)",
-            phone: "Ext. 402 (Ward A Central Console)",
-            status: "Answered",
-            statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
-            time: "Continuous Active Audio Link (Latency: 0.02ms)",
-            note: "Station nurse acknowledging real-time telemetry threshold events for Beds 101–104.",
-          },
-          {
-            tier: "Tier 2: Attending Medical Emergency Team (MET)",
-            contact: "Dr. A. Sen, MD (Cardiology On-Call)",
-            phone: "Ext. 104 / Speed Dial 94342 81100",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Automatic escalation if NEWS2 Score >= 5)",
-            note: "On-call physician mobile paging with encrypted vital packet.",
-          },
-          {
-            tier: "Tier 3: Code Blue / ICU Outreach Resuscitation Team",
-            contact: "GB Pant Critical Care Emergency Outreach",
-            phone: "Code Blue Speed Dial (Ext. 222)",
-            status: "Standby",
-            statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-            time: "Armed (Immediate mobilization on Cardiac Arrest / NEWS2 >= 7)",
-            note: "Crash cart and ICU crash team dispatched to bedside.",
-          },
-        ],
-      };
-    }
-
-    // Default: Anita Sharma
-    return {
-      patientTitle: "Anita Sharma (Junglighat)",
-      locationText: "Living Room, Junglighat, Port Blair • Deterministic Autonomous Emergency Call Chain",
-      ladder: [
-        {
-          tier: "Tier 1: Family Caregiver",
-          contact: "Priya Sharma (Daughter)",
-          phone: "+91 94342 81101",
-          status: "Answered",
-          statusColor: "text-emerald-700 bg-emerald-50 border-emerald-200",
-          time: "11:02:14 AM (Call duration: 1m 24s)",
-          note: "Caregiver confirmed patient is responsive, sitting in living room. Rechecking BP in 15m.",
-        },
-        {
-          tier: "Tier 2: Backup Emergency Contact",
-          contact: "Rajesh Sharma (Son)",
-          phone: "+91 94342 81102",
-          status: "Standby",
-          statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-          time: "Armed (Triggers if Tier 1 unanswered for 45s)",
-          note: "Located at Aberdeen Bazaar, Port Blair (approx. 6 mins to Junglighat).",
-        },
-        {
-          tier: "Tier 3: Port Blair 108 Emergency Ambulance",
-          contact: "108 Emergency Dispatch Hub (GB Pant Control)",
-          phone: "108 / 112 (Toll-Free Emergency)",
-          status: "Standby",
-          statusColor: "text-slate-600 bg-slate-50 border-slate-200",
-          time: "Armed (Auto-dispatches with live GPS & vital telemetry packet)",
-          note: "Direct voice broadcast with GB Pant Hospital Triage Desk.",
-        },
-      ],
-    };
+  const BED_TO_SERVER_ID = {
+    "bed-101": "P1", "ARO-8042": "P1", P1: "P1",
+    "bed-102": "P2", "ARO-9120": "P2", P2: "P2",
+    "bed-103": "P3", "ARO-6319": "P3", P3: "P3",
+    "bed-104": "P4", "ARO-4981": "P4", P4: "P4",
   };
+  const targetPatientId =
+    BED_TO_SERVER_ID[activePatient?.id] ||
+    BED_TO_SERVER_ID[activePatient?.patientId] ||
+    activePatient?.id ||
+    "P1";
 
-  const ladderData = getCallLadderForUser(currentUser, activePatient);
+  const activeCall = (calls || []).find((c) => !c.patientId || c.patientId === targetPatientId || c.patientId === activePatient?.id) || (calls || [])[0] || null;
+  const ladderRows = activeCall?.ladder || [
+    {
+      label: "family",
+      title: "Primary Caregiver",
+      to: targetPatientId === "P2" ? "+91 98300 12001" : activePatient?.ward ? "Ward A Nurse · +91 98300 13001" : "+91 98300 11001",
+      state: "standby",
+      mode: "voice + push",
+    },
+    {
+      label: "backup",
+      title: "Backup Contact / Duty Nurse",
+      to: targetPatientId === "P2" ? "+91 98300 12002" : activePatient?.ward ? "Duty Doctor · +91 98300 13002" : "+91 98300 11002",
+      state: "standby",
+      mode: "voice",
+    },
+    {
+      label: "emergency",
+      title: "108 EMS & Nearby Hospital",
+      to: "108 / 112 Dispatch (Simulated)",
+      state: "standby",
+      mode: "voice-dispatch",
+      emergency: true,
+    },
+  ];
 
   // Status badge styling helper
   const getStatusBadge = (status) => {
@@ -9753,7 +10700,7 @@ const AlertsView = ({
       case "New":
         return {
           label: "New Alert",
-          className: "bg-rose-50 text-rose-700 border-rose-200 animate-pulse font-bold",
+          className: "bg-rose-50 text-rose-700 border-rose-200 font-semibold",
         };
       case "Acknowledged":
         return {
@@ -10081,93 +11028,64 @@ const AlertsView = ({
         </div>
       )}
 
-      {/* 2. THREE-TIER AUTONOMOUS EMERGENCY CALL CHAIN ESCALATION (PRESERVED & INTEGRATED) */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-6">
+      {/* 2. LIVE 3-TIER EMERGENCY ESCALATION LADDER (FROM /api/calls) */}
+      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-100 mb-5">
           <div>
-            <h3 className="text-base font-bold text-slate-900 tracking-tight">
-              3-Tier Autonomous Emergency Escalation Ladder
+            <h3 className="text-base font-semibold text-slate-900">
+              Emergency Escalation Ladder
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Target Profile:{" "}
-              <span className="font-semibold text-blue-700">
-                {ladderData.patientTitle}
-              </span>{" "}
-              • {ladderData.locationText}
+              {activePatient?.name || "Patient"} · Caregiver (0s) → Backup (5s) → 108 / Hospital (10s)
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Zero-Human-Delay Dispatch</span>
-          </div>
+          <span className="text-xs font-mono text-slate-500">
+            {activeCall ? `Status: ${activeCall.status}` : "Standby (Simulated protocol)"}
+          </span>
         </div>
 
-        <div className="space-y-4">
-          {ladderData.ladder.map((tier, idx) => (
+        <div className="space-y-3">
+          {ladderRows.map((tier, idx) => (
             <div
-              key={idx}
-              className="p-4 rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+              key={tier.label || idx}
+              className={`p-4 rounded-xl border flex flex-col md:flex-row md:items-center justify-between gap-3 ${
+                tier.state === "answered" && tier.emergency
+                  ? "bg-rose-50 border-rose-200"
+                  : tier.state === "dialing"
+                  ? "bg-amber-50/70 border-amber-200"
+                  : "bg-slate-50/60 border-slate-200"
+              }`}
             >
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-                    {tier.tier}
-                  </span>
-                  <span
-                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${tier.statusColor}`}
-                  >
-                    {tier.status}
-                  </span>
+              <div>
+                <div className="text-xs font-medium text-slate-500">
+                  Tier {idx + 1} · {tier.title || tier.label}
                 </div>
-                <div className="text-sm font-bold text-slate-900 flex items-center gap-2">
-                  <span>{tier.contact}</span>
-                  <span className="text-xs text-slate-500 font-mono font-normal">
-                    ({tier.phone})
-                  </span>
+                <div className="text-sm font-semibold text-slate-900 mt-0.5 font-mono">
+                  {tier.to}
                 </div>
-                <p className="text-xs text-slate-600">{tier.note}</p>
               </div>
-
-              <div className="text-right shrink-0 flex flex-col items-end gap-1.5">
-                <span className="text-xs font-mono font-medium text-slate-500 block">
-                  {tier.time}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  {(() => {
-                    const cleanTel = (tier.phone || "").match(/\+?\d[\d\s\-]{2,}\d|\b\d{3,5}\b/)?.[0]?.replace(/[^\d+]/g, "") || "108";
-                    const smsBody = encodeURIComponent(
-                      `[AROHASETU ALERT] ${ladderData.patientTitle} (${ladderData.locationText}). Check patient status immediately.`
-                    );
-                    const isEmergencyLine = cleanTel === "108" || cleanTel === "112";
-                    return (
-                      <>
-                        <a
-                          href={`tel:${cleanTel}`}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-2xs transition-colors"
-                          title={isEmergencyLine ? "Opens phone dialer confirmation" : `Call ${cleanTel}`}
-                        >
-                          <span>📞 {isEmergencyLine ? "Dial 108" : "Call Now"}</span>
-                        </a>
-                        {!isEmergencyLine && (
-                          <a
-                            href={`sms:${cleanTel}?body=${smsBody}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-[11px] font-bold transition-colors"
-                            title={`Send SMS via device messaging app to ${cleanTel}`}
-                          >
-                            <span>💬 Send SMS</span>
-                          </a>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-                <span className="text-[11px] text-emerald-700 font-semibold inline-block">
-                  GPS &amp; Vital Telemetry Synced
-                </span>
-              </div>
+              <span className="text-xs font-medium px-2.5 py-1 rounded-md border bg-white text-slate-700 border-slate-200 self-start md:self-center">
+                {tier.state === "dialing"
+                  ? (tier.emergency ? "Dispatching..." : "Alerting...")
+                  : tier.state === "answered"
+                  ? (tier.emergency ? "Dispatched (Simulated)" : "Acknowledged")
+                  : tier.state === "unanswered"
+                  ? "No Answer"
+                  : "Standby"}
+              </span>
             </div>
           ))}
         </div>
+
+        {activeCall?.log && activeCall.log.length > 0 && (
+          <div className="mt-4 pt-3 border-t border-slate-100 space-y-1">
+            {activeCall.log.map((entry, idx) => (
+              <div key={idx} className="text-xs font-mono text-slate-600">
+                {new Date(entry.t).toLocaleTimeString()} · {entry.msg.replace("[SIMULATED PROTOCOL] ", "")}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
     </div>
@@ -12058,7 +12976,7 @@ const LoginModal = ({ isOpen, onClose, onLogin }) => {
       <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-md w-full shadow-2xl animate-in zoom-in-95">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <BrandLogo className="w-8 h-8" imgClassName="w-5 h-5" rounded="rounded-lg" withBg={true} />
+            <BrandLogo className="w-9 h-9" imgClassName="w-6 h-6" rounded="rounded-lg" withBg={true} />
             <div>
               <h3 className="text-base font-bold text-slate-900">
                 Arohasetu Clinical Portal
@@ -12177,17 +13095,17 @@ const ACCOUNT_PROFILES = {
     emergencyHub: "GB Pant Hospital Ambulance Station (108)",
     hardwareSource: "BLE Telemetry Gateway (Tier 1 Certified)",
     defaultVitals: {
-      hr: 85,
-      spo2: 97.7,
-      bpSys: 149,
-      bpDia: 97,
-      temp: 37.0,
-      glucose: 112,
-      sparkHr: [82, 84, 83, 85, 84, 86, 85, 84, 85],
-      sparkSpo2: [97.8, 97.6, 97.9, 97.7, 97.8, 97.6, 97.7, 97.8, 97.7],
-      sparkBp: [142, 144, 146, 145, 148, 147, 150, 148, 149],
-      sparkTemp: [36.9, 37.0, 37.1, 37.0, 36.9, 37.0, 37.0, 37.1, 37.0],
-      sparkGlucose: [115, 112, 114, 110, 113, 111, 114, 112, 112],
+      hr: 74,
+      spo2: 98.4,
+      bpSys: 124,
+      bpDia: 78,
+      temp: 36.8,
+      glucose: 106,
+      sparkHr: [72, 74, 73, 75, 74, 76, 74, 73, 74],
+      sparkSpo2: [98.2, 98.4, 98.5, 98.4, 98.6, 98.4, 98.4, 98.3, 98.4],
+      sparkBp: [122, 124, 126, 123, 125, 124, 124, 123, 124],
+      sparkTemp: [36.7, 36.8, 36.8, 36.9, 36.8, 36.8, 36.8, 36.8, 36.8],
+      sparkGlucose: [104, 106, 108, 105, 107, 106, 106, 105, 106],
     },
   },
   "rprakash@demo.in": {
@@ -12267,21 +13185,21 @@ const HOSPITAL_INPATIENT_BEDS = {
     emergencyHub: "GB Pant Hospital Crash Team & Code Blue (108)",
     hardwareSource: "Philips IntelliVue MP50 & Central BLE Gateway",
     admissionDate: "2026-09-14 (Cardiovascular Observation)",
-    status: "caution",
-    statusLabel: "Caution (Hypertensive Review)",
-    news2Score: 3,
+    status: "normal",
+    statusLabel: "Normal",
+    news2Score: 0,
     defaultVitals: {
-      hr: 85,
-      spo2: 97.7,
-      bpSys: 149,
-      bpDia: 97,
-      temp: 37.0,
-      glucose: 112,
-      sparkHr: [82, 84, 83, 85, 84, 86, 85, 84, 85],
-      sparkSpo2: [97.8, 97.6, 97.9, 97.7, 97.8, 97.6, 97.7, 97.8, 97.7],
-      sparkBp: [142, 144, 146, 145, 148, 147, 150, 148, 149],
-      sparkTemp: [36.9, 37.0, 37.1, 37.0, 36.9, 37.0, 37.0, 37.1, 37.0],
-      sparkGlucose: [115, 112, 114, 110, 113, 111, 114, 112, 112],
+      hr: 74,
+      spo2: 98.4,
+      bpSys: 124,
+      bpDia: 78,
+      temp: 36.8,
+      glucose: 106,
+      sparkHr: [72, 74, 73, 75, 74, 76, 74, 73, 74],
+      sparkSpo2: [98.2, 98.4, 98.5, 98.4, 98.6, 98.4, 98.4, 98.3, 98.4],
+      sparkBp: [122, 124, 126, 123, 125, 124, 124, 123, 124],
+      sparkTemp: [36.7, 36.8, 36.8, 36.9, 36.8, 36.8, 36.8, 36.8, 36.8],
+      sparkGlucose: [104, 106, 108, 105, 107, 106, 106, 105, 106],
     },
     hardwareDevices: [
       {
@@ -13068,6 +13986,15 @@ const App = () => {
       for (const child of node.childNodes) applyTree(child);
     };
 
+    if (curLang === "en") {
+      // Restore any nodes previously translated from another language, then DO NOT
+      // observe mutations in English so React text updates (Normal -> Critical) never revert.
+      applyTree(root);
+      translatedTextOriginals.current = new WeakMap();
+      translatedAttributeOriginals.current = new WeakMap();
+      return undefined;
+    }
+
     applyTree(root);
     const observer = new MutationObserver((records) => {
       for (const record of records) {
@@ -13247,6 +14174,14 @@ const App = () => {
   const [selectedWardBed, setSelectedWardBed] = React.useState("bed-101"); // "bed-101" | "bed-102" | "bed-103" | "bed-104" | "all"
   const [serverConnectivity, setServerConnectivity] = React.useState("online");
   const [serverAlerts, setServerAlerts] = React.useState([]);
+  const [serverCalls, setServerCalls] = React.useState([]);
+  const [hybridPrivacy, setHybridPrivacy] = React.useState(null);
+  const [demoVideoMeta, setDemoVideoMeta] = React.useState({
+    url: "/videos/patient_bed_fall_demo.mp4",
+    name: "patient_bed_fall_demo.mp4",
+    isCustom: false,
+    updatedAt: 0,
+  });
   const [serverOfflineDevices, setServerOfflineDevices] = React.useState([]);
 
   const activeAlertsCount = React.useMemo(() => {
@@ -13523,6 +14458,19 @@ const App = () => {
                   baselineDeviation: matching.baselineDeviation || null,
                   contextRisk: matching.contextRisk || null,
                 });
+                setHybridPrivacy(matching.hybridPrivacy || null);
+                if (vData.activeDemoVideo) {
+                  const vid = vData.activeDemoVideo;
+                  setDemoVideoMeta((prev) => {
+                    if (prev.updatedAt === vid.updatedAt && prev.name === vid.name) return prev;
+                    return {
+                      url: vid.isCustom ? `/api/demo-video/current?v=${vid.updatedAt}` : "/videos/patient_bed_fall_demo.mp4",
+                      name: vid.name || "patient_bed_fall_demo.mp4",
+                      isCustom: Boolean(vid.isCustom),
+                      updatedAt: vid.updatedAt || Date.now(),
+                    };
+                  });
+                }
                 setVitals((prev) => ({
                   ...prev,
                   hr: isMetricOffline("hr") ? null : (bluetoothHrRef.current ?? (sv.hr !== undefined ? sv.hr : prev.hr)),
@@ -13558,12 +14506,21 @@ const App = () => {
           }
         }
 
-        // Fetch authoritative alerts from server
-        const alertsRes = await fetch("/api/alerts", { headers: authHeader });
+        // Fetch authoritative alerts & live escalation call chain from server
+        const [alertsRes, callsRes] = await Promise.all([
+          fetch("/api/alerts", { headers: authHeader }),
+          fetch("/api/calls", { headers: authHeader }),
+        ]);
         if (alertsRes.ok) {
           const aData = await alertsRes.json();
           if (isMounted && aData.alerts) {
             setServerAlerts(aData.alerts);
+          }
+        }
+        if (callsRes.ok) {
+          const cData = await callsRes.json();
+          if (isMounted && cData.calls) {
+            setServerCalls(cData.calls);
           }
         }
       } catch (e) {
@@ -13575,14 +14532,55 @@ const App = () => {
     };
 
     syncWithBackend();
-    const pollTimer = setInterval(syncWithBackend, 1800);
+    const pollTimer = setInterval(syncWithBackend, 1200);
     return () => {
       isMounted = false;
       clearInterval(pollTimer);
     };
   }, [token, activePatient.id]);
 
-  // Clinician Action Handlers (Acknowledge, Follow-up, Resolve)
+  // Clinician Action Handlers (Acknowledge, Follow-up, Resolve, Camera Report)
+  const handleUploadDemoClip = React.useCallback(async (file) => {
+    if (!file) return;
+    const tokenStr = token || localStorage.getItem("arohasetu_token");
+    const res = await fetch("/api/demo-video/upload", {
+      method: "POST",
+      headers: {
+        "Content-Type": file.type && file.type.startsWith("video/") ? file.type : "video/mp4",
+        "x-video-name": file.name,
+        ...(tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {}),
+      },
+      body: file,
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.video) {
+        setDemoVideoMeta({
+          url: `/api/demo-video/current?v=${data.video.updatedAt}`,
+          name: data.video.name || file.name,
+          isCustom: true,
+          updatedAt: data.video.updatedAt,
+        });
+      }
+    }
+  }, [token]);
+
+  const refreshAlertsAndCalls = async (tokenStr) => {
+    const auth = tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {};
+    const [aRes, cRes] = await Promise.all([
+      fetch("/api/alerts", { headers: auth }),
+      fetch("/api/calls", { headers: auth }),
+    ]);
+    if (aRes.ok) {
+      const aData = await aRes.json();
+      setServerAlerts(aData.alerts || []);
+    }
+    if (cRes.ok) {
+      const cData = await cRes.json();
+      setServerCalls(cData.calls || []);
+    }
+  };
+
   const handleAcknowledgeAlert = async (alertId) => {
     try {
       const tokenStr = token || localStorage.getItem("arohasetu_token");
@@ -13592,13 +14590,9 @@ const App = () => {
           "Content-Type": "application/json",
           ...(tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {}),
         },
-        body: JSON.stringify({ clinicianName: user?.name || "On-Duty Clinician" }),
+        body: JSON.stringify({ clinicianName: user?.name || "Caregiver" }),
       });
-      const res = await fetch("/api/alerts", { headers: tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {} });
-      if (res.ok) {
-        const data = await res.json();
-        setServerAlerts(data.alerts || []);
-      }
+      await refreshAlertsAndCalls(tokenStr);
     } catch (e) {
       console.error("Acknowledge alert error:", e);
     }
@@ -13613,13 +14607,9 @@ const App = () => {
           "Content-Type": "application/json",
           ...(tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {}),
         },
-        body: JSON.stringify({ clinicianName: user?.name || "Attending Clinician", actionNote }),
+        body: JSON.stringify({ clinicianName: user?.name || "Caregiver", actionNote }),
       });
-      const res = await fetch("/api/alerts", { headers: tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {} });
-      if (res.ok) {
-        const data = await res.json();
-        setServerAlerts(data.alerts || []);
-      }
+      await refreshAlertsAndCalls(tokenStr);
     } catch (e) {
       console.error("Record follow-up error:", e);
     }
@@ -13634,17 +14624,31 @@ const App = () => {
           "Content-Type": "application/json",
           ...(tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {}),
         },
-        body: JSON.stringify({ clinicianName: user?.name || "Attending Clinician", resolutionNote }),
+        body: JSON.stringify({ clinicianName: user?.name || "Caregiver", resolutionNote }),
       });
-      const res = await fetch("/api/alerts", { headers: tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {} });
-      if (res.ok) {
-        const data = await res.json();
-        setServerAlerts(data.alerts || []);
-      }
+      await refreshAlertsAndCalls(tokenStr);
     } catch (e) {
       console.error("Resolve alert error:", e);
     }
   };
+
+  const handleReportCameraDetection = React.useCallback(async (payload) => {
+    try {
+      playEmergencyAlarm();
+      const tokenStr = token || localStorage.getItem("arohasetu_token");
+      await fetch("/api/camera/report-detection", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(tokenStr ? { Authorization: `Bearer ${tokenStr}` } : {}),
+        },
+        body: JSON.stringify(payload || {}),
+      });
+      await refreshAlertsAndCalls(tokenStr);
+    } catch (e) {
+      console.error("Camera detection report error:", e);
+    }
+  }, [token]);
 
   // Continuous physiological drift & sparkline streaming interval (every 1.5 seconds)
   React.useEffect(() => {
@@ -14084,8 +15088,8 @@ const App = () => {
 
       {/* Main Content Area Container */}
       <div
-        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ease-in-out ${
-          sidebarCollapsed ? "lg:ml-20" : "lg:ml-64"
+        className={`flex-1 flex flex-col min-w-0 transition-[margin] duration-150 ease-out ${
+          sidebarCollapsed ? "lg:ml-20" : "lg:ml-60"
         }`}
       >
         {/* 2. Top Application Bar */}
@@ -14103,117 +15107,31 @@ const App = () => {
         />
 
         {/* Page Content Body */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           {/* Mobile Alert Jump Target Anchor */}
           <div id="mobile-urgent-alert-anchor" />
 
-          {/* Top Priority Urgent Alert Jump Banner (Renders across mobile/all viewports when active alert fires) */}
-          {jumpAlert && !jumpDismissed && (
-            <div
-              className={`mb-6 rounded-2xl p-4 sm:p-5 text-white shadow-xl transition-all duration-300 relative overflow-hidden ${
-                jumpAlert.severity === "danger" || jumpAlert.severity === "critical"
-                  ? "bg-gradient-to-r from-rose-700 via-rose-600 to-red-700 border-2 border-rose-300 ring-4 ring-rose-400/40"
-                  : "bg-gradient-to-r from-amber-600 via-amber-500 to-orange-600 border-2 border-amber-300 ring-4 ring-amber-400/40"
-              } animate-in slide-in-from-top-6`}
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-start gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0 animate-bounce mt-0.5 shadow-xs">
-                    <AlertTriangle className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-white text-rose-700 shadow-2xs">
-                        {jumpAlert.severity === "danger" || jumpAlert.severity === "critical"
-                          ? "🚨 EMERGENCY ALERT · IMMEDIATE ACTION"
-                          : "⚠️ CLINICAL WARNING"}
-                      </span>
-                      <span className="text-xs text-white/90 font-medium">
-                        {jumpAlert.time || "Just now"}
-                      </span>
-                      {jumpAlert.source && (
-                        <span className="text-xs text-white/80 font-mono">
-                          via {jumpAlert.source}
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="text-base sm:text-lg font-black text-white mt-1 leading-tight">
-                      {jumpAlert.title || jumpAlert.conditionReason || "Critical Clinical Threshold Exceeded"}
-                    </h2>
-                    {jumpAlert.reading && (
-                      <div className="mt-1 flex items-center gap-2 flex-wrap">
-                        <span className="inline-block bg-black/30 backdrop-blur-xs px-2.5 py-0.5 rounded-md font-mono text-xs font-bold text-white border border-white/20">
-                          Reading: {jumpAlert.reading}
-                        </span>
-                        <span className="text-xs text-white/90">
-                          Patient: <strong>{jumpAlert.patientName || activePatient?.name || "Patient"}</strong>
-                        </span>
-                      </div>
-                    )}
-                    {jumpAlert.message && (
-                      <p className="text-xs text-white/95 mt-1.5 leading-relaxed max-w-3xl">
-                        {jumpAlert.message}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Action Buttons */}
-                <div className="flex items-center sm:flex-col gap-2 shrink-0 self-end sm:self-center mt-2 sm:mt-0">
-                  <button
-                    onClick={() => {
-                      setSelectedEscalationAlert(jumpAlert);
-                      setReviewEscalationModalOpen(true);
-                    }}
-                    className="px-3.5 py-1.5 rounded-xl bg-white text-rose-800 text-xs font-bold hover:bg-rose-50 shadow-xs cursor-pointer transition-all flex items-center gap-1.5"
-                  >
-                    <span>Review Escalation</span>
-                    <span>→</span>
-                  </button>
-                  {jumpAlert.id && (
-                    <button
-                      onClick={() => {
-                        handleAcknowledgeAlert(jumpAlert.id);
-                        setJumpDismissed(true);
-                      }}
-                      className="px-3.5 py-1 rounded-xl bg-black/25 text-white text-[11px] font-semibold hover:bg-black/35 cursor-pointer transition-all"
-                    >
-                      Acknowledge
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setJumpDismissed(true)}
-                    className="px-2 py-1 rounded-lg text-white/70 hover:text-white hover:bg-white/10 text-[11px] transition-all cursor-pointer"
-                    title="Dismiss Banner"
-                  >
-                    Dismiss ✕
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
           {activeTab === "dashboard" && (
-            <div className="animate-in fade-in duration-150">
+            <div>
               {/* Hospital Inpatient Bed Selector Bar (Active Census & Bed Toggle) */}
               {isNurse && (
-                <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs mb-6">
+                <div className="bg-white border border-slate-200 rounded-xl p-4 mb-4">
                   <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold shadow-2xs border border-blue-100">
-                        <Building2 className="w-5 h-5" />
+                      <div className="w-9 h-9 rounded-lg bg-slate-100 text-[#1D4ED8] flex items-center justify-center border border-slate-200">
+                        <Building2 className="w-4 h-4" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-bold text-slate-900">
-                            GB Pant Hospital · Inpatient Ward A Telemetry
+                          <h3 className="text-sm font-semibold text-slate-900">
+                            GB Pant Hospital · Inpatient Ward A
                           </h3>
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
-                            4 Active Inpatient Beds
+                          <span className="text-xs font-mono text-slate-500">
+                            4 beds
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500">
-                          Toggle between specific inpatient beds below to inspect live vitals, MAR, and telemetry, or choose <strong>All Beds (Ward Grid)</strong> to see all patients.
+                        <p className="text-xs text-slate-500">
+                          Select a bed to monitor live vitals and bedside camera, or view all beds.
                         </p>
                       </div>
                     </div>
@@ -14222,14 +15140,14 @@ const App = () => {
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         onClick={() => handleSelectWardBed("all")}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer flex items-center gap-1.5 ${
                           selectedWardBed === "all"
-                            ? "bg-slate-900 text-white shadow-xs"
+                            ? "bg-slate-900 text-white"
                             : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                         }`}
                       >
                         <Activity className="w-3.5 h-3.5" />
-                        <span>All Beds (Ward Grid)</span>
+                        <span>All Beds</span>
                       </button>
                       <span className="text-slate-300 hidden sm:inline">|</span>
                       {Object.values(HOSPITAL_INPATIENT_BEDS).map((bed) => {
@@ -14238,15 +15156,15 @@ const App = () => {
                           <button
                             key={bed.id}
                             onClick={() => handleSelectWardBed(bed.id)}
-                            className={`px-3 py-1.5 rounded-xl text-xs transition-all cursor-pointer flex items-center gap-1.5 ${
+                            className={`px-3 py-1.5 rounded-lg text-xs transition-colors cursor-pointer flex items-center gap-1.5 ${
                               isSelected
-                                ? "bg-blue-600 text-white shadow-xs font-bold"
-                                : "bg-slate-100 text-slate-700 hover:bg-slate-200 font-medium"
+                                ? "bg-[#1D4ED8] text-white font-medium"
+                                : "bg-slate-100 text-slate-700 hover:bg-slate-200 font-normal"
                             }`}
                           >
-                            <span>🛏️ {bed.bedNumber}: {bed.name.split(" ")[0]}</span>
+                            <span>{bed.bedNumber}: {bed.name.split(" ")[0]}</span>
                             <span
-                              className={`w-2 h-2 rounded-full ${
+                              className={`w-1.5 h-1.5 rounded-full ${
                                 bed.status === "danger"
                                   ? "bg-rose-500"
                                   : bed.status === "caution"
@@ -14260,288 +15178,56 @@ const App = () => {
                     </div>
                   </div>
 
-                  {/* Dynamic subtext banner */}
-                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-600 bg-slate-50/90 px-3.5 py-2 rounded-xl border border-slate-200/60">
-                    <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                      <span className="font-semibold text-slate-800">
-                        {selectedWardBed === "all"
-                          ? "Showing Combined Ward Census (All 4 Inpatients)"
-                          : `Active Bed: ${activePatient.bedNumber} · ${activePatient.name} (${activePatient.age} ${activePatient.gender}) — ${activePatient.condition}`}
-                      </span>
-                    </div>
-                    <span className="text-[11px] text-indigo-700 font-medium">
-                      Attending: {activePatient.attendingDoc || "Dr. A. Sen, MD & Dr. V. Rao, MS"}
+                  <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs text-slate-600">
+                    <span className="font-medium text-slate-800">
+                      {selectedWardBed === "all"
+                        ? "Combined ward census (4 inpatients)"
+                        : `Active: ${activePatient.bedNumber} · ${activePatient.name} (${activePatient.age} ${activePatient.gender})`}
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      Attending: {activePatient.attendingDoc || "Dr. A. Sen, MD"}
                     </span>
                   </div>
                 </div>
               )}
 
-              {/* 3. Global Triage Metric Strip (Top of Dashboard) */}
-              <TriageMetricStrip
-                patientsCount={triage.patientsCount}
-                normalCount={triage.normalCount}
-                cautionCount={triage.cautionCount}
-                dangerCount={triage.dangerCount}
-                cautionText={triage.cautionText}
-                dangerText={triage.dangerText}
-              />
-
-              {/* Clinical Bio-Telemetry & Remote Synchronisation Status Bar (Judge-Facing Mode) */}
-              <div className="bg-white border border-slate-200/80 rounded-xl p-3.5 shadow-xs mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className={`w-3 h-3 rounded-full shrink-0 ${serverConnectivity === 'interrupted' ? 'bg-rose-500 animate-ping' : (isStreaming ? 'bg-emerald-500 animate-ping' : 'bg-slate-300')}`} />
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-slate-800 uppercase tracking-wider">
-                        Continuous Bio-Telemetry Stream
-                      </span>
-                      <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-semibold transition-colors ${
-                        serverConnectivity === 'interrupted' || secondsAgo > 15
-                          ? "bg-rose-100 text-rose-800 border border-rose-200 font-bold"
-                          : lastPacketFlash ? "bg-emerald-200 text-emerald-900 font-bold" : "bg-slate-100 text-slate-600"
-                      }`}>
-                        {serverConnectivity === 'interrupted'
-                          ? "GATEWAY INTERRUPTED (STALE)"
-                          : secondsAgo > 15
-                          ? `TELEMETRY STALE (${secondsAgo}s AGED)`
-                          : bluetoothHrRef.current != null
-                          ? `Packet #${packetCount} · LIVE BLE HARDWARE`
-                          : `Packet #${packetCount} · LIVE SYNC (Simulated)`}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-slate-500">
-                      {serverConnectivity === 'interrupted' ? (
-                        <span className="text-rose-700 font-semibold">⚠️ Offline Safeguard Active: Remote gateway packet interrupted. Retaining last validated reading.</span>
-                      ) : secondsAgo > 15 ? (
-                        <span className="text-amber-700 font-semibold">⚠️ Telemetry Stale: Last validated update received {secondsAgo}s ago. Readings unconfirmed until reconnection.</span>
-                      ) : (
-                        <span>Last packet received: <span className="font-mono font-medium text-slate-700">{secondsAgo === 0 ? "Just now" : `${secondsAgo}s ago`}</span> · Gateway: Authoritative Server Sync · Sampling: 1.0 Hz · {bluetoothHrRef.current != null ? "Hardware: Live BLE Sensor" : "Hardware: Simulated Sensor Engine"}</span>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {serverConnectivity === 'interrupted' && (
-                    <button
-                      onClick={() => window.location.reload()}
-                      className="px-2.5 py-1 rounded-md text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-2xs transition-colors cursor-pointer"
-                    >
-                      Reconnect Telemetry
-                    </button>
-                  )}
-                  <span className="text-[11px] text-slate-500 font-medium bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-md">
-                    {bluetoothHrRef.current != null ? "Hardware Sensor Linked" : "Judge Demo · Admin-synced synthetic telemetry"}
-                  </span>
-                </div>
-              </div>
-
-              {/* 4. Main Content Area (2-Column Grid: 70% Left, 30% Right) */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                {/* Left Column (Primary Telemetry & Patient Detail - 70%) */}
-                <div className="xl:col-span-8 space-y-6">
-                  {/* Simulated signal banner (fired when demo wearable loses heartbeat) */}
-                  {emergencySignal && (
-                    <div className="rounded-2xl border-2 border-rose-400 bg-rose-600 text-white p-4 shadow-lg animate-pulse flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="w-3 h-3 rounded-full bg-white animate-ping" />
-                        <div>
-                          <h4 className="text-sm font-bold tracking-tight">
-                            DEMO ALERT: Wearable connection lost
-                          </h4>
-                          <p className="text-[11px] mt-0.5 opacity-95">
-                            {emergencySignal.device} is marked disconnected for this demonstration. {emergencySignal.feeds.map((f) => f.toUpperCase()).join(" + ")} readings are unavailable. The alert flow is simulated; no real emergency call or message is sent.
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 self-stretch sm:self-center">
-                        <button
-                          onClick={() => setEmergencyModalOpen(true)}
-                          className="px-3 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs font-bold border border-white/30 backdrop-blur-xs"
-                        >
-                          View Demo Alert
-                        </button>
-                        <button
-                          onClick={() => {
-                            setEmergencySignal(null);
-                            setEmergencyModalOpen(false);
-                          }}
-                          className="px-3 py-1.5 rounded-lg bg-white text-rose-700 text-xs font-bold hover:bg-white/90"
-                        >
-                          Acknowledge &amp; Clear
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  {/* Either All Beds Grid OR Focused Patient Overview Card */}
-                  {selectedWardBed === "all" && isNurse ? (
-                    <div className="bg-white border border-slate-200/90 rounded-2xl p-5 shadow-xs mb-6">
-                      <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                        <div className="flex items-center gap-2">
-                          <Building2 className="w-4 h-4 text-blue-600" />
-                          <h3 className="text-sm font-bold text-slate-900">
-                            Ward A Inpatient Telemetry Matrix (4 Active Beds)
-                          </h3>
-                        </div>
-                        <span className="text-xs text-slate-400 font-mono">
-                          Click any bed to focus full telemetry
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        {Object.values(HOSPITAL_INPATIENT_BEDS).map((bed) => {
-                          const isCaution = bed.status === "caution";
-                          const isDanger = bed.status === "danger";
-                          return (
-                            <div
-                              key={bed.id}
-                              className={`p-4 rounded-xl border transition-all ${
-                                isDanger
-                                  ? "border-rose-300 bg-rose-50/20"
-                                  : isCaution
-                                  ? "border-amber-300 bg-amber-50/20"
-                                  : "border-slate-200/80 bg-slate-50/40 hover:border-blue-300"
-                              }`}
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <div>
-                                  <div className="flex items-center gap-2">
-                                    <span className="px-2 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-900 border border-blue-200">
-                                      🛏️ {bed.bedNumber}
-                                    </span>
-                                    <h4 className="text-sm font-bold text-slate-900">
-                                      {bed.name}
-                                    </h4>
-                                    <span className="text-xs text-slate-500">
-                                      ({bed.age}{bed.gender === "Female" ? "F" : "M"})
-                                    </span>
-                                  </div>
-                                  <p className="text-xs text-slate-600 font-medium mt-1 truncate">
-                                    {bed.condition}
-                                  </p>
-                                  <p className="text-[11px] text-slate-400 mt-0.5">
-                                    {bed.attendingDoc}
-                                  </p>
-                                </div>
-                                <span
-                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                                    isDanger
-                                      ? "bg-rose-100 text-rose-800 border border-rose-200"
-                                      : isCaution
-                                      ? "bg-amber-100 text-amber-800 border border-amber-200"
-                                      : "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                                  }`}
-                                >
-                                  <span
-                                    className={`w-1.5 h-1.5 rounded-full ${
-                                      isDanger
-                                        ? "bg-rose-500 animate-ping"
-                                        : isCaution
-                                        ? "bg-amber-500 animate-pulse"
-                                        : "bg-emerald-500"
-                                    }`}
-                                  />
-                                  <span>{isDanger ? "Critical" : isCaution ? "Caution" : "Stable"}</span>
-                                </span>
-                              </div>
-
-                              {/* Vitals Strip */}
-                              <div className="grid grid-cols-5 gap-1.5 mt-3 p-2 bg-white rounded-lg border border-slate-200/60 text-center">
-                                <div>
-                                  <div className="text-[9px] uppercase font-bold text-slate-400">HR</div>
-                                  <div className="text-xs font-bold font-mono text-slate-800">{bed.defaultVitals.hr}</div>
-                                </div>
-                                <div>
-                                  <div className="text-[9px] uppercase font-bold text-slate-400">SpO2</div>
-                                  <div className="text-xs font-bold font-mono text-slate-800">{bed.defaultVitals.spo2}%</div>
-                                </div>
-                                <div>
-                                  <div className="text-[9px] uppercase font-bold text-slate-400">BP</div>
-                                  <div className="text-xs font-bold font-mono text-slate-800">{bed.defaultVitals.bpSys}/{bed.defaultVitals.bpDia}</div>
-                                </div>
-                                <div>
-                                  <div className="text-[9px] uppercase font-bold text-slate-400">Temp</div>
-                                  <div className="text-xs font-bold font-mono text-slate-800">{bed.defaultVitals.temp}°C</div>
-                                </div>
-                                <div>
-                                  <div className="text-[9px] uppercase font-bold text-slate-400">Glu</div>
-                                  <div className="text-xs font-bold font-mono text-slate-800">{bed.defaultVitals.glucose}</div>
-                                </div>
-                              </div>
-
-                              {/* Action */}
-                              <div className="mt-3 flex items-center justify-between">
-                                <span className="text-[10px] text-slate-400 font-mono">
-                                  ID: {bed.patientId}
-                                </span>
-                                <button
-                                  onClick={() => handleSelectWardBed(bed.id)}
-                                  className="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors flex items-center gap-1 cursor-pointer"
-                                >
-                                  <span>Focus Bed Telemetry</span>
-                                  <span>→</span>
-                                </button>
-                              </div>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ) : (
-                    <PatientOverviewCard
-                      patient={{
-                        name: activePatient.name,
-                        bedNumber: activePatient.bedNumber,
-                        age: activePatient.age,
-                        gender: activePatient.gender,
-                        location: activePatient.location,
-                        patientId: activePatient.patientId,
-                        condition: activePatient.condition,
-                        attendingDoc: activePatient.attendingDoc,
-                        status:
-                          triage.dangerCount > 0
-                            ? "Critical Alert"
-                            : triage.cautionCount > 0
-                            ? "Caution / Review"
-                            : "Monitoring Nominal",
-                        lastUpdated: secondsAgo === 0 ? "Just now (Live BLE)" : `${secondsAgo}s ago`,
-                      }}
-                      clinicalIntel={clinicalIntel}
-                      onCallCaregiver={() => setCallModalOpen(true)}
-                      onClinicalExport={() => setExportModalOpen(true)}
-                    />
-                  )}
-
-                  {/* Comprehensive Vital Signs Table */}
-                  <VitalSignsTable vitalsData={vitals} />
-
-                </div>
-
-                {/* Right Column (Alerts & Care Coordination Panel - 30%) */}
-                <div className="xl:col-span-4 space-y-6">
-                  {/* Recent Alerts Card */}
-                  <RecentAlerts currentUser={user} activePatient={activePatient} alerts={serverAlerts} prependAlerts={demoAlerts} />
-
-                  {/* Medication Schedule Card */}
-                  <MedicationScheduleCard
-                    onOpenAddModal={() => setAddMedModalOpen(true)}
-                    currentUser={user}
-                    activePatient={activePatient}
-                  />
-
-                  {/* Patient Timeline Feed */}
-                  <PatientTimeline currentUser={user} activePatient={activePatient} />
-                </div>
-              </div>
-
-              {/* 5. Multimodal Incident Reconstruction & Kinematics Panel */}
-              <div className="mt-6">
-                <IncidentReconstructionPanel
-                  onTriggerVerification={handleOpenCheckin}
-                  currentVitals={vitals}
+              {/* 3. Focused Patient Header + Two-Layer Monitoring Console */}
+              {!(selectedWardBed === "all" && isNurse) && (
+                <PatientOverviewCard
+                  patient={{
+                    name: activePatient.name,
+                    bedNumber: activePatient.bedNumber,
+                    age: activePatient.age,
+                    gender: activePatient.gender,
+                    location: activePatient.location,
+                    patientId: activePatient.patientId,
+                    condition: activePatient.condition,
+                    status:
+                      triage.dangerCount > 0
+                        ? "Critical Alert"
+                        : triage.cautionCount > 0
+                        ? "Caution / Review"
+                        : "Monitoring Nominal",
+                    lastUpdated: secondsAgo === 0 ? "Just now" : `${secondsAgo}s ago`,
+                  }}
+                  onCallCaregiver={() => setCallModalOpen(true)}
                 />
-              </div>
+              )}
+
+              <TwoLayerConsole
+                activePatient={activePatient}
+                vitals={vitals}
+                clinicalIntel={clinicalIntel}
+                hybridPrivacy={hybridPrivacy}
+                alerts={[...demoAlerts, ...serverAlerts]}
+                calls={serverCalls}
+                demoVideoMeta={demoVideoMeta}
+                onAcknowledgeAlert={handleAcknowledgeAlert}
+                onResolveAlert={handleResolveAlert}
+                onReportCameraDetection={handleReportCameraDetection}
+                onUploadClip={handleUploadDemoClip}
+                onCallCaregiver={() => setCallModalOpen(true)}
+              />
             </div>
           )}
 
@@ -14557,7 +15243,7 @@ const App = () => {
             />
           )}
 
-          {/* Dedicated "Camera Zones" Route */}
+          {/* Dedicated "Camera Zones" Route (kept for deep inspection if navigated) */}
           {activeTab === "camera" && (
             <CameraZonesView
               clinicalIntel={clinicalIntel}
@@ -14566,29 +15252,11 @@ const App = () => {
               onTriggerAlert={(alertOrActive) => {
                 if (typeof alertOrActive === "object" && alertOrActive !== null) {
                   setDemoAlerts((prev) => [alertOrActive, ...prev.slice(0, 7)]);
-                  setClinicalIntel({
-                  ews: matching.ews || null,
-                  trends: matching.trends || null,
-                  baselineDeviation: matching.baselineDeviation || null,
-                  contextRisk: matching.contextRisk || null,
-                });
-                setVitals((prev) => ({ ...prev, bpSys: 154 }));
+                  setVitals((prev) => ({ ...prev, bpSys: 154 }));
                 } else if (alertOrActive) {
-                  setClinicalIntel({
-                  ews: matching.ews || null,
-                  trends: matching.trends || null,
-                  baselineDeviation: matching.baselineDeviation || null,
-                  contextRisk: matching.contextRisk || null,
-                });
-                setVitals((prev) => ({ ...prev, bpSys: 154 }));
+                  setVitals((prev) => ({ ...prev, bpSys: 154 }));
                 } else {
-                  setClinicalIntel({
-                  ews: matching.ews || null,
-                  trends: matching.trends || null,
-                  baselineDeviation: matching.baselineDeviation || null,
-                  contextRisk: matching.contextRisk || null,
-                });
-                setVitals((prev) => ({ ...prev, bpSys: 149 }));
+                  setVitals((prev) => ({ ...prev, bpSys: 149 }));
                 }
               }}
               onTriggerVerification={handleOpenCheckin}
@@ -14625,6 +15293,7 @@ const App = () => {
               currentUser={user}
               activePatient={activePatient}
               liveAlerts={serverAlerts}
+              calls={serverCalls}
               onAcknowledgeAlert={handleAcknowledgeAlert}
               onRecordFollowup={handleRecordFollowup}
               onResolveAlert={handleResolveAlert}
@@ -14731,50 +15400,15 @@ const App = () => {
           }}
         />
 
-        {/* Floating Mobile Jump-to-Alert Pill (visible when scrolled down on phone view while alert is active) */}
-        {jumpAlert && !jumpDismissed && isScrolledDown && (
-          <div className="fixed bottom-6 right-4 sm:right-6 z-50 animate-bounce flex items-center gap-2">
-            <button
-              onClick={() => {
-                setSelectedEscalationAlert(jumpAlert);
-                setReviewEscalationModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-rose-600 text-white font-black text-xs shadow-2xl border-2 border-white hover:bg-rose-700 transition-all cursor-pointer ring-4 ring-rose-400/50"
-              title="Review Active Escalation"
-            >
-              <span className="text-sm leading-none">🚨</span>
-              <span>Review Escalation</span>
-            </button>
-            <button
-              onClick={() => {
-                if (typeof window !== "undefined") {
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                  const anchor = document.getElementById("mobile-urgent-alert-anchor");
-                  if (anchor) anchor.scrollIntoView({ behavior: "smooth", block: "start" });
-                }
-              }}
-              className="w-9 h-9 rounded-full bg-slate-900 text-white flex items-center justify-center font-bold text-xs shadow-lg border border-white hover:bg-slate-800 transition-all cursor-pointer"
-              title="Jump to Top"
-            >
-              ⬆️
-            </button>
-          </div>
-        )}
-
-        {/* Clinical Software Compliance Footer */}
-        <footer className="border-t border-slate-200/80 py-4 px-6 bg-white text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        {/* Footer */}
+        <footer className="border-t border-slate-200/80 py-3.5 px-6 bg-white text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-slate-700">Arohasetu Clinical Suite</span>
-            <span>•</span>
-            <span>Enterprise Telehealth &amp; Remote Patient Monitoring (RPM)</span>
+            <BrandLogo className="w-5 h-5" withBg={false} />
+            <span>Arohasetu · Two-Layer Patient Monitoring Prototype</span>
           </div>
-          <div className="flex items-center gap-4 text-[11px] text-slate-400 font-mono">
-            <span>Andaman &amp; Nicobar Islands (UT)</span>
-            <span>•</span>
-            <span>DPDP Act 2023 Compliant</span>
-            <span>•</span>
-            <span className="text-emerald-700 font-medium">System Nominal</span>
-          </div>
+          <span className="text-slate-400">
+            Vitals + Bedside Camera Verification (Simulated Telecom Dispatch)
+          </span>
         </footer>
       </div>
     </div>

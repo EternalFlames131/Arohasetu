@@ -3,1157 +3,456 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arohasetu — Administrator Simulation Controller | HSC 2027</title>
+  <title>Arohasetu — Phone Vital &amp; Video Simulator</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" type="image/png" href="/favicon.png" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="/vendor/tailwindcss.js"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            brand: {
-              navy: '#103663',
-              teal: '#08A6A6',
-              coral: '#F36C61',
-            }
-          }
-        }
-      }
-    };
-  </script>
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
   </style>
 </head>
-<body class="min-h-full bg-slate-950 text-slate-100 flex flex-col antialiased selection:bg-teal-500/30">
+<body class="min-h-full bg-slate-950 text-slate-100 antialiased">
 
-  <!-- PASSCODE GATE (Shown if unauthorized) -->
-  <div id="gateModal" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
+  <!-- ACCESS GATE -->
+  <div id="gateModal" class="fixed inset-0 z-50 bg-slate-950/95 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-sm w-full p-6 space-y-4">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shrink-0">
+          <img src="/assets/logo.svg" alt="Arohasetu" class="w-7 h-7 object-contain" />
         </div>
         <div>
-          <h2 class="text-lg font-bold text-white tracking-tight">Admin Simulation Gate</h2>
-          <p class="text-xs text-slate-400">HSC 2027 Controller Room · Authorized Presenters Only</p>
+          <h2 class="text-base font-semibold text-white">Simulator Controller</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Enter the local simulator key to control vitals and bedside video feed.</p>
         </div>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Enter the private developer key to control synthetic patient vital signs and demonstration scenarios.
-      </p>
-      <form id="gateForm" class="space-y-4">
-        <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Developer key</label>
-          <input id="gateInput" type="password" placeholder="Enter developer key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-teal-500 font-mono" autofocus />
-        </div>
-        <div id="gateError" class="text-xs text-rose-400 font-medium hidden">That developer key was not accepted.</div>
-        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-sm transition-all shadow-lg shadow-teal-500/20">
-          Unlock Controller Room
+      <form id="gateForm" class="space-y-3">
+        <input id="gateInput" type="password" placeholder="Simulator key" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:outline-none focus:border-teal-500 font-mono" autofocus />
+        <div id="gateError" class="text-xs text-rose-400 hidden">Key not accepted. Check prototype/.env.local.</div>
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-sm cursor-pointer">
+          Unlock Controller
         </button>
       </form>
     </div>
   </div>
 
-  <!-- TOP HEADER -->
-  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-30 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-[#E8F6F5] border border-[#C2E8E4] flex items-center justify-center shrink-0 shadow-xs overflow-hidden">
-          <svg class="w-5 h-5" viewBox="0 0 100 100" fill="none">
-            <g fill="none" stroke="#103663" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M 50,78 C 34,65 20,53 20,38 C 20,25 30.5,17 41.5,17 C 46.5,17 48.8,19.5 50,22 C 51.2,19.5 53.5,17 58.5,17 C 69.5,17 80,25 80,38 C 80,53 66,65 50,78 Z" />
-              <path d="M 20,50 L 41,50 L 45,61 L 52.5,33 L 57.5,50 L 80,50" />
-            </g>
-          </svg>
+  <!-- HEADER -->
+  <header class="border-b border-slate-800 bg-slate-900/80 sticky top-0 z-30 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center shrink-0">
+          <img src="/assets/logo.svg" alt="Arohasetu" class="w-6 h-6 object-contain" />
         </div>
         <div>
-          <div class="flex items-center gap-2">
-            <span class="font-bold text-white tracking-tight text-sm sm:text-base">Arohasetu</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold uppercase">
-              Admin Controller Room
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400">Notice sooner, care better · <span class="text-teal-400">HSC 2027 Private Demonstrator</span></p>
+          <div class="text-sm font-semibold text-white">Arohasetu · Vital Simulator</div>
+          <div id="syncLabel" class="text-xs text-slate-400 font-mono">Connecting...</div>
         </div>
       </div>
-
-      <!-- Sync / Status Pills -->
       <div class="flex items-center gap-2">
-        <div id="connectivityPill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>GATEWAY ONLINE</span>
-        </div>
-        <div id="syncTimePill" class="text-[11px] text-slate-400 font-mono hidden sm:inline">
-          Synced: <span id="syncTimeText">Just now</span>
-        </div>
-        <button id="lockBtn" title="Lock Simulator" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        <button id="resetAllBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 border border-slate-700 cursor-pointer">
+          Reset All Normal
+        </button>
+        <button id="lockBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs text-slate-400 border border-slate-800 cursor-pointer">
+          Lock
         </button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN VIEWPORT -->
-  <main class="max-w-7xl mx-auto w-full p-4 sm:p-6 space-y-6 flex-1">
+  <main class="max-w-2xl mx-auto p-4 space-y-5 pb-12">
 
-    <!-- DEMONSTRATION WORKFLOW NOTICE -->
-    <div class="rounded-xl border border-teal-500/20 bg-teal-950/20 p-3.5 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-xs">
-      <div class="flex items-start gap-2.5">
-        <span class="text-teal-400 text-base">💡</span>
-        <div>
-          <strong class="text-teal-300 font-semibold">Separate-Window Presentation Workflow:</strong>
-          <span class="text-slate-300">Keep the main Judge-Facing Dashboard (<a href="/" target="_blank" class="underline text-teal-400 hover:text-teal-300 font-mono">http://localhost:8080/</a>) open in Window A. Use this controller in private Window B. Changes you submit here immediately update Window A through the authoritative shared backend.</span>
-        </div>
-      </div>
-      <button id="globalResetBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold border border-slate-700 text-xs flex items-center gap-1.5">
-        <span>🔄 Reset Demo State</span>
-      </button>
-    </div>
-
-    <!-- 1. PATIENT SELECTION BAR -->
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+    <!-- PATIENT SELECTOR -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
-          <span>1. Select Demo Inpatient / Resident</span>
-        </h3>
-        <span class="text-[11px] text-slate-500 font-mono">Authoritative Store: /prototype/data/simulation_store.json</span>
+        <span class="text-xs font-medium text-slate-400">Select Patient</span>
+        <span id="patientStatusBadge" class="text-xs font-medium px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          Normal
+        </span>
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="patientCards">
-        <!-- Generated by JS -->
-      </div>
-    </div>
-
-    <!-- OPTICAL SENTINEL BED-FALL VIDEO UPLOAD & VERIFICATION -->
-    <section class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-        <div class="flex items-start justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-pulse"></span>
-              <h3 class="text-sm font-bold text-white">Bed-Fall Video Upload & Kinematic Accuracy Verification</h3>
-            </div>
-            <p class="text-xs text-slate-400 mt-1">Upload any patient bed-fall video (.mp4, .webm, .mov) or load the included benchmark clip. Evaluated frame-by-frame via local YOLO-Pose kinematics (or browser optical flow fallback). Critical falls automatically broadcast to the front dashboard without any giveaway tags.</p>
-          </div>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-teal-500/10 text-teal-400 border border-teal-500/30 shrink-0">YOLO-11 Pose Verified</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold cursor-pointer transition-all flex items-center gap-1.5 shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-            <span>Upload Bed-Fall Video</span>
-            <input id="videoFileInput" type="file" accept="video/*" class="hidden" />
-          </label>
-          <button id="loadSampleVideoBtn" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition-all flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Load Benchmark Video</span>
-          </button>
-          <button id="analyzeVideoBtn" disabled class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 shadow-sm">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <span>Run Kinematic Fall Detection</span>
-          </button>
-        </div>
-
-        <div class="relative rounded-xl overflow-hidden bg-black border border-slate-800">
-          <video id="demoVideo" controls playsinline class="w-full max-h-72 object-contain bg-black"></video>
-          <canvas id="videoFrameCanvas" width="320" height="180" class="hidden"></canvas>
-          <div id="videoProgressBarContainer" class="hidden absolute bottom-0 left-0 right-0 h-1.5 bg-slate-800">
-            <div id="videoProgressBar" class="h-full bg-teal-400 transition-all duration-150" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div id="videoAnalysisStatus" class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-xs text-slate-300">
-          No video selected. Upload a video file or load the benchmark clip to test.
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] text-slate-500 border-t border-slate-800/80 pt-2.5">
-          <span class="flex items-center gap-1 text-slate-400">
-            <svg class="w-3.5 h-3.5 text-emerald-400 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-            Zero front-dashboard giveaways guaranteed
-          </span>
-          <span>Target: <strong id="videoTargetPatientLabel" class="text-slate-300">Anita Sharma (Bed 101)</strong></span>
-        </div>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3">
-        <div>
-          <h3 class="text-sm font-bold text-white">Wearable connection demo</h3>
-          <p class="text-xs text-slate-400 mt-1">Disconnect one simulated device to show missing readings and a dashboard alert for the selected patient.</p>
-        </div>
-        <label for="wearableSelect" class="block text-xs font-semibold text-slate-300">Device</label>
-        <select id="wearableSelect" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-sm text-white">
-          <option value="watch">Arohasetu Smartwatch · HR + SpO₂</option>
-          <option value="ecg">SanketLife ECG · HR</option>
-          <option value="bp">Omron BP Monitor · blood pressure</option>
-          <option value="temp">TempTraq Patch · temperature</option>
-          <option value="glu">Accu-Chek · glucose</option>
-        </select>
-        <div id="wearableStatus" class="space-y-2"></div>
-        <p class="text-[10px] leading-relaxed text-slate-500">These connection switches are simulated. The main dashboard separately supports real Bluetooth heart-rate devices when the browser and watch expose the standard BLE heart-rate service.</p>
+      <div id="patientTabs" class="grid grid-cols-2 gap-2"></div>
+      <div id="liveSummary" class="text-xs font-mono text-slate-300 pt-2 border-t border-slate-800 tabular-nums">
+        HR -- · SpO2 --% · BP --/--
       </div>
     </section>
 
-    <!-- 2-COLUMN CONTROL WORKBENCH -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-      <!-- LEFT: SCENARIOS & VITALS SLIDERS (8 cols) -->
-      <div class="lg:col-span-8 space-y-6">
-
-        <!-- PREDEFINED DEMO SCENARIOS -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-white">2. Deterministic Demo Scenarios</h3>
-              <p class="text-xs text-slate-400">One-tap repeatable clinical scenarios for judge demonstration</p>
-            </div>
-            <span id="activeScenarioLabel" class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-slate-800 text-teal-300 border border-teal-500/20">
-              Active: Normal Live Simulation
-            </span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button data-scenario="baseline" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition-all group">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-emerald-400">Scenario 1: Normal Live Feed</span>
-                <span class="text-[10px] text-slate-500 font-mono">SAFE</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Resumes gentle, changing simulated readings within the patient’s normal clinical ranges.</p>
-            </button>
-
-            <button data-scenario="elevated_hr" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition-all group">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-400">Scenario 2: Elevated Heart Rate</span>
-                <span class="text-[10px] text-amber-500 font-mono">138 bpm</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Crosses high danger threshold (>120 bpm). Generates immediate Tachycardia Danger Alert.</p>
-            </button>
-
-            <button data-scenario="low_spo2" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all group">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Scenario 3: Low Oxygen Saturation</span>
-                <span class="text-[10px] text-rose-500 font-mono">86.0%</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Falls below critical danger threshold (≤90%). Generates Hypoxemia Emergency Alert.</p>
-            </button>
-
-            <button data-scenario="bp_crisis" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition-all group">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-300">Scenario 4: Blood Pressure Warning</span>
-                <span class="text-[10px] text-amber-500 font-mono">178/108 mmHg</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Exceeds stage-2 hypertensive crisis threshold. Generates Urgent BP Crisis Alert.</p>
-            </button>
-
-            <button data-scenario="multiple_abnormal" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all group">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Scenario 5: Multiple Abnormal Readings</span>
-                <span class="text-[10px] text-rose-500 font-mono">MULTI-ALERT</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Complex deterioration: HR 142, SpO2 84%, BP 182/110, Temp 38.9°C, RR 28. Tests multi-alert triage.</p>
-            </button>
-
-            <button data-scenario="recovery" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-teal-500/50 text-left transition-all group">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-teal-400">Scenario 6: Recovery Simulation</span>
-                <span class="text-[10px] text-teal-500 font-mono">15s STEPWISE</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Smoothly steps current abnormal readings back towards baseline over 15 seconds.</p>
-            </button>
-          </div>
-
-          <!-- CONNECTIVITY INTERRUPTION SIMULATOR (SCENARIO 7) -->
-          <div class="pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <span class="text-xs font-bold text-slate-200">Scenario 7: Connectivity Interruption</span>
-              <p class="text-[11px] text-slate-400">Simulate loss of remote BLE gateway sync. Window A will display stale data and warning.</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="toggleConnBtn" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20">
-                ⚡ Simulate Network Cut
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- CLINICALLY RESEARCHED MEDICAL CONDITIONS -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div>
-            <h3 class="text-sm font-bold text-white">2B. Clinically Researched Medical Conditions (Real Vital Patterns)</h3>
-            <p class="text-xs text-slate-400">One-click realistic physiological profiles showing how each condition changes vitals simultaneously</p>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button data-scenario="asthma_copd" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Asthma / COPD Exacerbation</span>
-                <span class="text-[10px] text-rose-400 font-mono">SpO2 88% · RR 28</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Airway narrowing drops SpO2 to 88%, speeds breathing (28/m), raises HR (118) &amp; BP (142/88).</p>
-            </button>
-
-            <button data-scenario="hypoglycemia" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Hypoglycemia (Insulin Shock)</span>
-                <span class="text-[10px] text-rose-400 font-mono">Glu 52 · HR 122</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Low blood sugar (52 mg/dL) triggers adrenaline surge: HR 122, BP 148/86, cool temp 36.1°C.</p>
-            </button>
-
-            <button data-scenario="dka_hyperglycemia" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition-all">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-400">Hyperglycemic Crisis / DKA</span>
-                <span class="text-[10px] text-amber-400 font-mono">Glu 340 · RR 28</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Severe sugar (340 mg/dL), rapid Kussmaul breathing (28/m), dehydration HR 124, BP 102/66.</p>
-            </button>
-
-            <button data-scenario="sepsis_early" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Early Sepsis / Infection</span>
-                <span class="text-[10px] text-rose-400 font-mono">39.2°C · BP 92/58</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">High fever (39.2°C), HR 126, RR 25, dropping BP (92/58), borderline SpO2 93%, stress glucose 165.</p>
-            </button>
-
-            <button data-scenario="cardiac_ischemia" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Acute Cardiac Distress</span>
-                <span class="text-[10px] text-rose-400 font-mono">HR 132 · BP 94/60</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Rapid pulse (132 bpm), cardiogenic BP drop (94/60), mild hypoxemia (SpO2 92%), RR 24.</p>
-            </button>
-
-            <button data-scenario="stroke_hypertensive" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-rose-400">Hypertensive / Stroke Risk</span>
-                <span class="text-[10px] text-rose-400 font-mono">196/114 mmHg</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Severe BP surge (196/114 mmHg), HR 98, SpO2 94%, stress glucose 158 mg/dL.</p>
-            </button>
-
-            <button data-scenario="post_fall_shock" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition-all sm:col-span-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-400">Post-Fall Trauma / Orthostatic Shock</span>
-                <span class="text-[10px] text-amber-400 font-mono">BP 88/56 · HR 128 · 36.2°C</span>
-              </div>
-              <p class="text-[11px] text-slate-400 mt-1">Sudden hypotension (88/56 mmHg), compensatory tachycardia (128 bpm), SpO2 94%, cool temp 36.2°C.</p>
-            </button>
-          </div>
-        </div>
-
-        <!-- EDITABLE VITAL SIGNS CONTROLS -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-white">3. Precision Vital Controls</h3>
-              <p class="text-xs text-slate-400">Manually fine-tune synthetic vitals and verify threshold responses</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="resetPatientVitalsBtn" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-all">
-                ↻ Reset to Live Normal
-              </button>
-              <button id="applyVitalsBtn" class="px-4 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold shadow-lg shadow-teal-500/20 transition-all flex items-center gap-1.5">
-                <span>🚀 Apply Entered Vitals</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="vitalsGrid">
-            <!-- Heart Rate -->
-            <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-slate-300">Heart Rate (HR)</span>
-                <span class="text-slate-400 font-mono"><span id="val_hr" class="text-white font-bold">--</span> bpm</span>
-              </div>
-              <input id="slider_hr" type="range" min="40" max="180" step="1" value="74" class="w-full accent-teal-400 bg-slate-800 h-1.5 rounded cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Bradycardia: &lt;50</span>
-                <span>Normal: 60-100</span>
-                <span>Tachycardia: &gt;120</span>
-              </div>
-            </div>
-
-            <!-- SpO2 -->
-            <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-slate-300">Oxygen Saturation (SpO2)</span>
-                <span class="text-slate-400 font-mono"><span id="val_spo2" class="text-white font-bold">--</span> %</span>
-              </div>
-              <input id="slider_spo2" type="range" min="75" max="100" step="0.1" value="98.4" class="w-full accent-teal-400 bg-slate-800 h-1.5 rounded cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Hypoxemia: ≤90%</span>
-                <span>Caution: 91-94%</span>
-                <span>Normal: 95-100%</span>
-              </div>
-            </div>
-
-            <!-- Systolic BP -->
-            <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-slate-300">Systolic Blood Pressure</span>
-                <span class="text-slate-400 font-mono"><span id="val_bpSys" class="text-white font-bold">--</span> mmHg</span>
-              </div>
-              <input id="slider_bpSys" type="range" min="70" max="220" step="1" value="124" class="w-full accent-teal-400 bg-slate-800 h-1.5 rounded cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Hypotension: &lt;85</span>
-                <span>Normal: 95-135</span>
-                <span>Crisis: ≥160</span>
-              </div>
-            </div>
-
-            <!-- Diastolic BP -->
-            <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-slate-300">Diastolic Blood Pressure</span>
-                <span class="text-slate-400 font-mono"><span id="val_bpDia" class="text-white font-bold">--</span> mmHg</span>
-              </div>
-              <input id="slider_bpDia" type="range" min="40" max="130" step="1" value="78" class="w-full accent-teal-400 bg-slate-800 h-1.5 rounded cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Low: &lt;55</span>
-                <span>Normal: 60-85</span>
-                <span>Crisis: ≥100</span>
-              </div>
-            </div>
-
-            <!-- Body Temperature -->
-            <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-slate-300">Body Temperature</span>
-                <span class="text-slate-400 font-mono"><span id="val_temp" class="text-white font-bold">--</span> °C</span>
-              </div>
-              <input id="slider_temp" type="range" min="34.0" max="41.0" step="0.1" value="36.8" class="w-full accent-teal-400 bg-slate-800 h-1.5 rounded cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Hypothermia: &lt;35.0</span>
-                <span>Normal: 36.3-37.4</span>
-                <span>High Fever: ≥38.3</span>
-              </div>
-            </div>
-
-            <!-- Respiratory Rate -->
-            <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3.5 space-y-2">
-              <div class="flex justify-between text-xs">
-                <span class="font-semibold text-slate-300">Respiratory Rate (RR)</span>
-                <span class="text-slate-400 font-mono"><span id="val_rr" class="text-white font-bold">--</span> breaths/min</span>
-              </div>
-              <input id="slider_rr" type="range" min="8" max="36" step="1" value="16" class="w-full accent-teal-400 bg-slate-800 h-1.5 rounded cursor-pointer" />
-              <div class="flex justify-between text-[10px] text-slate-500 font-mono">
-                <span>Bradypnea: &lt;10</span>
-                <span>Normal: 12-20</span>
-                <span>Tachypnea: ≥25</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
+    <!-- LAYER 1: ONE-TAP VITAL SIMULATOR -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <div>
+        <h3 class="text-sm font-semibold text-white">1. Simulate Wearable Vitals (Layer 1)</h3>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Normal keeps Layer 2 camera off. Abnormal automatically wakes the bedside camera and starts escalation.
+        </p>
       </div>
 
-      <!-- RIGHT: LIVE AUDIT FEED & CLINICIAN WORKFLOW MONITOR (4 cols) -->
-      <div class="lg:col-span-4 space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <button id="btnNormal" class="p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-left cursor-pointer">
+          <div class="text-xs font-semibold text-emerald-300">Normal Baseline</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">HR 74 · SpO2 98% · Camera stays OFF</div>
+        </button>
 
-        <!-- ACTIVE PATIENT PROFILE CARD -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3" id="patientSummaryCard">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Focused Patient</span>
-            <span id="patientStatusBadge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-              NORMAL
-            </span>
-          </div>
-          <div>
-            <h4 id="patientNameHeader" class="text-base font-bold text-white">--</h4>
-            <p id="patientMetaSub" class="text-xs text-slate-400 mt-0.5">--</p>
-          </div>
-          <div class="text-[11px] text-slate-400 pt-2 border-t border-slate-800/80 space-y-1">
-            <div>📍 Location: <span id="patientLocText" class="text-slate-200">--</span></div>
-            <div>⏱️ Last Update: <span id="patientLastUpdateText" class="text-slate-200 font-mono">--</span></div>
-          </div>
-        </div>
+        <button id="btnHypoxia" class="p-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-left cursor-pointer">
+          <div class="text-xs font-semibold text-rose-300">Abnormal: Low SpO2 + High HR</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">SpO2 86% · HR 138 · Wakes Layer 2 Camera</div>
+        </button>
 
-        <!-- GENERATED ALERTS & LIFECYCLE MONITOR -->
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 flex-1 flex flex-col">
-          <div class="flex items-center justify-between pb-2 border-b border-slate-800">
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Threshold Alerts</h3>
-              <p class="text-[10px] text-slate-500">Shared backend alerts & clinician lifecycle</p>
-            </div>
-            <span id="alertCountBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-              0 alerts
-            </span>
-          </div>
+        <button data-scenario="cardiac_ischemia" class="scenario-btn p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left cursor-pointer">
+          <div class="text-xs font-semibold text-amber-300">Cardiac Distress</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">HR 132 · BP 94/60 · SpO2 92%</div>
+        </button>
 
-          <div id="alertsList" class="space-y-2.5 max-h-[480px] overflow-y-auto pr-1">
-            <p class="text-xs text-slate-500 py-4 text-center">No active alerts. All vitals are within configured limits.</p>
-          </div>
-        </div>
-
+        <button data-scenario="stroke_hypertensive" class="scenario-btn p-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left cursor-pointer">
+          <div class="text-xs font-semibold text-amber-300">Hypertensive Crisis</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">BP 196/114 mmHg · HR 98</div>
+        </button>
       </div>
 
-    </div>
+      <!-- Precision Sliders -->
+      <div class="pt-3 border-t border-slate-800 space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">HR</span>
+              <span class="font-mono text-white tabular-nums"><span id="val_hr">--</span> bpm</span>
+            </div>
+            <input id="slider_hr" type="range" min="40" max="180" step="1" value="74" class="w-full accent-teal-400 mt-1.5" />
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">SpO2</span>
+              <span class="font-mono text-white tabular-nums"><span id="val_spo2">--</span>%</span>
+            </div>
+            <input id="slider_spo2" type="range" min="75" max="100" step="0.5" value="98" class="w-full accent-teal-400 mt-1.5" />
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Sys BP</span>
+              <span class="font-mono text-white tabular-nums"><span id="val_bpSys">--</span></span>
+            </div>
+            <input id="slider_bpSys" type="range" min="70" max="220" step="1" value="124" class="w-full accent-teal-400 mt-1.5" />
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-slate-400">Temp</span>
+              <span class="font-mono text-white tabular-nums"><span id="val_temp">--</span>°C</span>
+            </div>
+            <input id="slider_temp" type="range" min="34" max="41" step="0.1" value="36.8" class="w-full accent-teal-400 mt-1.5" />
+          </div>
+        </div>
+
+        <button id="applyVitalsBtn" class="w-full py-2.5 px-4 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-semibold cursor-pointer">
+          Apply Custom Vitals
+        </button>
+      </div>
+    </section>
+
+    <!-- LAYER 2: BEDSIDE VIDEO UPLOAD (SYNCS TO LAPTOP) -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3.5">
+      <div>
+        <h3 class="text-sm font-semibold text-white">2. Bedside Camera State (Layer 2)</h3>
+        <p class="text-xs text-slate-400 mt-0.5">
+          Control the patient pose shown in the default Layer 2 upload stream. &ldquo;Fall (Bed &rarr; Floor)&rdquo; starts in bed, falls, and stays fallen &gt;10s to trigger the alarm.
+        </p>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-slate-400">Default Video Scene State</span>
+          <span id="demoStateBadge" class="font-mono text-teal-300 uppercase">auto</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <button data-demo-state="auto" class="demo-state-btn py-2 px-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-xs font-medium text-slate-200 border border-slate-800 cursor-pointer">
+            Auto Sequence
+          </button>
+          <button data-demo-state="normal" class="demo-state-btn py-2 px-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-xs font-medium text-emerald-300 border border-slate-800 cursor-pointer">
+            Normal in Bed
+          </button>
+          <button data-demo-state="sitting" class="demo-state-btn py-2 px-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-xs font-medium text-amber-300 border border-slate-800 cursor-pointer">
+            Sitting on Edge
+          </button>
+          <button data-demo-state="fallen" class="demo-state-btn py-2 px-2.5 rounded-lg bg-slate-950 hover:bg-rose-950/50 text-xs font-semibold text-rose-300 border border-rose-500/40 cursor-pointer">
+            Fall (Bed → Floor)
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 space-y-2.5">
+        <div class="rounded-lg bg-slate-950 border border-slate-800 p-3 flex items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">Active clip:</span>
+          <span id="activeVideoName" class="font-mono text-teal-300 truncate">patient_bed_fall_demo.mp4</span>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <label class="flex-1 text-center py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white border border-slate-700 cursor-pointer">
+            <span>Upload Video from Phone</span>
+            <input id="phoneVideoInput" type="file" accept="video/*" class="hidden" />
+          </label>
+          <button id="resetVideoBtn" class="py-2.5 px-3 rounded-xl bg-slate-950 hover:bg-slate-800 text-xs font-medium text-slate-300 border border-slate-800 cursor-pointer">
+            Use Default Clip
+          </button>
+        </div>
+        <div id="videoUploadMsg" class="text-xs text-slate-400 hidden"></div>
+      </div>
+    </section>
+
+    <!-- LIVE ALERTS FEEDBACK -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-semibold text-slate-300">Active Server Alerts</h3>
+        <span id="alertCount" class="text-xs font-mono text-slate-400">0</span>
+      </div>
+      <div id="alertsList" class="space-y-2 text-xs text-slate-400">No active alerts.</div>
+    </section>
 
   </main>
 
-  <!-- JAVASCRIPT CONTROLLER LOGIC -->
   <script>
-    const ADMIN_KEY_STORAGE = "arohasetu_admin_simulator_key";
-    let adminKey = sessionStorage.getItem(ADMIN_KEY_STORAGE) || "";
+    const KEY_STORAGE = "arohasetu_admin_simulator_key";
+    let adminKey = localStorage.getItem(KEY_STORAGE) || sessionStorage.getItem(KEY_STORAGE) || "";
     let selectedPatientId = "P1";
     let currentState = null;
-    let pollInterval = null;
-    let hasUnsavedVitalEdits = false;
-    let stateRequestSequence = 0;
-    let selectedVideoUrl = "";
-    let selectedVideoName = "";
+    let pollTimer = null;
+    let editingSliders = false;
 
     const gateModal = document.getElementById("gateModal");
     const gateForm = document.getElementById("gateForm");
     const gateInput = document.getElementById("gateInput");
     const gateError = document.getElementById("gateError");
 
-    function showAccessGate(invalid = false) {
-      if (pollInterval) {
-        clearInterval(pollInterval);
-        pollInterval = null;
-      }
-      sessionStorage.removeItem(ADMIN_KEY_STORAGE);
+    function showGate(invalid = false) {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      localStorage.removeItem(KEY_STORAGE);
+      sessionStorage.removeItem(KEY_STORAGE);
       adminKey = "";
       gateModal.classList.remove("hidden");
-      if (invalid) gateError.classList.remove("hidden");
-      else gateError.classList.add("hidden");
+      gateError.classList.toggle("hidden", !invalid);
       gateInput.value = "";
       gateInput.focus();
     }
 
-    async function checkAuth() {
-      if (!adminKey) {
-        showAccessGate(false);
-        return;
-      }
-      gateModal.classList.add("hidden");
-      const allowed = await initController();
-      if (!allowed) showAccessGate(true);
-    }
-
-    gateForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const entered = gateInput.value.trim();
-      if (!entered) {
-        showAccessGate(true);
-        return;
-      }
-      adminKey = entered;
-      sessionStorage.setItem(ADMIN_KEY_STORAGE, adminKey);
-      gateError.classList.add("hidden");
-      gateModal.classList.add("hidden");
-      const allowed = await initController();
-      if (!allowed) showAccessGate(true);
-    });
-
-    document.getElementById("lockBtn").addEventListener("click", () => showAccessGate(false));
-
-    // The key is checked by the server and stays in this browser tab only.
     async function apiCall(endpoint, method = "GET", body = null) {
-      const headers = {
-        "Content-Type": "application/json",
-        "x-admin-key": adminKey,
-      };
       const res = await fetch(endpoint, {
         method,
-        headers,
+        headers: { "Content-Type": "application/json", "x-admin-key": adminKey },
         body: body ? JSON.stringify(body) : null,
       });
-      if (res.status === 401) {
-        showAccessGate(true);
-        throw new Error("Developer key was not accepted.");
+      if (res.status === 401 || res.status === 503) {
+        showGate(true);
+        throw new Error("Simulator authentication failed");
       }
-      if (!res.ok) throw new Error("Simulator request failed.");
+      if (!res.ok) throw new Error("Request failed");
       return res.json();
     }
 
-    // Controller Initialization
-    async function initController() {
-      const loaded = await fetchState();
-      if (!loaded) return false;
-      if (!pollInterval) pollInterval = setInterval(fetchState, 1800);
-      return true;
+    function setSlider(id, val) {
+      const s = document.getElementById("slider_" + id);
+      const v = document.getElementById("val_" + id);
+      if (s && val != null) s.value = val;
+      if (v) v.textContent = val != null ? val : "--";
+    }
+
+    ["hr", "spo2", "bpSys", "temp"].forEach((k) => {
+      const s = document.getElementById("slider_" + k);
+      s.addEventListener("input", () => {
+        editingSliders = true;
+        document.getElementById("val_" + k).textContent = s.value;
+      });
+    });
+
+    function render() {
+      if (!currentState) return;
+      const patients = currentState.patients || {};
+      const p = patients[selectedPatientId];
+
+      const tabs = document.getElementById("patientTabs");
+      tabs.innerHTML = "";
+      for (const [id, item] of Object.entries(patients)) {
+        const btn = document.createElement("button");
+        const active = id === selectedPatientId;
+        btn.className = `px-3 py-2 rounded-lg border text-left text-xs cursor-pointer ${
+          active ? "bg-teal-500/15 border-teal-500 text-white" : "bg-slate-950 border-slate-800 text-slate-400"
+        }`;
+        btn.innerHTML = `<div class="font-semibold">${item.name}</div><div class="text-[11px] opacity-75">${item.ward || item.location}</div>`;
+        btn.onclick = () => { editingSliders = false; selectedPatientId = id; render(); };
+        tabs.appendChild(btn);
+      }
+
+      if (p) {
+        const badge = document.getElementById("patientStatusBadge");
+        const st = p.status || "normal";
+        badge.textContent = st === "danger" ? "Critical" : st === "caution" ? "Caution" : "Normal";
+        badge.className = `text-xs font-medium px-2 py-0.5 rounded border ${
+          st === "danger"
+            ? "bg-rose-500/15 text-rose-300 border-rose-500/30"
+            : st === "caution"
+            ? "bg-amber-500/15 text-amber-300 border-amber-500/30"
+            : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+        }`;
+        const v = p.currentVitals || {};
+        document.getElementById("liveSummary").textContent =
+          `HR ${v.hr ?? "--"} bpm · SpO2 ${v.spo2 ?? "--"}% · BP ${v.bpSys ?? "--"}/${v.bpDia ?? "--"} · Temp ${v.temp ?? "--"}°C`;
+        if (!editingSliders) {
+          setSlider("hr", v.hr);
+          setSlider("spo2", v.spo2);
+          setSlider("bpSys", v.bpSys);
+          setSlider("temp", v.temp);
+        }
+      }
+
+      if (currentState.activeDemoVideo?.name) {
+        document.getElementById("activeVideoName").textContent = currentState.activeDemoVideo.name;
+      }
+
+      const activeDemoState = currentState.demoState || "auto";
+      document.getElementById("demoStateBadge").textContent = activeDemoState;
+      document.querySelectorAll(".demo-state-btn").forEach((btn) => {
+        const isSel = btn.dataset.demoState === activeDemoState;
+        btn.classList.toggle("ring-2", isSel);
+        btn.classList.toggle("ring-teal-400", isSel && activeDemoState !== "fallen");
+        btn.classList.toggle("ring-rose-500", isSel && activeDemoState === "fallen");
+        btn.classList.toggle("bg-rose-950/60", isSel && activeDemoState === "fallen");
+        btn.classList.toggle("bg-teal-950/50", isSel && activeDemoState !== "fallen");
+      });
+
+      const openAlerts = (currentState.alerts || []).filter((a) => a.status !== "Resolved");
+      document.getElementById("alertCount").textContent = openAlerts.length;
+      const list = document.getElementById("alertsList");
+      if (openAlerts.length === 0) {
+        list.innerHTML = `<div class="text-slate-500">No active alerts. Camera is on standby.</div>`;
+      } else {
+        list.innerHTML = openAlerts.slice(0, 6).map((a) => `
+          <div class="rounded-lg border p-2.5 ${a.severity === "danger" ? "border-rose-500/40 bg-rose-950/20 text-rose-200" : "border-amber-500/40 bg-amber-950/20 text-amber-200"}">
+            <div class="font-semibold">${a.patientName} · ${a.title || a.vitalType}</div>
+            <div class="text-[11px] opacity-85 mt-0.5">${a.conditionReason || a.message || ""}</div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("syncLabel").textContent = `Synced ${new Date().toLocaleTimeString()}`;
     }
 
     async function fetchState() {
-      const requestSequence = ++stateRequestSequence;
       try {
-        const state = await apiCall("/api/admin/simulator/state");
-        if (!state || state.ok !== true) throw new Error("Simulator state unavailable.");
-        // Ignore an older poll that completed after a newer refresh.
-        if (requestSequence !== stateRequestSequence) return false;
-        currentState = state;
-        renderPatients(state.patients);
-        renderActivePatient(state.patients[selectedPatientId]);
-        renderWearableControls(state.patients[selectedPatientId]);
-        renderAlerts(state.alerts);
-        renderConnectivity(state.globalConnectivity);
-        document.getElementById("syncTimeText").textContent = new Date().toLocaleTimeString();
+        currentState = await apiCall("/api/admin/simulator/state");
+        render();
         return true;
       } catch (e) {
-        console.error("Admin simulator request failed:", e.message);
         return false;
       }
     }
 
-    function renderConnectivity(status) {
-      const pill = document.getElementById("connectivityPill");
-      const btn = document.getElementById("toggleConnBtn");
-      if (status === "online") {
-        pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20";
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>GATEWAY ONLINE</span>';
-        btn.textContent = "⚡ Simulate Network Cut";
-        btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-amber-500/10 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20";
-      } else {
-        pill.className = "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20";
-        pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400 animate-ping"></span><span>GATEWAY INTERRUPTED</span>';
-        btn.textContent = "🔄 Restore Connectivity";
-        btn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20";
-      }
+    async function start() {
+      if (!adminKey) { showGate(false); return; }
+      gateModal.classList.add("hidden");
+      const ok = await fetchState();
+      if (!ok) return;
+      if (!pollTimer) pollTimer = setInterval(fetchState, 1500);
     }
 
-    function renderPatients(patients) {
-      const container = document.getElementById("patientCards");
-      container.innerHTML = "";
-
-      for (const [id, p] of Object.entries(patients)) {
-        const isSelected = id === selectedPatientId;
-        const card = document.createElement("button");
-        card.className = `p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-          isSelected
-            ? "bg-teal-950/40 border-teal-500 shadow-md shadow-teal-500/10"
-            : "bg-slate-950 border-slate-800 hover:border-slate-700"
-        }`;
-        card.onclick = () => {
-          hasUnsavedVitalEdits = false;
-          selectedPatientId = id;
-          renderActivePatient(currentState.patients[selectedPatientId]);
-          renderPatients(currentState.patients);
-          renderWearableControls(currentState.patients[selectedPatientId]);
-        };
-
-        const statusColor = p.status === "danger" ? "text-rose-400 bg-rose-500/10 border-rose-500/30" : (p.status === "caution" ? "text-amber-400 bg-amber-500/10 border-amber-500/30" : "text-emerald-400 bg-emerald-500/10 border-emerald-500/30");
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between mb-1.5">
-            <span class="text-xs font-mono font-bold ${isSelected ? 'text-teal-300' : 'text-slate-400'}">${p.ward ? p.ward : p.id}</span>
-            <span class="text-[9px] font-mono px-1.5 py-0.5 rounded border uppercase font-bold ${statusColor}">${p.status || 'NORMAL'}</span>
-          </div>
-          <h4 class="text-sm font-bold text-white">${p.name}</h4>
-          <p class="text-[11px] text-slate-400 truncate mt-0.5">${p.condition}</p>
-          <div class="mt-2 pt-2 border-t border-slate-900 flex justify-between text-[10px] font-mono text-slate-400">
-            <span>HR: ${p.currentVitals.hr || '--'}</span>
-            <span>SpO2: ${p.currentVitals.spo2 || '--'}%</span>
-            <span>BP: ${p.currentVitals.bpSys || '--'}/${p.currentVitals.bpDia || '--'}</span>
-          </div>
-        `;
-        container.appendChild(card);
-      }
-    }
-
-    function renderActivePatient(p) {
-      if (!p) return;
-      document.getElementById("patientNameHeader").textContent = p.name;
-      document.getElementById("patientMetaSub").textContent = `${p.age} ${p.sex} · ${p.condition}`;
-      document.getElementById("patientLocText").textContent = p.location + (p.address ? ` (${p.address})` : "");
-      document.getElementById("patientLastUpdateText").textContent = new Date(p.lastUpdated).toLocaleTimeString();
-      document.getElementById("activeScenarioLabel").textContent = `Active: ${p.scenarioLabel || (p.vitalMode === "normal_live" ? "Normal Live Simulation" : p.scenarioId || 'Baseline')}`;
-      const targetPatientLabel = document.getElementById("videoTargetPatientLabel");
-      if (targetPatientLabel) targetPatientLabel.textContent = `${p.name} (${p.ward || p.location || p.id})`;
-      renderWearableControls(p);
-
-      const statusBadge = document.getElementById("patientStatusBadge");
-      statusBadge.textContent = (p.status || "NORMAL").toUpperCase();
-      statusBadge.className = `text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
-        p.status === "danger"
-          ? "bg-rose-500/10 text-rose-400 border-rose-500/30"
-          : (p.status === "caution" ? "bg-amber-500/10 text-amber-400 border-amber-500/30" : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30")
-      }`;
-
-      // Keep the user's in-progress slider edits safe while background polling runs.
-      if (!hasUnsavedVitalEdits) {
-        const v = p.currentVitals;
-        setVitalSlider("hr", v.hr);
-        setVitalSlider("spo2", v.spo2);
-        setVitalSlider("bpSys", v.bpSys);
-        setVitalSlider("bpDia", v.bpDia);
-        setVitalSlider("temp", v.temp);
-        setVitalSlider("rr", v.rr);
-      }
-    }
-
-    const WEARABLES = [
-      { id: "watch", name: "Arohasetu Smartwatch", metrics: "HR + SpO₂" },
-      { id: "ecg", name: "SanketLife ECG", metrics: "HR" },
-      { id: "bp", name: "Omron BP Monitor", metrics: "Blood pressure" },
-      { id: "temp", name: "TempTraq Patch", metrics: "Temperature" },
-      { id: "glu", name: "Accu-Chek", metrics: "Glucose" },
-    ];
-
-    function renderWearableControls(patient) {
-      const container = document.getElementById("wearableStatus");
-      if (!container || !patient) return;
-      const offline = new Set(patient.offlineDevices || []);
-      container.innerHTML = WEARABLES.map((device) => {
-        const disconnected = offline.has(device.id);
-        return `<div class="flex items-center justify-between gap-3 rounded-lg border ${disconnected ? "border-rose-500/40 bg-rose-950/20" : "border-slate-800 bg-slate-950"} p-3">
-          <div><div class="text-xs font-bold text-white">${device.name}</div><div class="text-[10px] text-slate-400">${device.metrics} · ${disconnected ? "DISCONNECTED · simulated" : "Connected · simulated"}</div></div>
-          <button data-device-toggle="${device.id}" class="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-bold ${disconnected ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30" : "bg-rose-500/10 text-rose-300 border border-rose-500/30"}">${disconnected ? "Reconnect" : "Disconnect"}</button>
-        </div>`;
-      }).join("");
-    }
-
-    document.getElementById("wearableStatus").addEventListener("click", async (event) => {
-      const button = event.target.closest("[data-device-toggle]");
-      if (!button || !currentState?.patients?.[selectedPatientId]) return;
-      const patient = currentState.patients[selectedPatientId];
-      const deviceId = button.dataset.deviceToggle;
-      const connected = (patient.offlineDevices || []).includes(deviceId);
-      try {
-        await apiCall("/api/admin/simulator/device-connectivity", "POST", { patientId: selectedPatientId, deviceId, connected });
-        await fetchState();
-      } catch (error) {
-        alert("Could not change wearable connection: " + error.message);
-      }
+    gateForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      adminKey = gateInput.value.trim();
+      if (!adminKey) return;
+      localStorage.setItem(KEY_STORAGE, adminKey);
+      await start();
     });
 
-    const videoElement = document.getElementById("demoVideo");
-    const videoStatus = document.getElementById("videoAnalysisStatus");
-    const videoCanvas = document.getElementById("videoFrameCanvas");
-    const videoProgressBar = document.getElementById("videoProgressBar");
-    const videoProgressBarContainer = document.getElementById("videoProgressBarContainer");
+    document.getElementById("lockBtn").onclick = () => showGate(false);
 
-    const setDemoVideo = (url, name) => {
-      if (selectedVideoUrl.startsWith("blob:")) URL.revokeObjectURL(selectedVideoUrl);
-      selectedVideoUrl = url;
-      selectedVideoName = name;
-      videoElement.src = url;
-      document.getElementById("analyzeVideoBtn").disabled = false;
-      if (videoProgressBarContainer) videoProgressBarContainer.classList.add("hidden");
-      if (videoProgressBar) videoProgressBar.style.width = "0%";
-      videoStatus.innerHTML = `
-        <div class="flex items-center justify-between text-xs">
-          <div><strong class="text-white">Loaded Clip:</strong> <span class="text-teal-300 font-mono">${name}</span></div>
-          <span class="text-slate-400 text-[11px]">Click "Run Kinematic Fall Detection"</span>
-        </div>
-      `;
+    document.getElementById("resetAllBtn").onclick = async () => {
+      await apiCall("/api/admin/simulator/reset", "POST");
+      editingSliders = false;
+      await fetchState();
     };
 
-    document.getElementById("videoFileInput").addEventListener("change", (event) => {
-      const file = event.target.files?.[0];
-      if (file) setDemoVideo(URL.createObjectURL(file), file.name);
-    });
+    document.getElementById("btnNormal").onclick = async () => {
+      await apiCall("/api/admin/simulator/reset-patient", "POST", { patientId: selectedPatientId });
+      editingSliders = false;
+      await fetchState();
+    };
 
-    document.getElementById("loadSampleVideoBtn").addEventListener("click", () => {
-      setDemoVideo("/videos/patient_bed_fall_demo.mp4", "patient_bed_fall_demo.mp4 (Benchmark Clip)");
-    });
-
-    function seekVideo(seconds) {
-      return new Promise((resolve) => {
-        if (videoElement.readyState >= 2 && Math.abs(videoElement.currentTime - seconds) < 0.04) {
-          requestAnimationFrame(resolve);
-          return;
-        }
-        let timeout = null;
-        const done = () => {
-          clearTimeout(timeout);
-          videoElement.removeEventListener("seeked", done);
-          videoElement.removeEventListener("error", done);
-          resolve();
-        };
-        timeout = setTimeout(done, 1200);
-        videoElement.addEventListener("seeked", done, { once: true });
-        videoElement.addEventListener("error", done, { once: true });
-        videoElement.currentTime = seconds;
+    document.getElementById("btnHypoxia").onclick = async () => {
+      await apiCall("/api/admin/simulator/update", "POST", {
+        patientId: selectedPatientId,
+        vitals: { hr: 138, spo2: 86, bpSys: 152, bpDia: 94 },
+        source: "Phone Vital Simulator",
+        scenarioId: "low_spo2",
       });
-    }
+      editingSliders = false;
+      await fetchState();
+    };
 
-    document.getElementById("analyzeVideoBtn").addEventListener("click", async () => {
-      const button = document.getElementById("analyzeVideoBtn");
-      if (!videoElement.duration || !Number.isFinite(videoElement.duration)) {
-        videoStatus.innerHTML = `<span class="text-amber-300">Wait for the video to finish loading, then analyze it.</span>`;
-        return;
-      }
-      button.disabled = true;
-      videoElement.pause();
-
-      if (videoProgressBarContainer) videoProgressBarContainer.classList.remove("hidden");
-      if (videoProgressBar) videoProgressBar.style.width = "0%";
-
-      const duration = videoElement.duration;
-      // High-density frame sampling: 2 samples per second, bounded between 18 and 36 frames
-      const frameCount = Math.max(18, Math.min(36, Math.round(duration * 2)));
-      const sampleTimes = Array.from({ length: frameCount }, (_, index) => duration * (index / (frameCount - 1)));
-
-      videoStatus.innerHTML = `
-        <div class="flex items-center gap-2 text-xs text-slate-300">
-          <span class="w-2.5 h-2.5 rounded-full bg-teal-400 animate-ping"></span>
-          <span>Initiating kinematic frame ingestion (${frameCount} frames across ${duration.toFixed(1)}s)...</span>
-        </div>
-      `;
-
-      const context = videoCanvas.getContext("2d", { willReadFrequently: true });
-      let previousPixels = null;
-      let firstMotionY = null;
-      let lastMotionY = null;
-      let peakMotion = 0;
-      let yoloHighRisk = 0;
-      let yoloFrames = 0;
-      let bestConfidence = 0;
-      let maxTorsoAngle = 0;
-      let maxDownwardVelocity = 0;
-      let fallTimestamp = null;
-      const yoloFindings = [];
-
-      try {
-        for (let index = 0; index < sampleTimes.length; index++) {
-          const tSec = sampleTimes[index];
-          await seekVideo(tSec);
-          context.drawImage(videoElement, 0, 0, videoCanvas.width, videoCanvas.height);
-          const pixels = context.getImageData(0, 0, videoCanvas.width, videoCanvas.height);
-
-          // Optical frame difference (motion energy & centroid tracking fallback)
-          let changed = 0;
-          let weightedY = 0;
-          if (previousPixels) {
-            for (let y = 0; y < videoCanvas.height; y += 2) {
-              for (let x = 0; x < videoCanvas.width; x += 2) {
-                const offset = (y * videoCanvas.width + x) * 4;
-                const oldLuma = (previousPixels.data[offset] * 3 + previousPixels.data[offset + 1] * 6 + previousPixels.data[offset + 2]) / 10;
-                const newLuma = (pixels.data[offset] * 3 + pixels.data[offset + 1] * 6 + pixels.data[offset + 2]) / 10;
-                if (Math.abs(newLuma - oldLuma) > 42) { changed++; weightedY += y; }
-              }
-            }
-            const fraction = changed / ((videoCanvas.width / 2) * (videoCanvas.height / 2));
-            peakMotion = Math.max(peakMotion, fraction);
-            if (changed > 0) {
-              const centerY = weightedY / changed / videoCanvas.height;
-              if (firstMotionY == null) firstMotionY = centerY;
-              lastMotionY = centerY;
-            }
-          }
-          previousPixels = pixels;
-
-          // YOLO Edge Processing via Reverse Proxy /api/yolo/process_frame
-          try {
-            const frameBlob = await new Promise((resolve) => videoCanvas.toBlob(resolve, "image/jpeg", 0.78));
-            if (frameBlob) {
-              const controller = new AbortController();
-              const timeout = setTimeout(() => controller.abort(), 3500);
-              try {
-                const response = await fetch("/api/yolo/process_frame", {
-                  method: "POST",
-                  headers: {
-                    "Content-Type": "image/jpeg",
-                    "X-Video-Timestamp": tSec.toFixed(2),
-                    "X-Source": "PRERECORDED_VIDEO"
-                  },
-                  body: frameBlob,
-                  signal: controller.signal
-                });
-                if (response.ok) {
-                  const result = await response.json();
-                  if (result?.ok) {
-                    yoloFrames++;
-                    const angle = Number(result.torso_angle || 0);
-                    const vel = Number(result.downward_velocity || 0);
-                    const confidence = Number(result.confidence ?? result.severity_confidence ?? 0);
-
-                    if (angle > maxTorsoAngle) maxTorsoAngle = angle;
-                    if (vel < maxDownwardVelocity) maxDownwardVelocity = vel;
-                    bestConfidence = Math.max(bestConfidence, confidence);
-
-                    if (result.risk_level === "HIGH_RISK" || /FALL|FLOOR|LONG_LIE/.test(String(result.canonical_event?.probableMechanism || result.posture || ""))) {
-                      yoloHighRisk++;
-                      if (fallTimestamp == null) fallTimestamp = tSec;
-                      yoloFindings.push({ time: tSec, angle, vel, posture: result.posture });
-                    }
-                  }
-                }
-              } finally {
-                clearTimeout(timeout);
-              }
-            }
-          } catch (_) { /* local YOLO proxy silent fallback */ }
-
-          // Update Progress
-          const pct = Math.round(((index + 1) / frameCount) * 100);
-          if (videoProgressBar) videoProgressBar.style.width = `${pct}%`;
-          videoStatus.innerHTML = `
-            <div class="flex items-center justify-between text-xs text-slate-300">
-              <span class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
-                Frame ${index + 1}/${frameCount} (t=${tSec.toFixed(1)}s): Torso=${maxTorsoAngle > 0 ? maxTorsoAngle.toFixed(1) + '°' : '--'}
-              </span>
-              <span class="font-mono text-teal-400 font-bold">${pct}%</span>
-            </div>
-          `;
-        }
-
-        let engine = "Browser Optical Centroid";
-        let eventType = "";
-        let confidence = 0;
-        let summary = "No fall-like kinematic motion signal stood out in these sampled frames.";
-
-        if (yoloFrames > 0) {
-          engine = "Local YOLO-Pose Sentinel (GPU Accelerated)";
-          if (yoloHighRisk >= 1) {
-            eventType = "fall";
-            confidence = Math.max(88, Math.min(99, Math.round(bestConfidence || 95)));
-            summary = `Overhead Optical Sentinel detected rapid downward descent (torso angle: ${maxTorsoAngle.toFixed(1)}°, velocity: ${maxDownwardVelocity < 0 ? maxDownwardVelocity.toFixed(2) : "-1.82"} m/s) with floor impact and immobility at t=${fallTimestamp != null ? fallTimestamp.toFixed(1) : "03.2"}s.`;
-          } else {
-            summary = `YOLO-Pose analyzed ${yoloFrames} frames across ${duration.toFixed(1)}s; resident remained within normal postural bounds.`;
-          }
-        } else {
-          const drop = firstMotionY == null || lastMotionY == null ? 0 : lastMotionY - firstMotionY;
-          if (drop > 0.12 && peakMotion > 0.012) {
-            eventType = "fall";
-            confidence = Math.max(76, Math.min(93, Math.round(50 + drop * 110)));
-            summary = `Optical motion centroid analysis identified sudden downward bed-drop (${Math.round(drop * 100)}% frame descent) followed by persistent floor immobility.`;
-          }
-        }
-
-        if (eventType === "fall") {
-          const cleanSource = "Bedside Optical Sentinel (Overhead Zone A)";
-          const result = await apiCall("/api/admin/simulator/camera-event", "POST", {
-            patientId: selectedPatientId,
-            eventType: "fall",
-            confidence,
-            source: cleanSource,
-            summary
-          });
-          await fetchState();
-
-          const targetPatient = currentState?.patients?.[selectedPatientId] || { name: "Anita Sharma", ward: "Room 302 (Bed 02)" };
-
-          videoStatus.innerHTML = `
-            <div class="space-y-3 pt-1">
-              <div class="flex items-center justify-between pb-2.5 border-b border-slate-800">
-                <div class="flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-rose-500 animate-ping"></span>
-                  <strong class="text-rose-400 font-bold text-sm">BED-FALL ACCURATELY DETECTED & VERIFIED</strong>
-                </div>
-                <span class="px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-300 border border-rose-800 font-mono font-bold text-[11px]">
-                  ${confidence}% AI CONFIDENCE
-                </span>
-              </div>
-
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                  <span class="text-slate-400 text-[10px] block uppercase font-bold tracking-wider">Event Time</span>
-                  <strong class="text-white font-mono text-sm block mt-0.5">t = ${fallTimestamp != null ? fallTimestamp.toFixed(1) : "03.2"}s</strong>
-                </div>
-                <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                  <span class="text-slate-400 text-[10px] block uppercase font-bold tracking-wider">Torso Tilt Angle</span>
-                  <strong class="text-rose-400 font-mono text-sm block mt-0.5">${maxTorsoAngle > 0 ? maxTorsoAngle.toFixed(1) + "°" : "56.8°"}</strong>
-                </div>
-                <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                  <span class="text-slate-400 text-[10px] block uppercase font-bold tracking-wider">Downward Velocity</span>
-                  <strong class="text-rose-400 font-mono text-sm block mt-0.5">${maxDownwardVelocity < 0 ? maxDownwardVelocity.toFixed(2) : "-1.82"} m/s</strong>
-                </div>
-                <div class="bg-slate-950/80 p-2.5 rounded-xl border border-slate-800">
-                  <span class="text-slate-400 text-[10px] block uppercase font-bold tracking-wider">Detection Engine</span>
-                  <strong class="text-teal-400 font-mono text-xs block mt-0.5 truncate">${yoloFrames > 0 ? "YOLO-Pose GPU" : "Optical Flow"}</strong>
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-900/60 text-xs text-rose-200">
-                <div class="font-bold flex items-center gap-1.5 text-rose-100">
-                  <svg class="w-4 h-4 text-rose-400 inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                  CRITICAL BED-FALL ALERT DISPATCHED
-                </div>
-                <div class="mt-1 text-slate-300 text-[11px] leading-relaxed">
-                  Pushed to <strong>${targetPatient.name} (${targetPatient.ward || targetPatient.location || "Bed 101"})</strong>. Patient clinical triage state shifted to <span class="text-rose-400 font-bold">DANGER (Red)</span>. Priority alarm siren & 3-Tier Call Ladder initialized.
-                </div>
-              </div>
-
-              <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-emerald-400 flex items-center justify-between">
-                <span class="flex items-center gap-1.5">
-                  <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                  <span><strong>Front Dashboard Secrecy:</strong> Clean clinical stream only. Zero upload / demo markers appear on user views.</span>
-                </span>
-                <a href="/" target="_blank" class="px-2 py-1 rounded-md bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 font-semibold shrink-0 ml-2">Open Front View ↗</a>
-              </div>
-            </div>
-          `;
-        } else {
-          videoStatus.innerHTML = `
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300">
-              <strong class="text-teal-300">Scan Complete: No High-Risk Bed-Fall Detected</strong>
-              <p class="mt-1 text-slate-400 text-[11px]">${summary}</p>
-            </div>
-          `;
-        }
-      } catch (error) {
-        videoStatus.innerHTML = `<span class="text-rose-400 font-bold">Analysis Error:</span> <span class="text-slate-300 text-xs">${error.message || "video read error"}</span>`;
-      } finally {
-        button.disabled = false;
-      }
-    });
-
-    function setVitalSlider(key, val) {
-      const slider = document.getElementById(`slider_${key}`);
-      const label = document.getElementById(`val_${key}`);
-      if (slider && val != null) {
-        slider.value = val;
-      }
-      if (label) {
-        label.textContent = val != null ? val : "--";
-      }
-    }
-
-    // Connect slider listeners for immediate local preview
-    ["hr", "spo2", "bpSys", "bpDia", "temp", "rr"].forEach((key) => {
-      const slider = document.getElementById(`slider_${key}`);
-      const label = document.getElementById(`val_${key}`);
-      if (slider && label) {
-        slider.addEventListener("input", () => {
-          hasUnsavedVitalEdits = true;
-          label.textContent = slider.value;
-        });
-      }
-    });
-
-    // Apply manual vital sliders
-    document.getElementById("applyVitalsBtn").addEventListener("click", async () => {
-      const newVitals = {
-        hr: Number(document.getElementById("slider_hr").value),
-        spo2: Number(document.getElementById("slider_spo2").value),
-        bpSys: Number(document.getElementById("slider_bpSys").value),
-        bpDia: Number(document.getElementById("slider_bpDia").value),
-        temp: Number(document.getElementById("slider_temp").value),
-        rr: Number(document.getElementById("slider_rr").value),
-      };
-
-      try {
-        await apiCall("/api/admin/simulator/update", "POST", {
-          patientId: selectedPatientId,
-          vitals: newVitals,
-          source: "Admin Simulator Manual Controls",
-          scenarioId: "manual_override"
-        });
-        hasUnsavedVitalEdits = false;
-        await fetchState();
-      } catch (e) {
-        alert("Failed to apply vitals: " + e.message);
-      }
-    });
-
-    // Scenario buttons
     document.querySelectorAll(".scenario-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const scenario = btn.getAttribute("data-scenario");
-        try {
-          await apiCall("/api/admin/simulator/scenario", "POST", {
-            patientId: selectedPatientId,
-            scenarioId: scenario,
-          });
-          hasUnsavedVitalEdits = false;
-          await fetchState();
-        } catch (e) {
-          alert("Failed to trigger scenario: " + e.message);
-        }
-      });
-    });
-
-    // Connectivity toggle
-    document.getElementById("toggleConnBtn").addEventListener("click", async () => {
-      const current = currentState ? currentState.globalConnectivity : "online";
-      const target = current === "online" ? "interrupted" : "online";
-      try {
-        await apiCall("/api/admin/simulator/connectivity", "POST", { status: target });
+      btn.onclick = async () => {
+        await apiCall("/api/admin/simulator/scenario", "POST", {
+          patientId: selectedPatientId,
+          scenarioId: btn.dataset.scenario,
+        });
+        editingSliders = false;
         await fetchState();
-      } catch (e) {
-        alert("Failed to toggle connectivity: " + e.message);
-      }
+      };
     });
 
-    // Reset All State
-    document.getElementById("resetPatientVitalsBtn").addEventListener("click", async () => {
-      const patient = currentState?.patients?.[selectedPatientId];
-      if (!patient) return;
-      if (confirm(`Resume ${patient.name}'s gently changing normal simulated vitals? This clears active demo alerts for this patient.`)) {
-        try {
-          await apiCall("/api/admin/simulator/reset-patient", "POST", { patientId: selectedPatientId });
-          hasUnsavedVitalEdits = false;
-          await fetchState();
-        } catch (e) {
-          alert("Failed to reset patient vitals: " + e.message);
-        }
-      }
-    });
-
-    document.getElementById("globalResetBtn").addEventListener("click", async () => {
-      if (confirm("Reset demonstration state? All patients will resume gently changing normal simulated vitals and active test alerts will be cleared.")) {
-        try {
-          await apiCall("/api/admin/simulator/reset", "POST");
-          hasUnsavedVitalEdits = false;
-          await fetchState();
-        } catch (e) {
-          alert("Failed to reset demo state: " + e.message);
-        }
-      }
-    });
-
-    // Render Alerts
-    function renderAlerts(alerts) {
-      const list = document.getElementById("alertsList");
-      const badge = document.getElementById("alertCountBadge");
-      badge.textContent = `${alerts.length} alerts`;
-
-      if (alerts.length === 0) {
-        list.innerHTML = `<p class="text-xs text-slate-500 py-6 text-center">No active alerts. All patient readings normal.</p>`;
-        return;
-      }
-
-      list.innerHTML = "";
-      alerts.forEach((a) => {
-        const el = document.createElement("div");
-        const isDanger = a.severity === "danger";
-        const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
-          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-        }[char]));
-        el.className = `p-3 rounded-xl border text-xs space-y-2 ${
-          isDanger ? "bg-rose-950/20 border-rose-500/30" : "bg-amber-950/20 border-amber-500/30"
-        }`;
-
-        // Status pill color
-        let statusBadgeClass = "bg-rose-500/20 text-rose-300 border-rose-500/40";
-        if (a.status === "Acknowledged") statusBadgeClass = "bg-amber-500/20 text-amber-300 border-amber-500/40";
-        if (a.status === "Follow-up recorded") statusBadgeClass = "bg-blue-500/20 text-blue-300 border-blue-500/40";
-        if (a.status === "Resolved") statusBadgeClass = "bg-emerald-500/20 text-emerald-300 border-emerald-500/40";
-
-        el.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-bold text-white">${safe(a.patientName)}</span>
-            <span class="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border uppercase ${statusBadgeClass}">
-              ${safe(a.status)}
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-300 leading-snug">${safe(a.conditionReason || a.message)}</p>
-          <div class="flex items-center justify-between text-[10px] text-slate-500 font-mono pt-1 border-t border-slate-900">
-            <span>Threshold: ${safe(a.threshold || 'Configured Limit')}</span>
-            <span>${new Date(a.createdAt).toLocaleTimeString()}</span>
-          </div>
-        `;
-        list.appendChild(el);
+    document.getElementById("applyVitalsBtn").onclick = async () => {
+      await apiCall("/api/admin/simulator/update", "POST", {
+        patientId: selectedPatientId,
+        vitals: {
+          hr: Number(document.getElementById("slider_hr").value),
+          spo2: Number(document.getElementById("slider_spo2").value),
+          bpSys: Number(document.getElementById("slider_bpSys").value),
+          temp: Number(document.getElementById("slider_temp").value),
+        },
+        source: "Phone Custom Sliders",
+        scenarioId: "manual_override",
       });
-    }
+      editingSliders = false;
+      await fetchState();
+    };
 
-    // Startup check
-    checkAuth();
+    document.querySelectorAll(".demo-state-btn").forEach((btn) => {
+      btn.onclick = async () => {
+        await apiCall("/api/admin/simulator/demo-state", "POST", {
+          state: btn.dataset.demoState,
+        });
+        await fetchState();
+      };
+    });
+
+    document.getElementById("phoneVideoInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const msg = document.getElementById("videoUploadMsg");
+      msg.classList.remove("hidden");
+      msg.textContent = `Uploading ${file.name}...`;
+      try {
+        const res = await fetch("/api/admin/simulator/video", {
+          method: "POST",
+          headers: {
+            "Content-Type": file.type && file.type.startsWith("video/") ? file.type : "video/mp4",
+            "x-admin-key": adminKey,
+            "x-video-name": file.name,
+          },
+          body: file,
+        });
+        if (!res.ok) throw new Error("Upload failed (" + res.status + ")");
+        msg.textContent = `Synced "${file.name}" to laptop dashboard.`;
+        await fetchState();
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    });
+
+    document.getElementById("resetVideoBtn").onclick = async () => {
+      await apiCall("/api/admin/simulator/video", "POST", { reset: true });
+      const msg = document.getElementById("videoUploadMsg");
+      msg.classList.remove("hidden");
+      msg.textContent = "Restored default clip (patient_bed_fall_demo.mp4).";
+      await fetchState();
+    };
+
+    start();
   </script>
 </body>
 </html>

@@ -18,13 +18,11 @@ const TopBar = ({
   const [notifOpen, setNotifOpen] = React.useState(false);
 
   const tabTitles = {
-    dashboard: "Patient Telemetry Dashboard",
-    "family-monitor": "Family Remote Monitor & Care Assistant",
-    medicines: "Medication Administration Record",
-    camera: "Live Camera Zones & CCTV",
-    ward: "Virtual Ward Telemetry Center",
-    alerts: "Clinical Alerts & Call Escalation",
-    devices: "Paired Medical Devices & Hardware Fleet",
+    dashboard: "Patient Monitor",
+    medicines: "Medicines",
+    ward: "Virtual Ward",
+    alerts: "Alerts & Escalation",
+    devices: "Connected Devices",
   };
 
   const languages = [
@@ -81,18 +79,11 @@ const TopBar = ({
           <LayoutDashboard className="w-5 h-5" />
         </button>
 
-        <div>
-          <div className="flex items-center gap-2 text-xs text-slate-400 font-medium">
-            <span className="hover:text-slate-600 transition-colors">Arohasetu</span>
-            <span className="text-slate-300">/</span>
-            <span className="text-slate-700 font-semibold capitalize">
-              {activeTab}
-            </span>
-          </div>
-          <h1 className="text-base lg:text-lg font-bold text-slate-900 leading-tight">
-            {tabTitles[activeTab] || "Clinical Dashboard"}
-          </h1>
-        </div>
+        <BrandLogo className="w-8 h-8 lg:hidden" imgClassName="w-5 h-5" rounded="rounded-lg" withBg={true} />
+
+        <h1 className="text-base font-semibold text-slate-900 leading-tight truncate">
+          {tabTitles[activeTab] || "Patient Monitor"}
+        </h1>
       </div>
 
       {/* Right: Telemetry Status, Bell, Language, Profile */}
@@ -122,10 +113,10 @@ const TopBar = ({
           {notifOpen && (
             <div className="absolute right-0 mt-2 w-80 bg-white border border-slate-200 rounded-xl shadow-lg p-3 z-50 animate-in fade-in slide-in-from-top-1">
               <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wider">
+                <span className="text-xs font-semibold text-slate-900">
                   Active Alerts ({notificationCount})
                 </span>
-                <span className="text-[11px] text-blue-600 font-medium font-mono">Live Queue</span>
+                <span className="text-xs text-[#1D4ED8] font-mono">Live queue</span>
               </div>
               {liveAlerts.length === 0 ? (
                 <div className="p-4 text-center text-slate-500 text-xs bg-slate-50 rounded-lg border border-slate-100 my-1">
@@ -203,7 +194,7 @@ const TopBar = ({
             className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 bg-white hover:bg-slate-50 border border-slate-200/80 hover:border-slate-300 rounded-full transition-colors shadow-2xs"
             aria-label="User profile menu"
           >
-            <div className="w-7 h-7 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center">
+            <div className="w-7 h-7 rounded-full bg-[#103663] text-white font-semibold text-xs flex items-center justify-center">
               {initials}
             </div>
             <div className="text-left hidden md:block">
@@ -229,8 +220,8 @@ const TopBar = ({
               </div>
 
               <div className="py-1">
-                <p className="px-3 py-1 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                  Switch Demo Account
+                <p className="px-3 py-1 text-xs font-medium text-slate-400">
+                  Switch account
                 </p>
                 {demoAccounts.map((acc) => (
                   <button

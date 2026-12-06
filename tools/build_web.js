@@ -19,6 +19,7 @@ const files = [
   path.join(compDir, "TriageMetricStrip.jsx"),
   path.join(compDir, "PatientOverviewCard.jsx"),
   path.join(compDir, "VitalSignsTable.jsx"),
+  path.join(compDir, "TwoLayerConsole.jsx"),
   path.join(compDir, "HardwareDiagnosticsBar.jsx"),
   path.join(compDir, "RecentAlerts.jsx"),
   path.join(compDir, "MedicationScheduleCard.jsx"),
@@ -182,10 +183,8 @@ const indexHtmlContent = `<!DOCTYPE html>
     <!-- Initial Clinical Splash State with Automated Recovery Watchdog -->
     <div id="initial-splash-container" class="min-h-screen flex items-center justify-center bg-slate-50">
       <div class="text-center p-8 max-w-sm mx-auto">
-        <div id="splash-icon-pulse" class="w-12 h-12 rounded-xl bg-[#103663] text-[#08A6A6] flex items-center justify-center mx-auto mb-3 shadow-md animate-pulse">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
-          </svg>
+        <div id="splash-icon-pulse" class="w-12 h-12 rounded-xl bg-white border border-slate-200 flex items-center justify-center mx-auto mb-3 shadow-md animate-pulse">
+          <img src="/assets/logo.svg" alt="Arohasetu Logo" class="w-8 h-8 object-contain" />
         </div>
         <h2 class="text-base font-bold text-slate-900">Arohasetu Clinical Portal</h2>
         <p id="splash-status-text" class="text-xs text-slate-500 mt-1">Initializing Real-time Telemetry Engine...</p>

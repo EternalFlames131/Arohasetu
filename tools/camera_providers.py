@@ -856,10 +856,37 @@ class PrerecordedVideoSource(CameraSource):
         self.cap: Optional[Any] = None
         self.playback_state = "STOPPED" # STOPPED, PLAYING, PAUSED, VIDEO_ENDED
         self.playback_speed = 1.0       # 0.5, 1.0, 2.0
+        self.demo_state = "auto"        # auto | normal | sitting | fallen
         self.video_frame_index = 0
         self.total_frames = 369
         self.video_duration = 14.76
         self.video_time = 0.0
+
+    def _get_demo_range(self):
+        tf = max(1, int(self.total_frames or 369))
+        if self.demo_state == "normal":
+            return (min(10, tf - 1), min(90, tf - 1)) if tf >= 300 else (0, max(1, int(tf * 0.25)))
+        if self.demo_state == "sitting":
+            return (min(155, tf - 1), min(195, tf - 1)) if tf >= 300 else (int(tf * 0.40), max(1, int(tf * 0.55)))
+        if self.demo_state == "fallen":
+            return (min(245, tf - 1), min(355, tf - 1)) if tf >= 300 else (int(tf * 0.65), max(1, int(tf * 0.96)))
+        return (0, tf)
+
+    def set_demo_state(self, state: str):
+        valid = {"auto", "normal", "sitting", "fallen"}
+        clean = str(state or "auto").strip().lower()
+        if clean not in valid:
+            clean = "auto"
+        with self.lock:
+            self.demo_state = clean
+            self.tracking_context.reset()
+            # "fallen" ALWAYS starts from frame 0 (in bed -> sits -> falls -> loops fallen floor range)
+            start_f = 0 if clean in ("auto", "fallen") else self._get_demo_range()[0]
+            if self.cap is not None and self.cap.isOpened():
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, start_f)
+                self.playback_state = "PLAYING"
+                self.lifecycle_state = CameraLifecycleState.ONLINE
+            logger.info(f"[{self.camera_id}] Demo state set to '{self.demo_state}' (starting at frame {start_f}).")
 
     @property
     def is_paused(self) -> bool:
@@ -887,12 +914,15 @@ class PrerecordedVideoSource(CameraSource):
                 fps = self.cap.get(cv2.CAP_PROP_FPS) or 25.0
                 self.target_fps = fps
                 self.video_duration = round(self.total_frames / fps, 2)
+                start_f = 0 if self.demo_state in ("auto", "fallen") else self._get_demo_range()[0]
+                if start_f > 0:
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, start_f)
                 self.video_frame_index = 0
                 self.video_time = 0.0
                 self.playback_state = "PLAYING"
                 self.lifecycle_state = CameraLifecycleState.CALIBRATING
                 self.tracking_context.reset()
-                logger.info(f"[{self.camera_id}] Opened video {self.video_path} ({self.total_frames} frames @ {fps} FPS).")
+                logger.info(f"[{self.camera_id}] Opened video {self.video_path} ({self.total_frames} frames @ {fps} FPS, state={self.demo_state}, start={start_f}).")
                 return True
             except Exception as e:
                 self.lifecycle_state = CameraLifecycleState.OFFLINE
@@ -905,16 +935,40 @@ class PrerecordedVideoSource(CameraSource):
         if self.cap is None or not self.cap.isOpened():
             return None
 
+        if self.demo_state != "auto":
+            loop_start, loop_end = self._get_demo_range()
+            pos = int(self.cap.get(cv2.CAP_PROP_POS_FRAMES) or 0)
+            if self.demo_state == "fallen":
+                # Allow playing smoothly from bed (0) -> fall -> floor, then hold/loop [245..355] fallen
+                if pos >= loop_end:
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, loop_start)
+            else:
+                if pos < loop_start or pos >= loop_end:
+                    self.cap.set(cv2.CAP_PROP_POS_FRAMES, loop_start)
+        elif getattr(self.tracking_context, "fall_latched", False):
+            # In auto sequence, once a fall happened, keep patient fallen on floor instead of restarting in bed
+            pos = int(self.cap.get(cv2.CAP_PROP_POS_FRAMES) or 0)
+            tf = max(1, int(self.total_frames or 369))
+            floor_start = min(245, tf - 1) if tf >= 300 else int(tf * 0.65)
+            floor_end = min(355, tf - 1) if tf >= 300 else max(1, int(tf * 0.96))
+            if pos >= floor_end:
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, floor_start)
+
         ret, frame = self.cap.read()
         if not ret or frame is None:
-            # Reached End of Video cleanly
-            logger.info(f"[{self.camera_id}] Prerecorded video reached EOF cleanly. Transitioning to VIDEO_ENDED.")
-            with self.lock:
-                self.playback_state = "VIDEO_ENDED"
-                self.lifecycle_state = CameraLifecycleState.VIDEO_ENDED
-                self.tracking_context.reset()
-                self.tracking_context.timeline_stage = "STAGE_RESOLVED"
-            return None
+            if self.demo_state != "auto":
+                loop_start, _ = self._get_demo_range()
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, loop_start)
+                ret, frame = self.cap.read()
+            if not ret or frame is None:
+                # Reached End of Video cleanly
+                logger.info(f"[{self.camera_id}] Prerecorded video reached EOF cleanly. Transitioning to VIDEO_ENDED.")
+                with self.lock:
+                    self.playback_state = "VIDEO_ENDED"
+                    self.lifecycle_state = CameraLifecycleState.VIDEO_ENDED
+                    self.tracking_context.reset()
+                    self.tracking_context.timeline_stage = "STAGE_RESOLVED"
+                return None
 
         self.video_frame_index += 1
         # Authentic timeline normalization: t = frame_idx / fps
@@ -966,14 +1020,15 @@ class PrerecordedVideoSource(CameraSource):
 
     def restart(self):
         with self.lock:
+            start_f = 0 if self.demo_state in ("auto", "fallen") else self._get_demo_range()[0]
             if self.cap is not None:
-                self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                self.cap.set(cv2.CAP_PROP_POS_FRAMES, start_f)
             self.video_frame_index = 0
             self.video_time = 0.0
             self.playback_state = "PLAYING"
             self.lifecycle_state = CameraLifecycleState.CALIBRATING
             self.tracking_context.reset()
-            logger.info(f"[{self.camera_id}] Video restarted from frame 0.")
+            logger.info(f"[{self.camera_id}] Video restarted from frame {start_f} (state={self.demo_state}).")
 
     def stop(self):
         with self.lock:

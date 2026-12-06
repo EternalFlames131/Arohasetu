@@ -171,6 +171,11 @@ app.get(["/admin/simulator", "/admin/simulator.html"], (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin-simulator.html"));
 });
 
+// Nearby Hospital & 108 EMS Dispatch Desk (Second-Screen / Responder View)
+app.get(["/responder", "/responder.html"], (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "responder.html"));
+});
+
 // In-memory developer overrides for live testing
 let devOverrides = {
   vitals: null,
@@ -538,45 +543,61 @@ function stateAt(dial, ans, answered, el) {
  * Emergency call chain for one danger alert, derived from elapsed time.
  * REAL trigger/priority/retry/escalation logic — SIMULATED call placement.
  */
-function callForAlert(alert, now) {
+const responderDispatches = {};
+
+function callForAlert(alert, now, { layer2Confirmed = true } = {}) {
   const c = CONTACTS[alert.patientId] || { family: "Family caregiver", backup: "Backup contact" };
-  const el = now - alert.createdAt;
-  const aFam = hash01(alert.id + ":fam") < 0.55;
-  const aBak = hash01(alert.id + ":bak") < 0.45;
-  const aEm = hash01(alert.id + ":em") < 0.9;
+  const el = Math.max(0, now - alert.createdAt);
+  const acked = alert.status === "Acknowledged" || alert.status === "Follow-up recorded";
+  const resolved = alert.status === "Resolved";
+  const respState = responderDispatches[alert.patientId] || null;
 
-  const fam = stateAt(0, 4200, aFam, el);
-  const bak = !aFam ? stateAt(5500, 9800, aBak, el) : "pending";
-  const em = !aFam && !aBak ? stateAt(11000, 13200, aEm, el) : "pending";
-
+  let fam = "pending";
+  let bak = "pending";
+  let em = "pending";
   let status = "dialing";
-  if (em === "answered") status = "dispatched";
-  else if (fam === "answered" || bak === "answered") status = "answered";
-  else if (fam === "dialing" || bak === "dialing" || em === "dialing") status = "dialing";
-  else if (el >= 5500 && !aFam && (bak === "pending" || em === "pending")) status = "escalating";
-  else status = "complete";
-
-  const push = (t, msg) => {
-    if (el >= t) log.push({ t: alert.createdAt + t, msg });
-  };
   const log = [];
-  push(0, `[SIMULATED PROTOCOL] Danger alert ${alert.id} — automatic emergency call chain initiated`);
-  push(0, `[SIMULATED PROTOCOL] Calling family → ${c.family} (simulated voice)`);
-  if (fam === "answered") {
-    push(4200, `[SIMULATED PROTOCOL] Family answered on ${c.family} — live vitals & alert summary delivered`);
-  } else if (el >= 4200) {
-    push(4200, `[SIMULATED PROTOCOL] Family did not answer after 2 attempts — escalating to backup contact`);
-    push(5500, `[SIMULATED PROTOCOL] Calling backup → ${c.backup} (simulated voice)`);
-    if (bak === "answered") {
-      push(9800, `[SIMULATED PROTOCOL] Backup answered on ${c.backup} — live vitals & alert summary delivered`);
-    } else if (el >= 9800) {
-      push(9800, `[SIMULATED PROTOCOL] Backup did not answer — escalating to emergency dispatch`);
-      push(11000, `[SIMULATED PROTOCOL] Calling emergency dispatch → 108 / 112 (simulated dispatch)`);
-      if (em === "answered") {
-        push(13200, `[SIMULATED PROTOCOL] Emergency dispatch confirmed on 108 / 112 (Simulated) — ambulance dispatched, GPS & vitals sent`);
-      } else if (el >= 15000) {
-        push(15000, `[SIMULATED PROTOCOL] Dispatch line busy — hospital on-duty clinical team alerted directly`);
-      }
+  const push = (t, msg) => {
+    if (el >= t || acked || resolved) log.push({ t: alert.createdAt + t, msg });
+  };
+
+  push(0, `[SIMULATED PROTOCOL] Emergency ${alert.id} — automatic call chain started`);
+  push(0, `[SIMULATED PROTOCOL] Tier 1: Alerting primary caregiver → ${c.family}`);
+
+  if (resolved) {
+    fam = "answered";
+    status = "resolved";
+    push(1000, `[SIMULATED PROTOCOL] Alert resolved — escalation closed`);
+  } else if (acked) {
+    fam = "answered";
+    status = respState?.ambulanceDispatchedAt ? "dispatched" : "answered";
+    if (respState?.ambulanceDispatchedAt) {
+      em = "answered";
+      push(1000, `[SIMULATED PROTOCOL] ${respState.hospital} dispatched unit ${respState.unit} (Simulated)`);
+    } else {
+      push(1000, `[SIMULATED PROTOCOL] Caregiver / responder acknowledged alert — escalation held`);
+    }
+  } else if (!layer2Confirmed) {
+    fam = "dialing";
+    status = "verifying_layer2";
+    push(0, `[SIMULATED PROTOCOL] Layer 2 bedside camera verifying posture (>10s hold) before 108 EMS dispatch`);
+  } else {
+    fam = el < 5000 ? "dialing" : "unanswered";
+    if (el >= 5000) {
+      push(5000, `[SIMULATED PROTOCOL] Tier 1 unanswered after 5s — escalating to backup contact`);
+      push(5000, `[SIMULATED PROTOCOL] Tier 2: Alerting backup / duty nurse → ${c.backup}`);
+      bak = el < 10000 ? "dialing" : "unanswered";
+    }
+    if (el >= 10000) {
+      push(10000, `[SIMULATED PROTOCOL] Tier 2 unanswered after 10s — escalating to 108 / nearby hospital`);
+      push(10000, `[SIMULATED PROTOCOL] Tier 3: Dispatching 108 EMS & GB Pant Hospital triage packet (Simulated)`);
+      em = el < 12000 ? "dialing" : "answered";
+    }
+    if (el >= 12000) {
+      push(12000, `[SIMULATED PROTOCOL] 108 / Nearby Hospital Dispatch confirmed (Simulated) — GPS + vitals + pose summary sent`);
+      status = "dispatched";
+    } else if (el >= 5000) {
+      status = "escalating";
     }
   }
 
@@ -585,14 +606,18 @@ function callForAlert(alert, now) {
     alertId: alert.id,
     patientId: alert.patientId,
     patientName: alert.patientName,
+    alertTitle: alert.title || alert.message,
     startedAt: alert.createdAt,
+    elapsedMs: el,
+    layer2Confirmed,
     status,
+    responderStatus: respState,
     simulated: true,
     protocolType: "SIMULATED_ESCALATION_LADDER",
     ladder: [
-      { label: "family", to: c.family, mode: "voice", emergency: false, state: fam, simulated: true },
-      { label: "backup", to: c.backup, mode: "voice", emergency: false, state: bak, simulated: true },
-      { label: "emergency", to: "108 / 112 (Simulated)", mode: "voice-dispatch", emergency: true, state: em, simulated: true },
+      { label: "family", title: "Primary Caregiver", to: c.family, mode: "voice + push", emergency: false, state: fam, simulated: true },
+      { label: "backup", title: "Backup Contact / Duty Nurse", to: c.backup, mode: "voice", emergency: false, state: bak, simulated: true },
+      { label: "emergency", title: "108 EMS & Nearby Hospital", to: "GB Pant Hospital · 108 Dispatch (Sim)", mode: "voice-dispatch", emergency: true, state: em, simulated: true },
     ],
     log: log.sort((a, b) => a.t - b.t),
   };
@@ -601,7 +626,22 @@ function callForAlert(alert, now) {
 function callsFor(user, now) {
   const ids = ownPatientIds(user);
   const { alerts } = alertsFor(user, now);
-  return alerts.slice(0, 3).map((a) => callForAlert(a, now)).filter((c) => ids.has(c.patientId));
+  const activeDanger = alerts.filter((a) => ids.has(a.patientId) && a.severity === "danger" && a.status !== "Resolved");
+  const byPatient = new Map();
+  for (const a of activeDanger) {
+    if (!byPatient.has(a.patientId)) byPatient.set(a.patientId, []);
+    byPatient.get(a.patientId).push(a);
+  }
+  const results = [];
+  for (const list of byPatient.values()) {
+    const camAlert = list.find((a) => a.type === "camera");
+    if (camAlert) {
+      results.push(callForAlert(camAlert, now, { layer2Confirmed: true }));
+    } else if (list[0]) {
+      results.push(callForAlert(list[0], now, { layer2Confirmed: false }));
+    }
+  }
+  return results.slice(0, 4);
 }
 
 let hybridCameraMode = "HYBRID_PRIVACY"; // Option A default: local AI ON, external stream OFF until alert
@@ -724,8 +764,24 @@ app.get("/api/vitals", requireAuth, (req, res) => {
     patients: ownPatients(req.user).map((p) => {
       const snap = snapshotFor(p, now);
       const intel = enrichPatientClinicalIntelligence(p, snap, now);
-      return { ...snap, ...intel };
+      const hasVitalAlert = Object.values(intel.report).some(
+        (v) => v && typeof v === "object" && (v.status === "danger" || v.status === "caution")
+      ) || (snap.offlineDevices && snap.offlineDevices.length > 0);
+      const activeCamAlerts = (simulationService.state.alerts || []).filter(
+        (a) => a.patientId === p.id && a.type === "camera" && a.status !== "Resolved"
+      );
+      const zone = cameraZones.find((z) => z.patientId === p.id) || { id: "CAM1", patientId: p.id };
+      const hybridPrivacy = evaluateHybridPrivacyState({
+        zone,
+        ewsLevel: intel?.ews?.level || "low",
+        hasVitalAlert,
+        cameraEvents: activeCamAlerts,
+        mode: hybridCameraMode,
+      });
+      return { ...snap, ...intel, hybridPrivacy };
     }),
+    activeDemoVideo: simulationService.getActiveDemoVideo(),
+    demoState: demoVideoState,
   });
 });
 
@@ -807,8 +863,10 @@ function requireAdminAuth(req, res, next) {
   return res.status(401).json({ ok: false, error: "admin_access_denied" });
 }
 
+let demoVideoState = "auto";
+
 app.get("/api/admin/simulator/state", requireAdminAuth, (req, res) => {
-  res.json(simulationService.getState());
+  res.json({ ...simulationService.getState(), demoState: demoVideoState });
 });
 
 app.post("/api/admin/simulator/update", requireAdminAuth, (req, res) => {
@@ -848,6 +906,7 @@ app.post("/api/admin/simulator/connectivity", requireAdminAuth, (req, res) => {
 });
 
 app.post("/api/admin/simulator/reset", requireAdminAuth, (req, res) => {
+  Object.keys(responderDispatches).forEach((k) => delete responderDispatches[k]);
   const result = simulationService.resetAllToBaseline();
   res.json({ ok: true, state: result });
 });
@@ -856,6 +915,7 @@ app.post("/api/admin/simulator/reset-patient", requireAdminAuth, (req, res) => {
   try {
     const { patientId } = req.body || {};
     if (!patientId) return res.status(400).json({ ok: false, error: "missing_patient" });
+    delete responderDispatches[patientId];
     res.json(simulationService.resetPatientToBaseline(patientId));
   } catch (err) {
     res.status(400).json({ ok: false, error: err.message });
@@ -884,12 +944,240 @@ app.post("/api/admin/simulator/camera-event", requireAdminAuth, (req, res) => {
   }
 });
 
+// ---- Demo Bedside Video Feed (Uploaded from Phone Simulator or Laptop) -----
+const DEMO_UPLOAD_DIR = path.join(__dirname, "tmp");
+const DEMO_UPLOAD_FILE = path.join(DEMO_UPLOAD_DIR, "active-demo-video.mp4");
+const DEFAULT_DEMO_VIDEO = path.join(__dirname, "public", "videos", "patient_bed_fall_demo.mp4");
+
+app.get("/api/demo-video/meta", (req, res) => {
+  const meta = simulationService.getActiveDemoVideo();
+  const hasCustomFile = meta.isCustom && fs.existsSync(DEMO_UPLOAD_FILE);
+  res.json({
+    ok: true,
+    url: hasCustomFile ? `/api/demo-video/current?v=${meta.updatedAt}` : "/videos/patient_bed_fall_demo.mp4",
+    name: hasCustomFile ? meta.name : "patient_bed_fall_demo.mp4",
+    isCustom: hasCustomFile,
+    updatedAt: meta.updatedAt,
+  });
+});
+
+app.get("/api/demo-video/current", (req, res) => {
+  const meta = simulationService.getActiveDemoVideo();
+  if (meta.isCustom && fs.existsSync(DEMO_UPLOAD_FILE)) {
+    return res.sendFile(DEMO_UPLOAD_FILE);
+  }
+  return res.sendFile(DEFAULT_DEMO_VIDEO);
+});
+
+function syncDemoStateToEdge(stateVal) {
+  fetch(`${EDGE_DAEMON_BASE}/api/yolo/control`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "set_demo_state", state: stateVal }),
+  }).catch(() => {});
+}
+
+app.post("/api/admin/simulator/demo-state", requireAdminAuth, (req, res) => {
+  const raw = String(req.body?.state || "auto").trim().toLowerCase();
+  demoVideoState = ["auto", "normal", "sitting", "fallen"].includes(raw) ? raw : "auto";
+  syncDemoStateToEdge(demoVideoState);
+  res.json({ ok: true, demoState: demoVideoState });
+});
+
+function syncVideoPathToEdge(videoPathOrDefault) {
+  fetch(`${EDGE_DAEMON_BASE}/api/yolo/source`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      source: "PRERECORDED_VIDEO",
+      videoPath: videoPathOrDefault,
+      autoStart: false,
+    }),
+  }).catch(() => {});
+}
+
+app.post(
+  "/api/admin/simulator/video",
+  requireAdminAuth,
+  express.raw({ type: ["video/*", "application/octet-stream"], limit: "80mb" }),
+  (req, res) => {
+    try {
+      if (req.body && !Buffer.isBuffer(req.body) && req.body.reset) {
+        if (fs.existsSync(DEMO_UPLOAD_FILE)) fs.unlinkSync(DEMO_UPLOAD_FILE);
+        const video = simulationService.setActiveDemoVideo({
+          isCustom: false,
+          name: "patient_bed_fall_demo.mp4",
+        });
+        syncVideoPathToEdge("default");
+        return res.json({ ok: true, video });
+      }
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ ok: false, error: "empty_video_upload" });
+      }
+      if (!fs.existsSync(DEMO_UPLOAD_DIR)) fs.mkdirSync(DEMO_UPLOAD_DIR, { recursive: true });
+      fs.writeFileSync(DEMO_UPLOAD_FILE, req.body);
+      const rawName = String(req.headers["x-video-name"] || "uploaded-bed-video.mp4");
+      const safeName = path.basename(rawName).slice(0, 80) || "uploaded-bed-video.mp4";
+      const video = simulationService.setActiveDemoVideo({ isCustom: true, name: safeName });
+      syncVideoPathToEdge(DEMO_UPLOAD_FILE);
+      res.json({ ok: true, video });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  }
+);
+
+app.post(
+  "/api/demo-video/upload",
+  requireAuth,
+  express.raw({ type: ["video/*", "application/octet-stream"], limit: "80mb" }),
+  (req, res) => {
+    try {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        return res.status(400).json({ ok: false, error: "empty_video_upload" });
+      }
+      if (!fs.existsSync(DEMO_UPLOAD_DIR)) fs.mkdirSync(DEMO_UPLOAD_DIR, { recursive: true });
+      fs.writeFileSync(DEMO_UPLOAD_FILE, req.body);
+      const rawName = String(req.headers["x-video-name"] || "uploaded-bed-video.mp4");
+      const safeName = path.basename(rawName).slice(0, 80) || "uploaded-bed-video.mp4";
+      const video = simulationService.setActiveDemoVideo({ isCustom: true, name: safeName });
+      syncVideoPathToEdge(DEMO_UPLOAD_FILE);
+      res.json({ ok: true, video });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  }
+);
+
+app.post("/api/camera/report-detection", requireAuth, (req, res) => {
+  try {
+    const { patientId, eventType, confidence, source, summary } = req.body || {};
+    const targetId = patientId || [...ownPatientIds(req.user)][0];
+    if (!targetId || !ownPatientIds(req.user).has(targetId)) {
+      return res.status(403).json({ ok: false, error: "forbidden" });
+    }
+    res.json(simulationService.recordCameraEvent({
+      patientId: targetId,
+      eventType: eventType || "unresponsive_lying",
+      confidence: confidence ?? 92,
+      source: source || "Layer 2 YOLO11-Pose Camera Verification",
+      summary: summary || "Abnormal horizontal/immobile patient posture confirmed during vital alert.",
+    }));
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
+});
+
 app.get("/api/escalations", requireAuth, (req, res) => {
   res.json({ escalations: alertsFor(req.user, Date.now()).escalations });
 });
 
 app.get("/api/calls", requireAuth, (req, res) => {
   res.json({ calls: callsFor(req.user, Date.now()) });
+});
+
+// ---- 108 EMS & Nearby Hospital Responder Desk (/responder) ----------------
+app.get("/api/responder/feed", (req, res) => {
+  const now = Date.now();
+  const simState = simulationService.getState();
+  const simAlerts = (simState.alerts || []).filter((a) => a.status !== "Resolved");
+  const packets = [];
+  const watching = [];
+
+  for (const p of patients) {
+    const snap = snapshotFor(p, now);
+    const pAlerts = simAlerts.filter((a) => a.patientId === p.id && a.severity === "danger");
+    if (!pAlerts.length) continue;
+
+    const camAlert = pAlerts.find((a) => a.type === "camera");
+    if (camAlert) {
+      const call = callForAlert(camAlert, now, { layer2Confirmed: true });
+      const tier3Reached = call.elapsedMs >= 10000 || Boolean(responderDispatches[p.id]);
+      packets.push({
+        patientId: p.id,
+        patientName: p.name,
+        age: p.age,
+        sex: p.sex,
+        location: p.address || p.location,
+        condition: p.condition,
+        vitals: snap.vitals,
+        cameraAlert: {
+          title: camAlert.title,
+          summary: camAlert.conditionReason || camAlert.message,
+          confidence: camAlert.value || 94,
+          confirmedAt: camAlert.createdAt,
+        },
+        call,
+        tier3Reached,
+        secondsUntil108: Math.max(0, Math.ceil((10000 - call.elapsedMs) / 1000)),
+        hospital: "GB Pant Hospital · Port Blair ER Desk (2.1 km)",
+        ambulanceUnit: "108-AN-04",
+        responderStatus: responderDispatches[p.id] || null,
+      });
+    } else if (pAlerts[0]) {
+      watching.push({
+        patientId: p.id,
+        patientName: p.name,
+        location: p.location,
+        vitals: snap.vitals,
+        reason: pAlerts[0].conditionReason || pAlerts[0].message,
+        since: pAlerts[0].createdAt,
+      });
+    }
+  }
+
+  res.json({
+    ok: true,
+    timestamp: now,
+    hospitalName: "GB Pant Hospital & 108 EMS Dispatch Desk (Simulated)",
+    packets,
+    watching,
+  });
+});
+
+app.post("/api/responder/acknowledge", (req, res) => {
+  try {
+    const { patientId, action = "acknowledge" } = req.body || {};
+    if (!patientId) return res.status(400).json({ ok: false, error: "missing_patient" });
+    const now = Date.now();
+    const active = (simulationService.state.alerts || []).filter(
+      (a) => a.patientId === patientId && a.status !== "Resolved"
+    );
+
+    if (action === "resolve") {
+      delete responderDispatches[patientId];
+      for (const a of active) {
+        simulationService.resolveAlert(a.id, "GB Pant ER Desk (108 EMS)", "Responder handled and closed simulated dispatch.");
+      }
+      return res.json({ ok: true, action: "resolve" });
+    }
+
+    const existing = responderDispatches[patientId] || {
+      hospital: "GB Pant Hospital · Port Blair ER",
+      unit: "108-AN-04",
+      etaMinutes: 7,
+    };
+
+    if (action === "dispatch_ambulance") {
+      existing.acknowledgedAt = existing.acknowledgedAt || now;
+      existing.ambulanceDispatchedAt = now;
+      existing.note = "Ambulance 108-AN-04 dispatched (ETA ~7 min, Simulated)";
+    } else {
+      existing.acknowledgedAt = now;
+      existing.note = "Hospital ER Desk confirmed triage packet receipt (Simulated)";
+    }
+    responderDispatches[patientId] = existing;
+
+    for (const a of active) {
+      if (a.status === "New") {
+        simulationService.acknowledgeAlert(a.id, "GB Pant ER / 108 Desk", existing.note);
+      }
+    }
+
+    res.json({ ok: true, responderStatus: existing });
+  } catch (err) {
+    res.status(400).json({ ok: false, error: err.message });
+  }
 });
 
 // ---- Medications -----------------------------------------------------------

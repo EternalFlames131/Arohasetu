@@ -35,33 +35,11 @@ const KINDS = {
 };
 
 /**
- * Deterministic camera events for the most recent `span` slots,
- * newest first.
+ * Room camera events — disabled synthetic clock-hash noise so Layer 2 camera
+ * only activates on real vitals alerts or genuine YOLO vision detections.
  */
-function deriveCameraEvents(nowMs = Date.now(), span = 20) {
-  const cur = Math.floor(nowMs / CAM_SLOT_MS);
-  const out = [];
-  const keys = Object.keys(KINDS);
-  for (let k = span; k >= 0; k--) {
-    const s = cur - k;
-    const rh = hash01("cam:" + s);
-    if (rh < 0.32) {
-      const zone = ZONES[Math.floor(hash01("camz:" + s) * ZONES.length)];
-      const kind = keys[Math.floor(hash01("camk:" + s) * keys.length)];
-      const l = KINDS[kind];
-      out.push({
-        id: "EVENT-CAM-" + s,
-        zoneId: zone.id,
-        patientId: zone.patientId,
-        zoneName: zone.name,
-        kind,
-        severity: l.sev,
-        message: l.msg(zone),
-        at: s * CAM_SLOT_MS,
-      });
-    }
-  }
-  return out;
+function deriveCameraEvents() {
+  return [];
 }
 
 /**
@@ -97,14 +75,17 @@ function evaluateHybridPrivacyState({ zone, ewsLevel = "low", hasVitalAlert = fa
   const streamActive = mode === "ALWAYS_ON" || triggeredByVitals || triggeredByCamera;
 
   let triggerReason = "Vitals & room normal — live video stream sleeping for privacy";
+  const camEventLabel = activeCamEvent
+    ? String(activeCamEvent.kind || activeCamEvent.eventType || activeCamEvent.title || "vision anomaly").replace(/_/g, " ")
+    : "";
   if (mode === "ALWAYS_ON") {
     triggerReason = "Always-On monitoring mode selected by caregiver";
   } else if (triggeredByVitals && triggeredByCamera) {
-    triggerReason = `Auto-activated: Abnormal vitals + ${activeCamEvent.kind.replace(/_/g, " ")}`;
+    triggerReason = `Auto-activated: Abnormal vitals + ${camEventLabel}`;
   } else if (triggeredByVitals) {
     triggerReason = "Auto-activated: Abnormal vitals / Early Warning Score elevated";
   } else if (triggeredByCamera) {
-    triggerReason = `Auto-activated: Room AI detected ${activeCamEvent.kind.replace(/_/g, " ")}`;
+    triggerReason = `Auto-activated: Room AI detected ${camEventLabel}`;
   }
 
   return {

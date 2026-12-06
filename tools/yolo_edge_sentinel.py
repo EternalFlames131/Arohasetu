@@ -773,6 +773,8 @@ def compute_kinematics(
         "torso_angle": torso_angle_deg,
         "downward_velocity": -velocity_down,
         "motion_energy_percent": motion_energy,
+        "com_x_norm": round(float(com_x / max(img_w, 1)), 3),
+        "com_y_norm": round(float(com_y / max(img_h, 1)), 3),
         "posture": posture,
         "risk_level": risk_level,
         "confidence": mech_conf,
@@ -1217,6 +1219,8 @@ def camera_processing_thread():
                 "torso_angle": kinematics_data.get("torso_angle", 0.0),
                 "downward_velocity": kinematics_data.get("downward_velocity", 0.0),
                 "motion_energy_percent": kinematics_data.get("motion_energy_percent", 6 if persons_count == 0 else 12),
+                "com_x_norm": kinematics_data.get("com_x_norm"),
+                "com_y_norm": kinematics_data.get("com_y_norm"),
                 "posture": kinematics_data.get("posture", "Upright Ambulation"),
                 "risk_level": kinematics_data.get("risk_level", "SAFE"),
                 "confidence": kinematics_data.get("confidence", 95.0),
@@ -1356,6 +1360,7 @@ class SentinelRequestHandler(BaseHTTPRequestHandler):
             self.end_headers()
             with hub.lock:
                 payload = dict(hub.telemetry)
+                payload["demo_state"] = getattr(hub.demo_source, "demo_state", "auto")
             self.wfile.write(json.dumps(payload, cls=NumpyJSONEncoder).encode("utf-8"))
             return
 
@@ -1426,6 +1431,8 @@ class SentinelRequestHandler(BaseHTTPRequestHandler):
                     elif req_source == "bed_fall_demo":
                         hub.edge_node.set_active_camera("cam-prerecorded-demo")
                         hub.source = "bed_fall_demo"
+                        if hub.active_streamers == 0 and hub.demo_source.lifecycle_state == CameraLifecycleState.VIDEO_ENDED:
+                            hub.demo_source.restart()
                     elif req_source == "RTSP_CAMERA":
                         hub.edge_node.set_active_camera("cam-rtsp-ward-01")
                         hub.source = "RTSP_CAMERA"
@@ -1594,6 +1601,8 @@ class SentinelRequestHandler(BaseHTTPRequestHandler):
                         "torso_angle": kinematics.get("torso_angle", 0.0),
                         "downward_velocity": kinematics.get("downward_velocity", 0.0),
                         "motion_energy_percent": kinematics.get("motion_energy_percent", 25),
+                        "com_x_norm": kinematics.get("com_x_norm"),
+                        "com_y_norm": kinematics.get("com_y_norm"),
                         "posture": kinematics.get("posture", "Upright Ambulation"),
                         "risk_level": kinematics.get("risk_level", "SAFE"),
                         "confidence": kinematics.get("confidence", 95.0),
@@ -1795,9 +1804,16 @@ class SentinelRequestHandler(BaseHTTPRequestHandler):
                 req_data = json.loads(body) if body else {}
                 target_src = req_data.get("source", "bed_fall_demo")
                 auto_start = req_data.get("autoStart", True)
+                custom_vpath = req_data.get("videoPath")
 
                 with hub.lock:
                     if target_src in ["PRERECORDED_VIDEO", "bed_fall_demo"]:
+                        if custom_vpath == "default":
+                            hub.demo_source.video_path = hub.demo_video_path
+                            hub.demo_source.stop()
+                        elif custom_vpath and os.path.exists(custom_vpath):
+                            hub.demo_source.video_path = custom_vpath
+                            hub.demo_source.stop()
                         hub.camera_source_type = "PRERECORDED_VIDEO"
                         hub.source = "bed_fall_demo"
                         hub.edge_node.set_active_camera("cam-prerecorded-demo")
@@ -1811,6 +1827,14 @@ class SentinelRequestHandler(BaseHTTPRequestHandler):
                         hub.edge_node.set_active_camera("cam-rtsp-ward-01")
                     if auto_start:
                         hub.camera_active = True
+                        if target_src in ["PRERECORDED_VIDEO", "bed_fall_demo"]:
+                            hub.playback_state = "PLAYING"
+                            if hub.demo_source.lifecycle_state in [
+                                CameraLifecycleState.STOPPED,
+                                CameraLifecycleState.OFFLINE,
+                                CameraLifecycleState.VIDEO_ENDED,
+                            ] or getattr(hub.demo_source, "playback_state", "STOPPED") != "PLAYING":
+                                hub.demo_source.restart()
                     # Clear stale frames from the previous source so the MJPEG
                     # stream doesn't briefly serve an old frame before the new
                     # camera finishes opening and produces fresh output.
@@ -1877,6 +1901,14 @@ class SentinelRequestHandler(BaseHTTPRequestHandler):
                         hub.playback_speed = max(0.25, min(new_speed, 4.0))
                         if hasattr(active_cam, "set_speed"):
                             active_cam.set_speed(hub.playback_speed)
+                    elif action == "set_demo_state":
+                        new_demo_state = str(data.get("state", "auto")).strip().lower()
+                        if hasattr(hub.demo_source, "set_demo_state"):
+                            hub.demo_source.set_demo_state(new_demo_state)
+                        if new_demo_state != "normal":
+                            hub.reset_tracking_state()
+                        else:
+                            hub.reset_tracking_state()
 
                 self.send_response(200)
                 self.send_cors_headers("application/json")

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-900">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arohasetu — Hospital &amp; 108 EMS Dispatch Desk</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/png" href="/favicon.png" />
+  <script src="/vendor/tailwindcss.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-full bg-slate-50 text-slate-900 antialiased">
+
+  <!-- TOP APPLICATION BAR -->
+  <header class="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6">
+    <div class="max-w-6xl h-full mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+          <img src="/assets/logo.svg" alt="Arohasetu" class="w-6 h-6 object-contain" />
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-semibold text-slate-900 truncate">
+              GB Pant Hospital · 108 EMS Desk
+            </h1>
+            <span class="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600">
+              Simulated Dispatch
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">
+            Emergency Triage &amp; Ambulance Dispatch Receiver · Port Blair
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="soundToggleBtn" type="button" class="h-9 px-3 rounded-lg bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 border border-slate-200 transition-colors cursor-pointer">
+          Sound: On
+        </button>
+        <div id="connStatus" class="h-9 px-3 rounded-lg bg-white border border-slate-200 inline-flex items-center gap-2 text-xs font-medium text-slate-700">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+          <span>Connected</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto p-4 sm:p-6 space-y-5">
+    <!-- STATION OVERVIEW RAIL -->
+    <div class="bg-white border border-slate-200 rounded-xl overflow-hidden grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+      <div id="stationPrimaryCell" class="px-5 py-3.5 border-t-2 border-t-emerald-600">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-slate-500">Dispatch Status</span>
+          <span id="stationStatusPill" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+            <span>Standby</span>
+          </span>
+        </div>
+        <div id="bannerTitle" class="text-sm font-semibold text-slate-900 mt-1">
+          All Monitored Households Nominal
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t-2 border-t-slate-200">
+        <div class="text-xs font-medium text-slate-500">Active Incoming Cases</div>
+        <div class="flex items-baseline gap-2 mt-1">
+          <span id="activeCaseCount" class="font-mono text-lg font-semibold text-slate-900 tabular-nums">0</span>
+          <span id="watchCaseLabel" class="text-xs text-slate-500">0 in Layer 2 verification</span>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t-2 border-t-slate-200 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-medium text-slate-500">Receiving Station</div>
+          <div class="text-sm font-medium text-slate-900 mt-1">GB Pant ER · Unit 108-AN-04</div>
+        </div>
+        <span id="syncStamp" class="text-xs font-mono text-slate-400 tabular-nums">--</span>
+      </div>
+    </div>
+
+    <!-- PRE-DISPATCH LAYER 2 WATCH -->
+    <section id="watchSection" class="hidden bg-white border border-slate-200 border-t-2 border-t-amber-500 rounded-xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <h2 class="text-sm font-semibold text-slate-900">
+            Pre-Dispatch Watch · Layer 2 Camera Verifying
+          </h2>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 text-xs font-medium">
+          108 Dispatch Held
+        </span>
+      </div>
+      <div id="watchList" class="divide-y divide-slate-100"></div>
+    </section>
+
+    <!-- INCOMING EMERGENCY TRIAGE PACKETS -->
+    <div id="dispatchList" class="space-y-4"></div>
+  </main>
+
+  <script>
+    let soundEnabled = true;
+    let audioCtx = null;
+    let lastBeepKey = "";
+
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [880, 660, 880].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+          gain.gain.setValueAtTime(0.07, now + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.15);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.18);
+          osc.stop(now + idx * 0.18 + 0.16);
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById("soundToggleBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      document.getElementById("soundToggleBtn").textContent = soundEnabled ? "Sound: On" : "Sound: Muted";
+    };
+
+    async function sendResponderAction(patientId, action) {
+      await fetch("/api/responder/acknowledge", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ patientId, action }),
+      });
+      await pollFeed();
+    }
+
+    function initialsFor(name) {
+      return String(name || "PT")
+        .split(" ")
+        .map((n) => n[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+    }
+
+    function vitalTile(label, value, unit, normalRange, isAlert) {
+      const pill = isAlert
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-xs font-medium"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Abnormal</span>`
+        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-medium"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Normal</span>`;
+      return `
+        <div class="bg-white p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-medium text-slate-600">${label}</span>
+            ${pill}
+          </div>
+          <div class="flex items-baseline gap-1.5 mt-2">
+            <span class="font-mono text-2xl font-semibold text-slate-900 tabular-nums leading-none">${value ?? "—"}</span>
+            <span class="text-xs text-slate-500">${unit}</span>
+          </div>
+          <div class="text-xs text-slate-400 mt-1.5 tabular-nums">Normal ${normalRange}</div>
+        </div>
+      `;
+    }
+
+    function render(data) {
+      const packets = data.packets || [];
+      const watching = data.watching || [];
+      const activeTier3 = packets.filter((p) => p.tier3Reached);
+
+      document.getElementById("syncStamp").textContent = new Date().toLocaleTimeString();
+      document.getElementById("activeCaseCount").textContent = String(packets.length);
+      document.getElementById("watchCaseLabel").textContent =
+        watching.length === 1 ? "1 awaiting Layer 2 check" : `${watching.length} awaiting Layer 2 check`;
+
+      const primaryCell = document.getElementById("stationPrimaryCell");
+      const statusPill = document.getElementById("stationStatusPill");
+      const bannerTitle = document.getElementById("bannerTitle");
+
+      if (activeTier3.length > 0) {
+        primaryCell.className = "px-5 py-3.5 border-t-2 border-t-rose-600 bg-rose-50/30";
+        statusPill.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-rose-50 text-rose-800 border border-rose-200";
+        statusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span><span>Emergency Active</span>`;
+        bannerTitle.textContent = `${activeTier3.length} Incoming 108 Dispatch Packet${activeTier3.length > 1 ? "s" : ""}`;
+
+        const key = activeTier3.map((p) => p.patientId + ":" + p.cameraAlert?.confirmedAt).join(",");
+        if (key !== lastBeepKey) {
+          lastBeepKey = key;
+          playChime();
+        }
+      } else if (packets.length > 0) {
+        primaryCell.className = "px-5 py-3.5 border-t-2 border-t-amber-500 bg-amber-50/25";
+        statusPill.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-amber-50 text-amber-900 border border-amber-200";
+        statusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span><span>Escalating</span>`;
+        bannerTitle.textContent = "Layer 2 Confirmed — Caregiver Ladder Running";
+      } else {
+        primaryCell.className = "px-5 py-3.5 border-t-2 border-t-emerald-600 bg-white";
+        statusPill.className = "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200";
+        statusPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span><span>Standby</span>`;
+        bannerTitle.textContent = "All Monitored Households Nominal";
+        lastBeepKey = "";
+      }
+
+      const list = document.getElementById("dispatchList");
+      if (packets.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-2.5">
+            <div class="w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 text-emerald-600 flex items-center justify-center mx-auto">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+              </svg>
+            </div>
+            <h2 class="text-sm font-semibold text-slate-900">Standby — No Active 108 Dispatches</h2>
+            <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed">
+              This desk receives an emergency triage packet only after Layer 1 flags abnormal vitals and Layer 2 confirms a sustained fall (&gt;10s) without caregiver acknowledgement.
+            </p>
+          </div>
+        `;
+      } else {
+        list.innerHTML = packets.map((p) => {
+          const v = p.vitals || {};
+          const rs = p.responderStatus;
+          const topBarClass = p.tier3Reached || rs?.ambulanceDispatchedAt ? "border-t-rose-600" : "border-t-amber-500";
+          const statusBadge = rs?.ambulanceDispatchedAt
+            ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Ambulance ${rs.unit} Dispatched (ETA ${rs.etaMinutes || 7}m)</span>`
+            : rs?.acknowledgedAt
+            ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 border border-blue-200 text-xs font-semibold text-[#1D4ED8]"><span class="w-1.5 h-1.5 rounded-full bg-[#1D4ED8]"></span>Hospital ER Acknowledged</span>`
+            : p.tier3Reached
+            ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-600 text-xs font-semibold text-white"><span class="w-1.5 h-1.5 rounded-full bg-white"></span>108 Packet Received</span>`
+            : `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900 tabular-nums"><span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>108 Escalating in ${p.secondsUntil108}s</span>`;
+
+          const hrAlert = v.hr == null || v.hr > 100 || v.hr < 60;
+          const spo2Alert = v.spo2 == null || v.spo2 < 95;
+          const bpAlert = v.bpSys == null || v.bpSys >= 140 || v.bpDia >= 90;
+          const tempAlert = v.temp == null || v.temp >= 37.5 || v.temp < 35.5;
+
+          const ladderRows = (p.call?.ladder || []).map((step, i) => {
+            const label = step.state === "answered"
+              ? (step.emergency ? "Dispatched (Sim)" : "Acknowledged")
+              : step.state === "dialing"
+              ? (step.emergency ? "Dispatching" : "Alerting")
+              : step.state === "unanswered"
+              ? "No Answer"
+              : "Standby";
+            const badgeTone = step.state === "answered"
+              ? (step.emergency ? "bg-rose-600 text-white border-rose-600" : "bg-emerald-50 text-emerald-800 border-emerald-200")
+              : step.state === "dialing"
+              ? "bg-amber-50 text-amber-900 border-amber-200"
+              : "bg-slate-50 text-slate-600 border-slate-200";
+            return `
+              <div class="flex items-center justify-between gap-3 py-2 text-xs">
+                <div class="min-w-0">
+                  <span class="font-medium text-slate-900">Tier ${i + 1} · ${step.title}</span>
+                  <span class="text-slate-400 mx-1.5">·</span>
+                  <span class="font-mono text-slate-500">${step.to}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded border text-xs font-medium shrink-0 ${badgeTone}">${label}</span>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <article class="bg-white border border-slate-200 border-t-4 ${topBarClass} rounded-xl overflow-hidden">
+              <!-- Patient Identity & Dispatch Status -->
+              <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                  <div class="w-11 h-11 rounded-lg bg-[#103663] text-white font-semibold text-sm flex items-center justify-center shrink-0">
+                    ${initialsFor(p.patientName)}
+                  </div>
+                  <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <h3 class="text-base font-semibold text-slate-900">${p.patientName}</h3>
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-medium text-slate-700">
+                        ${p.age} yrs · ${p.sex === "F" ? "Female" : p.sex === "M" ? "Male" : p.sex || ""}
+                      </span>
+                      <span class="text-xs font-mono text-slate-400">${p.patientId}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-1">
+                      ${p.location} · ${p.condition || "Monitored Patient"} · Nearest ER: <span class="text-slate-700 font-medium">${p.hospital}</span>
+                    </p>
+                  </div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <!-- Live 2x2 Vitals Grid -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 bg-slate-200 gap-px border-b border-slate-200">
+                ${vitalTile("Heart Rate", v.hr, "bpm", "60–100 bpm", hrAlert)}
+                ${vitalTile("Oxygen Saturation", v.spo2 != null ? Number(v.spo2).toFixed(1) : "—", "%", "95–100%", spo2Alert)}
+                ${vitalTile("Blood Pressure", v.bpSys != null ? `${v.bpSys}/${v.bpDia}` : "—", "mmHg", "<120/80", bpAlert)}
+                ${vitalTile("Temperature", v.temp != null ? Number(v.temp).toFixed(1) : "—", "°C", "36.1–37.2 °C", tempAlert)}
+              </div>
+
+              <!-- Layer 2 Verification Evidence & Escalation Ladder -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                <div class="lg:col-span-6 p-5 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-slate-900">Layer 2 Vision Confirmation</span>
+                    <span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 text-xs font-medium">
+                      ${p.cameraAlert?.confidence || 94}% Confidence
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-700 leading-relaxed">
+                    ${p.cameraAlert?.summary || "YOLO11-Pose confirmed sustained fall posture (>10s)."}
+                  </p>
+                  <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                    <span>Glucose: <strong class="font-mono text-slate-800">${v.glucose ?? "—"}</strong> mg/dL</span>
+                    <span>Assigned Unit: <strong class="font-mono text-slate-800">${p.ambulanceUnit}</strong></span>
+                  </div>
+                </div>
+
+                <div class="lg:col-span-6 p-5">
+                  <div class="text-xs font-semibold text-slate-900 mb-1.5">Escalation Progression</div>
+                  <div class="divide-y divide-slate-100">
+                    ${ladderRows}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Footer Actions -->
+              <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-xs text-slate-500">
+                  All hospital dispatch and ambulance notifications are simulated for demonstration.
+                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${!rs?.acknowledgedAt ? `
+                    <button type="button" onclick="sendResponderAction('${p.patientId}', 'acknowledge')" class="h-9 px-3.5 rounded-lg bg-white hover:bg-slate-100 text-xs font-medium text-slate-800 border border-slate-200 cursor-pointer">
+                      ER Acknowledge Receipt
+                    </button>
+                  ` : ""}
+                  ${!rs?.ambulanceDispatchedAt ? `
+                    <button type="button" onclick="sendResponderAction('${p.patientId}', 'dispatch_ambulance')" class="h-9 px-3.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-xs font-medium text-white cursor-pointer">
+                      Dispatch Ambulance 108 (Sim)
+                    </button>
+                  ` : ""}
+                  <button type="button" onclick="sendResponderAction('${p.patientId}', 'resolve')" class="h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-xs font-medium text-white cursor-pointer">
+                    Close Case
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      const watchSection = document.getElementById("watchSection");
+      const watchList = document.getElementById("watchList");
+      if (watching.length === 0) {
+        watchSection.classList.add("hidden");
+      } else {
+        watchSection.classList.remove("hidden");
+        watchList.innerHTML = watching.map((w) => `
+          <div class="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900">${w.patientName} <span class="font-normal text-slate-500">· ${w.location}</span></div>
+              <div class="text-slate-600 mt-0.5">${w.reason}</div>
+            </div>
+            <div class="flex items-center gap-3 shrink-0 font-mono text-slate-700 tabular-nums">
+              <span>HR ${w.vitals?.hr ?? "--"}</span>
+              <span>SpO2 ${w.vitals?.spo2 ?? "--"}%</span>
+              <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200 font-sans font-medium">Checking Layer 2</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    async function pollFeed() {
+      try {
+        const res = await fetch("/api/responder/feed");
+        if (!res.ok) throw new Error("Feed offline");
+        const data = await res.json();
+        document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-600"></span><span>Connected</span>`;
+        render(data);
+      } catch (e) {
+        document.getElementById("connStatus").innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-600"></span><span>Offline</span>`;
+      }
+    }
+
+    pollFeed();
+    setInterval(pollFeed, 1200);
+  </script>
+</body>
+</html>
