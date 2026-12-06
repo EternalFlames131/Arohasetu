@@ -287,6 +287,71 @@
           </div>
         </div>
 
+        <!-- CLINICALLY RESEARCHED MEDICAL CONDITIONS -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-white">2B. Clinically Researched Medical Conditions (Real Vital Patterns)</h3>
+            <p class="text-xs text-slate-400">One-click realistic physiological profiles showing how each condition changes vitals simultaneously</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button data-scenario="asthma_copd" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400">Asthma / COPD Exacerbation</span>
+                <span class="text-[10px] text-rose-400 font-mono">SpO2 88% · RR 28</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Airway narrowing drops SpO2 to 88%, speeds breathing (28/m), raises HR (118) &amp; BP (142/88).</p>
+            </button>
+
+            <button data-scenario="hypoglycemia" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400">Hypoglycemia (Insulin Shock)</span>
+                <span class="text-[10px] text-rose-400 font-mono">Glu 52 · HR 122</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Low blood sugar (52 mg/dL) triggers adrenaline surge: HR 122, BP 148/86, cool temp 36.1°C.</p>
+            </button>
+
+            <button data-scenario="dka_hyperglycemia" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-400">Hyperglycemic Crisis / DKA</span>
+                <span class="text-[10px] text-amber-400 font-mono">Glu 340 · RR 28</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Severe sugar (340 mg/dL), rapid Kussmaul breathing (28/m), dehydration HR 124, BP 102/66.</p>
+            </button>
+
+            <button data-scenario="sepsis_early" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400">Early Sepsis / Infection</span>
+                <span class="text-[10px] text-rose-400 font-mono">39.2°C · BP 92/58</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">High fever (39.2°C), HR 126, RR 25, dropping BP (92/58), borderline SpO2 93%, stress glucose 165.</p>
+            </button>
+
+            <button data-scenario="cardiac_ischemia" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400">Acute Cardiac Distress</span>
+                <span class="text-[10px] text-rose-400 font-mono">HR 132 · BP 94/60</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Rapid pulse (132 bpm), cardiogenic BP drop (94/60), mild hypoxemia (SpO2 92%), RR 24.</p>
+            </button>
+
+            <button data-scenario="stroke_hypertensive" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-rose-500/50 text-left transition-all">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-rose-400">Hypertensive / Stroke Risk</span>
+                <span class="text-[10px] text-rose-400 font-mono">196/114 mmHg</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Severe BP surge (196/114 mmHg), HR 98, SpO2 94%, stress glucose 158 mg/dL.</p>
+            </button>
+
+            <button data-scenario="post_fall_shock" class="scenario-btn p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-left transition-all sm:col-span-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-400">Post-Fall Trauma / Orthostatic Shock</span>
+                <span class="text-[10px] text-amber-400 font-mono">BP 88/56 · HR 128 · 36.2°C</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">Sudden hypotension (88/56 mmHg), compensatory tachycardia (128 bpm), SpO2 94%, cool temp 36.2°C.</p>
+            </button>
+          </div>
+        </div>
+
         <!-- EDITABLE VITAL SIGNS CONTROLS -->
         <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
           <div class="flex items-center justify-between">

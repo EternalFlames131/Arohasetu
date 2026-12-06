@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Arohasetu — Final Round 10-Min Q&amp;A Prep</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; line-height: 1.42; font-size: 9.8pt; margin: 0; }
+  .header { background: #0f172a; color: #fff; padding: 14px 18px; border-radius: 10px; margin-bottom: 12px; }
+  .header h1 { margin: 0 0 4px; font-size: 17pt; }
+  .header p { margin: 0; font-size: 9pt; color: #cbd5e1; }
+  .qa { border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 7px; padding: 9px 12px; margin-bottom: 8px; page-break-inside: avoid; }
+  .q { font-weight: 700; color: #1e3a8a; margin-bottom: 3px; }
+  .who { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 4px; padding: 1px 6px; font-size: 8pt; font-weight: 700; margin-left: 6px; }
+  .a { margin: 0; color: #1e293b; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Arohasetu — Final Round 10-Minute Q&amp;A Cheat Sheet</h1>
+    <p>Youth Tech Challenge 2027 (Hack for Social Cause) · 7 Dec 2026 · Panel incl. Prof. Muthukumar Karuppan (NIT Trichy)</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">1. "What is real in your prototype and what is simulated?" <span class="who">Samrat / Teammate</span></div>
+    <p class="a">To keep the demo safe and hardware-independent, <b>raw wearable vital streams and actual 108/SMS call placement are simulated</b>. Everything else is <b>real working code</b>: scrypt login &amp; per-user isolation, clinical thresholds with 2-reading confirmation, Personal Baselines, 20-minute trends, 0–15 Early Warning Score, Context Fusion, medication storage, Hybrid Privacy camera mode, and YOLO11-Pose fall detection.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">2. "Can your system really predict a stroke or heart attack 30 minutes before it happens?" <span class="who">Samrat</span></div>
+    <p class="a">No wearable can ethically promise exact-minute stroke prediction from surface vitals alone — we never make that claim. What Arohasetu <b>does</b> is <b>Early Deterioration Detection</b>: combining Personal Baselines, 20-minute trends, Early Warning Score, and missed medicines to flag rising risk 15–60 minutes earlier than static alarms and alert a doctor or caregiver.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">3. "Why would a family allow a camera inside a bedroom? Isn't that a privacy risk?" <span class="who">Teammate</span></div>
+    <p class="a">Privacy is our #1 rule. Edge AI extracts only 17 stick-figure keypoints in memory and <b>discards the video frame in milliseconds — zero video is recorded or sent to the cloud</b>. Our <b>Hybrid Privacy Mode</b> keeps external streaming asleep in Privacy Standby when vitals &amp; room are normal, plus a <b>Restroom / Transit toggle</b> turns the camera off while the wearable guards the patient.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">4. "What if someone falls while their heart rate and oxygen are still normal?" <span class="who">Teammate</span></div>
+    <p class="a">That is exactly why we use <b>Hybrid Privacy</b> instead of turning the camera completely off. The <b>local on-device fall AI stays awake</b> with zero video saved, so a normal-vital fall is still caught immediately and wakes the alert/stream.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">5. "How do you prevent false alarms (bending down, sitting fast, pets, lighting changes)?" <span class="who">Teammate</span></div>
+    <p class="a">Vitals require <b>2 consecutive abnormal readings</b> plus Personal Baselines so a naturally high-BP patient isn't falsely flagged. Our YOLO fall engine checks posture angle, downward velocity, and immobility duration — tested across <b>23 real-life scenarios</b> (sitting, kneeling, picking up objects, lighting shifts, pets) with <b>100% pass / 0 false positives</b>.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">6. "Andaman &amp; Nicobar and rural villages have weak internet. How does this work there?" <span class="who">Samrat</span></div>
+    <p class="a">We built an <b>offline-first native Android app</b> where vital rules, medication reminders, and camera zone logic run locally without internet. When connectivity is weak, alerts fall back to <b>low-bandwidth SMS</b> rather than needing continuous high-speed video streaming.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">7. "How much does it cost for a normal Indian family or rural clinic?" <span class="who">Member 3 / Samrat</span></div>
+    <p class="a">Because our software works with <b>existing CCTV/webcams and everyday affordable wearables</b>, families don't have to buy expensive proprietary machines. Our model is an <b>affordable monthly family subscription</b> for home care and a <b>low per-bed Virtual Ward SaaS fee</b> for hospitals.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">8. "Is this a certified medical device? What about liability?" <span class="who">Samrat</span></div>
+    <p class="a">No — Arohasetu is explicitly a <b>human-in-the-loop safety and decision-support tool</b>, not a standalone medical device. That is why we include a <b>Review Escalation</b> confirmation step for caregivers/nurses before dispatching 108/112, alongside clear safety disclaimers.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">9. "Why isn't your 3rd member here yet?" <span class="who">Samrat</span></div>
+    <p class="a">Our 3rd teammate is joining slightly late due to a brief delay and will be here shortly for the closing/Q&amp;A; in the meantime, we cover both the clinical/social workflow and the full live technical architecture.</p>
+  </div>
+
+  <div class="qa">
+    <div class="q">10. "What is your roadmap after this competition?" <span class="who">Member 3 / All</span></div>
+    <p class="a">Three clear steps: (1) Connect real Bluetooth Low Energy (BLE) medical sensors &amp; 1-lead ECG/HRV wearables, (2) Integrate live Twilio/WhatsApp &amp; 108/ABHA APIs, and (3) Run a supervised pilot in <b>Port Blair</b> with local families and <b>GB Pant Hospital's Virtual Ward</b>.</p>
+  </div>
+</body>
+</html>

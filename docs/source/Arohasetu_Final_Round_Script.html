@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Arohasetu — Final Round 6-Min Script</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #0f172a; line-height: 1.48; font-size: 10.5pt; margin: 0; }
+  .header { background: #0f172a; color: #fff; padding: 16px 20px; border-radius: 10px; margin-bottom: 14px; }
+  .header h1 { margin: 0 0 4px; font-size: 18pt; }
+  .header p { margin: 0; font-size: 9.5pt; color: #cbd5e1; }
+  .checklist { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; }
+  .checklist h2 { margin: 0 0 6px; font-size: 11pt; color: #1d4ed8; }
+  .checklist ul { margin: 0; padding-left: 18px; }
+  .block { border: 1px solid #e2e8f0; border-left: 5px solid #2563eb; border-radius: 8px; padding: 11px 14px; margin-bottom: 11px; page-break-inside: avoid; }
+  .block.video { border-left-color: #10b981; background: #f0fdf4; }
+  .block.m2 { border-left-color: #d97706; }
+  .meta { font-size: 9pt; font-weight: 700; color: #2563eb; text-transform: uppercase; margin-bottom: 5px; }
+  .block.video .meta { color: #059669; }
+  .block.m2 .meta { color: #b45309; }
+  .quote { margin: 0; font-size: 10.5pt; }
+  .cue { font-size: 9pt; color: #475569; font-style: italic; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9.5pt; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
+  th { background: #f1f5f9; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <h1>Arohasetu — Final Round 6-Minute Presentation Script</h1>
+    <p>Youth Tech Challenge 2027 (Hack for Social Cause, MoYAS) · 7 Dec 2026, 9:30 AM · MS Teams · 3 Members (2 Start + 3rd Joins) + 2m30s Video</p>
+  </div>
+
+  <div class="checklist">
+    <h2>9:15 AM Pre-Flight Checklist</h2>
+    <ul>
+      <li>Open <b>https://arohasetu.vercel.app</b> in a browser tab and log in (<code>asharma@demo.in</code> / <code>wardnurse@demo.in</code>, password: <code>demo123</code>).</li>
+      <li>In MS Teams <b>Share Screen</b>, toggle ON <b>"Include computer sound"</b> before playing the 2m30s video.</li>
+      <li>Mute both microphones during the video so there is zero echo.</li>
+    </ul>
+  </div>
+
+  <div class="block">
+    <div class="meta">0:00 – 0:50 (50 sec) · Member 1 (Samrat) — Hook &amp; Video Intro</div>
+    <p class="quote">"Good morning respected judges and Prof. Muthukumar Karuppan. I am <b>Samrat Dasgupta</b>, presenting alongside my teammates <b>[Member 2 Name]</b> and <b>[Member 3 Name]</b> (joining shortly), and we are presenting <b>Arohasetu</b> — a Personal Nurse for Every Family.<br/><br/>Across India — especially in remote regions like my home in the <b>Andaman &amp; Nicobar Islands</b> — millions of elderly parents stay home alone while their children work away. Meanwhile, in rural and small-town hospitals, <b>one night nurse often watches 30 to 50 beds</b>.<br/><br/>Falls, missed medicines, and silent oxygen drops often happen without warning. Let's watch a quick <b>2-and-a-half-minute overview</b> of how Arohasetu solves this."</p>
+    <div class="cue">Action: Share screen with computer audio ON → Play 2m30s video → Mute both mics.</div>
+  </div>
+
+  <div class="block video">
+    <div class="meta">0:50 – 3:20 (2 min 30 sec) · Explanatory Video Plays</div>
+    <p class="quote">Let the 2m30s video play cleanly without talking over it. Keep <b>https://arohasetu.vercel.app</b> ready on the next browser tab.</p>
+  </div>
+
+  <div class="block m2">
+    <div class="meta">3:20 – 4:45 (1 min 25 sec) · Member 2 (Teammate) — Live Prototype Walkthrough</div>
+    <p class="quote">"What you just saw is running live right now on <b>arohasetu.vercel.app</b>, alongside our <b>offline-ready native Android app</b>.<br/><br/>On the <b>Home Monitor</b>, we track Heart Rate, SpO2, Blood Pressure, Temperature, and Glucose with three real early-warning upgrades:<br/>1. <b>Personal Baselines</b> — comparing readings against this patient's own normal, not generic cutoffs.<br/>2. <b>20-Minute Trend Tracking</b> — spotting rising BP or falling oxygen early.<br/>3. <b>A Hospital-Style Early Warning Score (0–15)</b> fused with overdue medicines and room movement.<br/><br/>On <b>Camera Zones</b>, our <b>Hybrid Privacy Mode</b> keeps on-device fall AI active with <b>zero video recorded or stored</b>, while external streaming sleeps in <b>Privacy Standby</b> until an alert wakes it.<br/><br/>And in <b>Virtual Ward</b>, nurses see every bed sorted by risk, with a <b>Review Escalation</b> confirmation screen before dispatching <b>108 / 112</b> with GPS and ABHA context."</p>
+    <div class="cue">Action: Click Home Monitor → Camera Zones → Virtual Ward / Review Escalation while speaking.</div>
+  </div>
+
+  <div class="block">
+    <div class="meta">4:45 – 6:00 (1 min 15 sec) · Member 3 (if joined) or Member 1 (Samrat) — Honesty, Cost &amp; Close</div>
+    <p class="quote">"To be 100% transparent: in this prototype, <b>wearable vitals and 108/SMS calls are safely simulated</b>. Everything else — our <b>rules engine, Early Warning Score, 20-minute trends, medication tracker, Hybrid Privacy controls, and YOLO fall detection</b> — is <b>real working logic</b>, verified across <b>23 false-positive scenarios with 100% pass</b>.<br/><br/>Arohasetu is <b>human-in-the-loop</b> — it assists families and doctors, never replaces a clinician. It runs on <b>existing room cameras, everyday wearables, 5 Indian languages, and offline Android with SMS fallback</b>, making it affordable for both Indian families and rural hospitals.<br/><br/><b>Arohasetu: Notice sooner, care better.</b> Thank you — we are ready for your questions."</p>
+  </div>
+
+  <table>
+    <tr><th>Role</th><th>Time Slot</th><th>Primary Ownership</th></tr>
+    <tr><td><b>Member 1 (Samrat)</b></td><td>0:00–0:50 (and 4:45–6:00 backup)</td><td>Social problem, A&amp;N context, Intro + Backup Closing</td></tr>
+    <tr><td><b>Member 2 ([Name])</b></td><td>3:20–4:45</td><td>Live Web &amp; Android walkthrough, EWS/Trends, Hybrid Privacy, Virtual Ward</td></tr>
+    <tr><td><b>Member 3 ([Name])</b></td><td>4:45–6:00 (or Q&amp;A if late)</td><td>Prototype Honesty, Affordability/Business Model, Impact &amp; Closing</td></tr>
+  </table>
+</body>
+</html>

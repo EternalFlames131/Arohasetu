@@ -4819,7 +4819,13 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
   const disappearanceAlertedRef = React.useRef(false);
   const verificationTimerRef = React.useRef(null);
 
-  const YOLO_API_BASE = typeof window !== "undefined" && window.location.port === "5050" ? "http://127.0.0.1:5050" : "";
+  const isCloudHostEnv = typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1" &&
+    !window.location.hostname.startsWith("192.168.");
+  const YOLO_API_BASE = (typeof window !== "undefined" && (window.location.port === "5050" || isCloudHostEnv))
+    ? "http://127.0.0.1:5050"
+    : "";
 
   // Live Camera Source Modes: "HARDWARE_YOLO" (NVIDIA GPU MJPEG stream) vs "BROWSER_WEBCAM" (direct WebRTC in browser)
   const [liveCameraMode, setLiveCameraMode] = React.useState("HARDWARE_YOLO");
@@ -6558,6 +6564,14 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                         handleStartDaemon();
                         return;
                       }
+                      if (liveCameraMode === "HARDWARE_YOLO" && !hardwareStreamPaused) {
+                        setHardwareStreamPaused(true);
+                        setPlaybackState("STOPPED");
+                        fetch(`${YOLO_API_BASE}/api/yolo/stop`, { method: "POST" }).catch(() => {});
+                        setDaemonFeedback({ type: "loading", message: "⏸️ YOLO Edge Sentinel paused (Standby)." });
+                        setTimeout(() => setDaemonFeedback(null), 3000);
+                        return;
+                      }
                       setCameraSwitchError("");
                       setLiveCameraMode("HARDWARE_YOLO");
                       setHardwareStreamPaused(false);
@@ -6570,15 +6584,15 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, currentUser, a
                       if (cameraSource === "LIVE_WEBCAM") setPlaybackState("PLAYING");
                     }}
                     disabled={isStartingDaemon}
-                    title={localYoloActive ? `Use YOLO Edge (${gpuLabel})` : "YOLO Edge is not connected; click to try starting it"}
+                    title={localYoloActive ? `Toggle YOLO Edge (${gpuLabel})` : "YOLO Edge is not connected; click to try starting it"}
                     className={`px-2.5 py-1 rounded-md font-semibold transition-all flex items-center gap-1 disabled:opacity-60 ${
-                      liveCameraMode === "HARDWARE_YOLO" && localYoloActive
+                      liveCameraMode === "HARDWARE_YOLO" && localYoloActive && !hardwareStreamPaused
                         ? "bg-indigo-600 text-white shadow-2xs"
                         : "text-slate-600 hover:text-slate-900"
                     }`}
                   >
                     <Activity className={`w-3 h-3 ${isStartingDaemon ? "animate-spin text-amber-500" : ""}`} />
-                    <span>{isStartingDaemon ? "Starting YOLO…" : localYoloActive ? "⚡ YOLO Edge" : "⚡ YOLO Edge · Offline"}</span>
+                    <span>{isStartingDaemon ? "Starting YOLO…" : localYoloActive ? (hardwareStreamPaused ? "⚡ YOLO Edge · Paused" : "⚡ YOLO Edge · ON") : "⚡ YOLO Edge · Offline"}</span>
                   </button>
               </div>
 

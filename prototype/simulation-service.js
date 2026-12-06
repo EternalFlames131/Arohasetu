@@ -750,6 +750,48 @@ class SimulationService {
         // Scenario 7: Connectivity Interruption
         return this.setConnectivity("interrupted");
 
+      case "asthma_copd":
+        // Acute Asthma / COPD Exacerbation: airway constriction -> low SpO2, tachypnea, compensatory tachycardia
+        vitalsUpdate = { hr: 118, spo2: 88.0, bpSys: 142, bpDia: 88, temp: 36.9, glucose: 112, rr: 28 };
+        label = "Medical Condition: Acute Asthma / COPD Exacerbation";
+        break;
+
+      case "hypoglycemia":
+        // Acute Hypoglycemia (Insulin Shock): critical low glucose <55 -> adrenergic tachycardia & diaphoretic BP rise
+        vitalsUpdate = { hr: 122, spo2: 97.0, bpSys: 148, bpDia: 86, temp: 36.1, glucose: 52, rr: 20 };
+        label = "Medical Condition: Acute Hypoglycemia (52 mg/dL)";
+        break;
+
+      case "dka_hyperglycemia":
+        // Diabetic Ketoacidosis / Hyperglycemic Crisis: severe glucose >300, Kussmaul tachypnea, dehydration tachycardia
+        vitalsUpdate = { hr: 124, spo2: 96.0, bpSys: 102, bpDia: 66, temp: 37.3, glucose: 340, rr: 28 };
+        label = "Medical Condition: Hyperglycemic Crisis / DKA (340 mg/dL)";
+        break;
+
+      case "sepsis_early":
+        // Early Sepsis / Systemic Infection: high fever >38.5, tachycardia, tachypnea, hypotension (SBP <95)
+        vitalsUpdate = { hr: 126, spo2: 93.0, bpSys: 92, bpDia: 58, temp: 39.2, glucose: 165, rr: 25 };
+        label = "Medical Condition: Early Sepsis / Systemic Infection";
+        break;
+
+      case "cardiac_ischemia":
+        // Acute Myocardial Ischemia / Cardiac Distress: tachycardia, cardiogenic BP drop, mild hypoxemia
+        vitalsUpdate = { hr: 132, spo2: 92.0, bpSys: 94, bpDia: 60, temp: 36.6, glucose: 138, rr: 24 };
+        label = "Medical Condition: Acute Cardiac Distress / Ischemia";
+        break;
+
+      case "stroke_hypertensive":
+        // Hypertensive Emergency / Acute Stroke Risk: severe BP spike (196/114), borderline SpO2
+        vitalsUpdate = { hr: 98, spo2: 94.0, bpSys: 196, bpDia: 114, temp: 37.1, glucose: 158, rr: 20 };
+        label = "Medical Condition: Hypertensive Emergency / Stroke Risk";
+        break;
+
+      case "post_fall_shock":
+        // Post-Fall Trauma / Orthostatic Shock: sudden hypotension, compensatory tachycardia, mild hypothermia
+        vitalsUpdate = { hr: 128, spo2: 94.0, bpSys: 88, bpDia: 56, temp: 36.2, glucose: 118, rr: 22 };
+        label = "Medical Condition: Post-Fall Orthostatic Shock";
+        break;
+
       default:
         throw new Error(`Unknown scenario: ${scenarioId}`);
     }
