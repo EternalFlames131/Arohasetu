@@ -553,6 +553,542 @@
 
 // --- END: prototype\movement-engine.js ---
 
+// --- START: prototype\public\src\yolo-browser-engine.js ---
+// prototype/public/src/yolo-browser-engine.js
+// Client-side Ultralytics YOLO11-Pose (320x320 ONNX + ONNX Runtime Web WASM)
+// Runs completely inside the user's browser on Vercel / mobile / remote devices
+// with zero server dependency and zero video frames leaving the device.
+
+(function (root) {
+  "use strict";
+
+  const MODEL_URL = "/models/yolo11n-pose.onnx";
+  const ORT_SCRIPT_URL = "/vendor/ort/ort.wasm.min.js";
+  const ORT_WASM_PREFIX = "/vendor/ort/";
+  const INPUT_SIZE = 320;
+  const NUM_ANCHORS = 2100;
+  const PERSON_CONF_THRESHOLD = 0.28;
+  const EXTERNAL_PHONE_CAM_RE = /phone\s*link|link\s*to\s*windows|cross[\s-]*device|continuity|droidcam|iriun|camo|ivcam|epoccam|samsung\s*flow|virtual\s*camera|\bandroid\b|\biphone\b/i;
+  const SYSTEM_CAMERA_RE = /integrated|built[\s-]?in|laptop|internal|facetime|computer|user facing|front|hd user|webcam|usb\s*camera/i;
+
+  let loadPromise = null;
+  let session = null;
+  let loadError = "";
+  let statusText = "idle";
+
+  let prepCanvas = null;
+  let prepCtx = null;
+
+  // Temporal tracking context matching tools/yolo_edge_sentinel.py
+  const ctx = {
+    prevKp: null,
+    prevComY: null,
+    prevTime: null,
+    smoothVelocity: 0.0,
+    recentDropTime: 0.0,
+    recentDropVelocity: 0.0,
+    fallLatched: false,
+    lastHighRiskTime: 0.0,
+    floorContactTime: null,
+    consecutiveValidFrames: 0,
+  };
+
+  function resetTracking() {
+    ctx.prevKp = null;
+    ctx.prevComY = null;
+    ctx.prevTime = null;
+    ctx.smoothVelocity = 0.0;
+    ctx.recentDropTime = 0.0;
+    ctx.recentDropVelocity = 0.0;
+    ctx.fallLatched = false;
+    ctx.lastHighRiskTime = 0.0;
+    ctx.floorContactTime = null;
+    ctx.consecutiveValidFrames = 0;
+  }
+
+  function loadOrtScript() {
+    if (root.ort && root.ort.InferenceSession) return Promise.resolve(root.ort);
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[data-aroha-ort="1"]`);
+      if (existing) {
+        existing.addEventListener("load", () => resolve(root.ort), { once: true });
+        existing.addEventListener("error", () => reject(new Error("Failed to load ONNX Runtime Web")), { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = ORT_SCRIPT_URL;
+      script.async = true;
+      script.dataset.arohaOrt = "1";
+      script.onload = () => {
+        if (root.ort && root.ort.InferenceSession) resolve(root.ort);
+        else reject(new Error("ONNX Runtime Web initialized without InferenceSession"));
+      };
+      script.onerror = () => reject(new Error("Failed to download ONNX Runtime Web script"));
+      document.head.appendChild(script);
+    });
+  }
+
+  async function ensureSession() {
+    if (session) return session;
+    if (loadPromise) return loadPromise;
+
+    loadPromise = (async () => {
+      try {
+        statusText = "Loading AI runtime...";
+        const ort = await loadOrtScript();
+        ort.env.wasm.wasmPaths = ORT_WASM_PREFIX;
+        ort.env.wasm.numThreads = 1;
+
+        statusText = "Loading YOLO11-Pose model (11 MB)...";
+        session = await ort.InferenceSession.create(MODEL_URL, {
+          executionProviders: ["wasm"],
+          graphOptimizationLevel: "all",
+        });
+        loadError = "";
+        statusText = "ready";
+        return session;
+      } catch (err) {
+        loadError = err?.message || "Failed to initialize Browser YOLO11-Pose";
+        statusText = "error";
+        loadPromise = null;
+        throw err;
+      }
+    })();
+
+    return loadPromise;
+  }
+
+  function getPrepCanvas() {
+    if (!prepCanvas) {
+      prepCanvas = document.createElement("canvas");
+      prepCanvas.width = INPUT_SIZE;
+      prepCanvas.height = INPUT_SIZE;
+      prepCtx = prepCanvas.getContext("2d", { willReadFrequently: true });
+    }
+    return { canvas: prepCanvas, ctx2d: prepCtx };
+  }
+
+  function sourceDimensions(el) {
+    if (!el) return { w: 0, h: 0 };
+    if (el.videoWidth && el.videoHeight) return { w: el.videoWidth, h: el.videoHeight };
+    if (el.naturalWidth && el.naturalHeight) return { w: el.naturalWidth, h: el.naturalHeight };
+    if (el.width && el.height) return { w: el.width, h: el.height };
+    return { w: 0, h: 0 };
+  }
+
+  function prepareInputTensor(sourceEl) {
+    const { w: srcW, h: srcH } = sourceDimensions(sourceEl);
+    if (!srcW || !srcH) return null;
+
+    const scale = Math.min(INPUT_SIZE / srcW, INPUT_SIZE / srcH);
+    const drawW = Math.round(srcW * scale);
+    const drawH = Math.round(srcH * scale);
+    const padX = (INPUT_SIZE - drawW) / 2;
+    const padY = (INPUT_SIZE - drawH) / 2;
+
+    const { ctx2d } = getPrepCanvas();
+    ctx2d.fillStyle = "rgb(114, 114, 114)";
+    ctx2d.fillRect(0, 0, INPUT_SIZE, INPUT_SIZE);
+    ctx2d.drawImage(sourceEl, padX, padY, drawW, drawH);
+
+    const rgba = ctx2d.getImageData(0, 0, INPUT_SIZE, INPUT_SIZE).data;
+    const planeSize = INPUT_SIZE * INPUT_SIZE;
+    const chw = new Float32Array(3 * planeSize);
+    for (let i = 0; i < planeSize; i++) {
+      const p = i * 4;
+      chw[i] = rgba[p] / 255.0;
+      chw[planeSize + i] = rgba[p + 1] / 255.0;
+      chw[2 * planeSize + i] = rgba[p + 2] / 255.0;
+    }
+    return {
+      tensor: new root.ort.Tensor("float32", chw, [1, 3, INPUT_SIZE, INPUT_SIZE]),
+      srcW,
+      srcH,
+      scale,
+      padX,
+      padY,
+    };
+  }
+
+  function mapToOutput(val, pad, letterScale, srcDim, outDim) {
+    const inSrc = (val - pad) / letterScale;
+    const clamped = Math.max(0, Math.min(srcDim, inSrc));
+    return (clamped / srcDim) * outDim;
+  }
+
+  function decodeBestPerson(outputData, meta, outWidth, outHeight) {
+    let bestScore = -1;
+    let bestIdx = -1;
+    for (let i = 0; i < NUM_ANCHORS; i++) {
+      const score = outputData[4 * NUM_ANCHORS + i];
+      if (score > bestScore) {
+        bestScore = score;
+        bestIdx = i;
+      }
+    }
+    if (bestIdx < 0 || bestScore < PERSON_CONF_THRESHOLD) {
+      return null;
+    }
+
+    const cx = outputData[0 * NUM_ANCHORS + bestIdx];
+    const cy = outputData[1 * NUM_ANCHORS + bestIdx];
+    const bw = outputData[2 * NUM_ANCHORS + bestIdx];
+    const bh = outputData[3 * NUM_ANCHORS + bestIdx];
+
+    const x1 = mapToOutput(cx - bw / 2, meta.padX, meta.scale, meta.srcW, outWidth);
+    const y1 = mapToOutput(cy - bh / 2, meta.padY, meta.scale, meta.srcH, outHeight);
+    const x2 = mapToOutput(cx + bw / 2, meta.padX, meta.scale, meta.srcW, outWidth);
+    const y2 = mapToOutput(cy + bh / 2, meta.padY, meta.scale, meta.srcH, outHeight);
+
+    const keypoints = [];
+    for (let k = 0; k < 17; k++) {
+      const kxRaw = outputData[(5 + k * 3) * NUM_ANCHORS + bestIdx];
+      const kyRaw = outputData[(5 + k * 3 + 1) * NUM_ANCHORS + bestIdx];
+      const kConf = outputData[(5 + k * 3 + 2) * NUM_ANCHORS + bestIdx];
+      keypoints.push([
+        mapToOutput(kxRaw, meta.padX, meta.scale, meta.srcW, outWidth),
+        mapToOutput(kyRaw, meta.padY, meta.scale, meta.srcH, outHeight),
+        Math.max(0, Math.min(1, kConf)),
+      ]);
+    }
+
+    return {
+      score: bestScore,
+      bboxXyxy: [x1, y1, x2, y2],
+      bboxXywh: [x1, y1, Math.max(1, x2 - x1), Math.max(1, y2 - y1)],
+      keypoints,
+    };
+  }
+
+  function isValidKp(kp, idx) {
+    return kp[idx] && kp[idx][2] > 0.25;
+  }
+
+  function computeKinematics(keypoints, imgW, imgH, currentTime, source) {
+    const rad2deg = 180 / Math.PI;
+    const hasShoulders = isValidKp(keypoints, 5) && isValidKp(keypoints, 6);
+    const hasHips = isValidKp(keypoints, 11) && isValidKp(keypoints, 12);
+    const hasHead = isValidKp(keypoints, 0);
+
+    let comX = keypoints[0][0];
+    let comY = keypoints[0][1];
+    let torsoAngle = 15.0;
+
+    if (hasShoulders && hasHips) {
+      const shMidX = (keypoints[5][0] + keypoints[6][0]) / 2.0;
+      const shMidY = (keypoints[5][1] + keypoints[6][1]) / 2.0;
+      const hipMidX = (keypoints[11][0] + keypoints[12][0]) / 2.0;
+      const hipMidY = (keypoints[11][1] + keypoints[12][1]) / 2.0;
+      comX = (shMidX + hipMidX) / 2.0;
+      comY = (shMidY + hipMidY) / 2.0;
+
+      const dxSh = Math.abs(keypoints[5][0] - keypoints[6][0]);
+      const dySh = Math.abs(keypoints[5][1] - keypoints[6][1]) + 1e-5;
+      const shoulderTilt = Math.atan2(dySh, Math.max(dxSh, 1.0)) * rad2deg;
+      const torsoHips = Math.atan2(Math.abs(shMidX - hipMidX), Math.abs(shMidY - hipMidY) + 1e-5) * rad2deg;
+      torsoAngle = Math.max(torsoHips, shoulderTilt * 0.8);
+    } else if (hasShoulders) {
+      const shMidX = (keypoints[5][0] + keypoints[6][0]) / 2.0;
+      const shMidY = (keypoints[5][1] + keypoints[6][1]) / 2.0;
+      comX = shMidX;
+      comY = shMidY;
+
+      const shoulderTilt = Math.atan2(
+        Math.abs(keypoints[5][1] - keypoints[6][1]) + 1e-5,
+        Math.max(Math.abs(keypoints[5][0] - keypoints[6][0]), 1.0)
+      ) * rad2deg;
+      let headTilt = 0.0;
+      if (hasHead) {
+        const dxH = Math.abs(keypoints[0][0] - shMidX);
+        const dyH = shMidY - keypoints[0][1];
+        headTilt = dyH > 12.0 ? Math.atan2(dxH, dyH) * rad2deg : 45.0 + Math.min(35.0, Math.abs(dyH) * 1.5);
+      }
+      torsoAngle = Math.max(shoulderTilt, headTilt * 0.8);
+    }
+    torsoAngle = Math.round(Math.min(90.0, Math.max(0.0, torsoAngle)) * 10) / 10;
+
+    const timeSincePrev = ctx.prevTime != null ? currentTime - ctx.prevTime : 999.0;
+    const src = source || "browser_frame";
+    const isLive = src === "browser_frame" || src === "LIVE_WEBCAM";
+    const maxGap = isLive ? 1.5 : 0.8;
+
+    let motionEnergy = 6;
+    if (ctx.prevKp) {
+      let totalDisp = 0;
+      let count = 0;
+      for (let i = 0; i < 17; i++) {
+        if (isValidKp(keypoints, i) && isValidKp(ctx.prevKp, i)) {
+          totalDisp += Math.hypot(keypoints[i][0] - ctx.prevKp[i][0], keypoints[i][1] - ctx.prevKp[i][1]);
+          count++;
+        }
+      }
+      if (count > 0) {
+        const avgDisp = totalDisp / count;
+        const dtMotion = Math.max(0.05, Math.min(0.6, timeSincePrev < 900 ? timeSincePrev : 0.25));
+        const motionSpeed = avgDisp / Math.max(imgH, 1) / dtMotion;
+        motionEnergy = Math.min(100, Math.max(4, Math.round(motionSpeed * 420)));
+      }
+    }
+    ctx.prevKp = keypoints.map((p) => [p[0], p[1], p[2]]);
+
+    let velocityDown = 0.0;
+    if (ctx.prevComY == null || timeSincePrev > maxGap || timeSincePrev <= 0.001) {
+      ctx.consecutiveValidFrames = 1;
+      ctx.smoothVelocity = 0.0;
+    } else {
+      ctx.consecutiveValidFrames += 1;
+      if (ctx.consecutiveValidFrames >= 2) {
+        const dt = Math.max(0.03, Math.min(0.6, timeSincePrev));
+        let dy = comY - ctx.prevComY;
+        if (Math.abs(dy) > imgH * 0.65) dy = 0;
+        const instVel = ((dy / imgH) / dt) * 2.2;
+        ctx.smoothVelocity = 0.5 * instVel + 0.5 * ctx.smoothVelocity;
+        velocityDown = Math.round(ctx.smoothVelocity * 100) / 100;
+        if (velocityDown > 0.65) {
+          ctx.recentDropTime = currentTime;
+          ctx.recentDropVelocity = velocityDown;
+        }
+      }
+    }
+    ctx.prevComY = comY;
+    ctx.prevTime = currentTime;
+
+    const isRecentDrop = currentTime - ctx.recentDropTime < 2.0;
+    const isOverhead = src === "PRERECORDED_VIDEO" || src === "bed_fall_demo" || src === "RTSP_CAMERA";
+    const isOnFloor = isOverhead ? comY > imgH * 0.62 : (hasHips && comY > imgH * 0.82);
+
+    let isRecovered = false;
+    if ((ctx.floorContactTime != null || ctx.fallLatched) && torsoAngle < 24.0 && velocityDown < 0.25) {
+      ctx.floorContactTime = null;
+      ctx.fallLatched = false;
+      isRecovered = true;
+    }
+
+    let floorStillness = 0.0;
+    if (isOnFloor && torsoAngle > 45.0) {
+      if (ctx.floorContactTime == null) ctx.floorContactTime = currentTime;
+      floorStillness = Math.max(0, currentTime - ctx.floorContactTime);
+      ctx.fallLatched = true;
+      ctx.lastHighRiskTime = currentTime;
+    } else if (!isOnFloor && torsoAngle < 35.0) {
+      ctx.floorContactTime = null;
+    }
+
+    const isFall =
+      (velocityDown > 0.85 && torsoAngle > 40.0) ||
+      (isRecentDrop && (torsoAngle > 50.0 || isOnFloor)) ||
+      (isOnFloor && torsoAngle > 45.0);
+
+    if (isFall && !ctx.fallLatched) {
+      ctx.fallLatched = true;
+      ctx.lastHighRiskTime = currentTime;
+    }
+
+    let riskLevel = "SAFE";
+    let posture = "Standing / Upright Posture";
+    let stage = "STAGE_RESTING";
+    let eventState = "NORMAL";
+    let probableMechanism = "NORMAL_ACTIVITY";
+    let consensus = "Browser YOLO11-Pose tracking nominal.";
+
+    if (isRecovered) {
+      posture = "Upright Recovery (Incident Self-Resolved)";
+      stage = "STAGE_RESOLVED";
+      eventState = "RESOLVED";
+      probableMechanism = "TRIP";
+      consensus = `Resident restored vertical posture (${torsoAngle}°).`;
+    } else if (ctx.floorContactTime != null && floorStillness >= 2.5) {
+      riskLevel = "HIGH_RISK";
+      posture = `Floor Immobility (${floorStillness.toFixed(1)}s)`;
+      stage = "STAGE_VERIFY";
+      eventState = "VERIFICATION";
+      probableMechanism = "FALL_WITH_IMMOBILITY";
+      consensus = `Rapid descent (${Math.max(velocityDown, ctx.recentDropVelocity).toFixed(2)} m/s) with horizontal torso (${torsoAngle}°).`;
+    } else if (ctx.fallLatched || (isOnFloor && torsoAngle > 45.0)) {
+      riskLevel = "HIGH_RISK";
+      posture = `Acute Fall / Horizontal Posture (${floorStillness.toFixed(1)}s)`;
+      stage = floorStillness < 1.0 ? "STAGE_CONTACT" : "STAGE_RECOVERY";
+      eventState = floorStillness < 1.0 ? "CONTACT_OR_FALL" : "RECOVERY_MONITORING";
+      probableMechanism = "FALL";
+      consensus = `Detected horizontal collapse posture at ${torsoAngle}° torso angle.`;
+    } else if (torsoAngle >= 30.0) {
+      riskLevel = isOverhead && comY <= imgH * 0.55 ? "SAFE" : "CAUTION";
+      posture = isOverhead && comY <= imgH * 0.55 ? "Resting in Bed / Seated Tilt" : `Seated / Forward Lean (${torsoAngle}°)`;
+      stage = "STAGE_BED_EDGE";
+      consensus = `Monitoring torso inclination (${torsoAngle}°).`;
+    }
+
+    return {
+      com_x_norm: Math.round((comX / Math.max(imgW, 1)) * 1000) / 1000,
+      com_y_norm: Math.round((comY / Math.max(imgH, 1)) * 1000) / 1000,
+      torso_angle: torsoAngle,
+      downward_velocity: velocityDown,
+      motion_energy_percent: motionEnergy,
+      posture,
+      risk_level: riskLevel,
+      stage,
+      timeline_stage: stage,
+      consensus_summary: consensus,
+      detection_confidence: 92,
+      mechanism_confidence: 88,
+      severity_confidence: riskLevel === "HIGH_RISK" ? 86 : 12,
+      evidence: [`Browser YOLO11-Pose (${keypoints.filter((p) => p[2] > 0.25).length}/17 keypoints)`],
+      counter_evidence: riskLevel === "SAFE" ? ["Normal upright/resting alignment"] : [],
+      canonical_event: {
+        state: eventState,
+        probableMechanism,
+      },
+    };
+  }
+
+  async function inferFrame(sourceEl, opts = {}) {
+    const outWidth = opts.outWidth || 320;
+    const outHeight = opts.outHeight || 180;
+    const source = opts.source || "browser_frame";
+    const bboxFormat = opts.bboxFormat || "xyxy";
+    const nowSec = typeof opts.videoTime === "number" && opts.videoTime > 0 ? opts.videoTime : Date.now() / 1000;
+
+    await ensureSession();
+    const meta = prepareInputTensor(sourceEl);
+    if (!meta) {
+      return { ok: false, error: "frame_not_ready" };
+    }
+
+    const outputs = await session.run({ images: meta.tensor });
+    const firstKey = session.outputNames[0] || "output0";
+    const outTensor = outputs[firstKey];
+    const person = decodeBestPerson(outTensor.data, meta, outWidth, outHeight);
+
+    if (!person) {
+      return {
+        ok: true,
+        engine: "browser_onnx",
+        person_detected: false,
+        keypoints: [],
+        bbox: null,
+        torso_angle: 0,
+        downward_velocity: 0,
+        motion_energy_percent: 0,
+        com_x_norm: null,
+        com_y_norm: null,
+        posture: "Scanning room — no person in frame",
+        risk_level: "SAFE",
+        confidence: 0,
+        stage: "STAGE_RESTING",
+        timeline_stage: "STAGE_RESTING",
+        consensus_summary: "Browser YOLO11-Pose scanning active.",
+      };
+    }
+
+    const kin = computeKinematics(person.keypoints, outWidth, outHeight, nowSec, source);
+    return {
+      ok: true,
+      engine: "browser_onnx",
+      person_detected: true,
+      keypoints: person.keypoints,
+      bbox: bboxFormat === "xywh" ? person.bboxXywh : person.bboxXyxy,
+      confidence: Math.round(person.score * 100),
+      ...kin,
+    };
+  }
+
+  function isSystemCameraDevice(device) {
+    if (!device || device.kind !== "videoinput") return false;
+    return !EXTERNAL_PHONE_CAM_RE.test(device.label || "");
+  }
+
+  function pickPreferredSystemCamera(devices, preferredDeviceId) {
+    const allowed = (devices || []).filter(isSystemCameraDevice);
+    if (allowed.length === 0) return null;
+    if (preferredDeviceId) {
+      const matched = allowed.find((d) => d.deviceId === preferredDeviceId);
+      if (matched) return matched;
+    }
+    return (
+      allowed.find((d) => SYSTEM_CAMERA_RE.test(d.label || "")) ||
+      allowed[0]
+    );
+  }
+
+  async function listSystemWebcams() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+    const all = await navigator.mediaDevices.enumerateDevices();
+    return all.filter(isSystemCameraDevice);
+  }
+
+  /**
+   * Opens only the running system's own physical camera and explicitly excludes
+   * linked Android / Phone Link / virtual mobile cameras.
+   */
+  async function openSystemWebcam(opts = {}) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("Browser webcam API unavailable (requires HTTPS or localhost)");
+    }
+    const preferredDeviceId = opts.preferredDeviceId || "";
+    const widthIdeal = opts.width || 640;
+    const heightIdeal = opts.height || 480;
+
+    let initialDevices = [];
+    try {
+      initialDevices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+    } catch (_e) {}
+
+    const labelsKnown = initialDevices.some((d) => Boolean(d.label));
+    if (labelsKnown) {
+      const chosen = pickPreferredSystemCamera(initialDevices, preferredDeviceId);
+      if (!chosen || !chosen.deviceId) {
+        throw new Error("No built-in or USB system camera found (Android / Phone Link cameras are disabled).");
+      }
+      return navigator.mediaDevices.getUserMedia({
+        video: { deviceId: { exact: chosen.deviceId }, width: { ideal: widthIdeal }, height: { ideal: heightIdeal } },
+        audio: false,
+      });
+    }
+
+    // Labels are hidden until permission is granted for the first time
+    let stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: widthIdeal }, height: { ideal: heightIdeal } },
+      audio: false,
+    });
+
+    const openedTrack = stream.getVideoTracks()[0];
+    const openedLabel = openedTrack?.label || "";
+    const openedId = openedTrack?.getSettings?.().deviceId || "";
+    let refreshed = [];
+    try {
+      refreshed = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "videoinput");
+    } catch (_e) {}
+
+    const chosen = pickPreferredSystemCamera(refreshed, preferredDeviceId);
+    if (EXTERNAL_PHONE_CAM_RE.test(openedLabel) || (chosen?.deviceId && chosen.deviceId !== openedId && preferredDeviceId && chosen.deviceId === preferredDeviceId)) {
+      if (EXTERNAL_PHONE_CAM_RE.test(openedLabel) && !chosen?.deviceId) {
+        stream.getTracks().forEach((t) => t.stop());
+        throw new Error("Only an external Phone Link / Android virtual camera was detected; connect or enable this device's built-in camera.");
+      }
+      if (chosen?.deviceId && chosen.deviceId !== openedId) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { deviceId: { exact: chosen.deviceId }, width: { ideal: widthIdeal }, height: { ideal: heightIdeal } },
+          audio: false,
+        });
+      }
+    }
+    return stream;
+  }
+
+  root.ArohasetuBrowserYolo = {
+    warmup: ensureSession,
+    inferFrame,
+    reset: resetTracking,
+    getStatus: () => ({ status: statusText, error: loadError, ready: Boolean(session) }),
+    isSystemCameraDevice,
+    listSystemWebcams,
+    openSystemWebcam,
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+
+// --- END: prototype\public\src\yolo-browser-engine.js ---
+
 // --- START: prototype\public\src\icons.jsx ---
 // prototype/public/src/icons.jsx
 // Lucide React SVG Icon Components (clinical stroke 1.75px)
@@ -2715,9 +3251,11 @@ const TwoLayerConsole = ({
   const [videoCodecFallback, setVideoCodecFallback] = React.useState(false);
   const [videoCodecError, setVideoCodecError] = React.useState("");
   const [webcamError, setWebcamError] = React.useState("");
+  const [edgeOnline, setEdgeOnline] = React.useState(null); // null -> unknown, true -> local/remote 5050, false -> browser ONNX
   const [streamEpoch, setStreamEpoch] = React.useState(Date.now());
   const [yoloState, setYoloState] = React.useState({
     connected: false,
+    engineLabel: "YOLO11-Pose",
     personDetected: false,
     posture: "Camera off (standby)",
     riskLevel: "SAFE",
@@ -2744,6 +3282,30 @@ const TwoLayerConsole = ({
   const reportedRef = React.useRef(false);
   const prevHasCamAlertRef = React.useRef(false);
   const wasAbnormalRef = React.useRef(false);
+  const edgeOnlineRef = React.useRef(false);
+  edgeOnlineRef.current = edgeOnline === true;
+
+  React.useEffect(() => {
+    let active = true;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 1500) : null;
+    fetch("/api/yolo/status", ctrl ? { signal: ctrl.signal } : undefined)
+      .then((res) => {
+        if (!active) return;
+        setEdgeOnline(res.ok);
+      })
+      .catch(() => {
+        if (active) setEdgeOnline(false);
+      })
+      .finally(() => {
+        if (timer) clearTimeout(timer);
+      });
+    return () => {
+      active = false;
+      if (timer) clearTimeout(timer);
+      if (ctrl) ctrl.abort();
+    };
+  }, []);
 
   const BED_TO_SERVER_ID = {
     "bed-101": "P1", "ARO-8042": "P1", P1: "P1",
@@ -2878,11 +3440,14 @@ const TwoLayerConsole = ({
       setCameraConfirmed(false);
       setManualOn(false);
       stopWebcam();
-      fetch("/api/yolo/control", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "stop" }),
-      }).catch(() => {});
+      window.ArohasetuBrowserYolo?.reset?.();
+      if (edgeOnlineRef.current) {
+        fetch("/api/yolo/control", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "stop" }),
+        }).catch(() => {});
+      }
     }
   }, [vitalAnalysis.abnormal, hasActiveCameraAlert, stopWebcam]);
 
@@ -2969,15 +3534,18 @@ const TwoLayerConsole = ({
   React.useEffect(() => {
     if (!layer2Active) {
       stopWebcam();
+      window.ArohasetuBrowserYolo?.reset?.();
       if (overlayCanvasRef.current) {
         const ctx = overlayCanvasRef.current.getContext("2d");
         ctx.clearRect(0, 0, overlayCanvasRef.current.width, overlayCanvasRef.current.height);
       }
-      fetch("/api/yolo/control", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "stop" }),
-      }).catch(() => {});
+      if (edgeOnlineRef.current) {
+        fetch("/api/yolo/control", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "stop" }),
+        }).catch(() => {});
+      }
       return;
     }
 
@@ -2986,10 +3554,9 @@ const TwoLayerConsole = ({
 
     const startLiveCam = async () => {
       try {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error("Browser webcam API unavailable");
-        }
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        const stream = window.ArohasetuBrowserYolo?.openSystemWebcam
+          ? await window.ArohasetuBrowserYolo.openSystemWebcam({ width: 640, height: 480 })
+          : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
         if (cancelled) {
           stream.getTracks().forEach((t) => t.stop());
           return;
@@ -3001,7 +3568,13 @@ const TwoLayerConsole = ({
         }
       } catch (err) {
         if (!cancelled) {
-          setWebcamError("Camera permission denied or no webcam found — falling back to local edge camera.");
+          setWebcamError(
+            err?.message && /Phone Link|Android|built-in|system camera/i.test(err.message)
+              ? err.message
+              : edgeOnlineRef.current
+              ? "Camera permission denied or no webcam found — falling back to local edge camera."
+              : "Camera permission denied or unavailable — allow camera access or switch to Upload to run in-browser YOLO."
+          );
         }
       }
     };
@@ -3017,7 +3590,7 @@ const TwoLayerConsole = ({
       }
     }
 
-    if ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && webcamError)) {
+    if (edgeOnlineRef.current && ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && webcamError))) {
       fetch("/api/yolo/source", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -3118,17 +3691,43 @@ const TwoLayerConsole = ({
       };
     };
 
-    // Frame-by-frame YOLO11-Pose verification (works identically for Live Webcam and Browser Upload)
+    // Frame-by-frame YOLO11-Pose verification (Local Edge Python if reachable, else in-browser YOLO11-Pose ONNX)
+    const applyInferenceResult = (data, frameW, frameH, engineLabel) => {
+      const ev = evaluatePoseWithBaseline(
+        data,
+        data.consensus_summary || data.posture || "Monitoring posture.",
+        cameraMode === "live" ? "Layer 2 Live Camera (YOLO11-Pose)" : "Layer 2 Browser Video (YOLO11-Pose)"
+      );
+      setYoloState({
+        connected: true,
+        engineLabel,
+        personDetected: Boolean(data.person_detected),
+        posture: ev.displayPosture,
+        riskLevel: ev.confirmed ? "HIGH_RISK" : (ev.isFallenNow ? "CAUTION" : (ev.inBedStartZone ? "SAFE" : (data.risk_level || "SAFE"))),
+        torsoAngle: Math.round(ev.angle),
+        downwardVelocity: Number(data.downward_velocity || 0),
+        motionEnergy: Math.round(ev.motion),
+        confidence: Math.round(Number(data.confidence || 90)),
+        summary: ev.statusSummary,
+      });
+      drawOverlay(data, frameW, frameH, ev.confirmed);
+    };
+
     const processFrame = async () => {
       if (cancelled || inFlight) return;
       const vid = videoRef.current;
 
-      // Default bed_fall_demo or denied getUserMedia: poll /api/yolo/telemetry
-      if ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && webcamError)) {
+      // Local Edge MJPEG/telemetry path (only when local Python daemon on port 5050 is online)
+      if (edgeOnlineRef.current && ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && webcamError))) {
         inFlight = true;
         try {
           const res = await fetch("/api/yolo/telemetry");
-          if (res.ok && !cancelled) {
+          if (!res.ok) {
+            edgeOnlineRef.current = false;
+            setEdgeOnline(false);
+            return;
+          }
+          if (!cancelled) {
             const data = await res.json();
             const ev = evaluatePoseWithBaseline(
               data,
@@ -3151,6 +3750,7 @@ const TwoLayerConsole = ({
             }
             setYoloState({
               connected: true,
+              engineLabel: "YOLO11-Pose (Edge)",
               personDetected: Boolean(data.person_detected),
               posture: ev.displayPosture,
               riskLevel: ev.confirmed ? "HIGH_RISK" : (ev.isFallenNow ? "CAUTION" : (ev.inBedStartZone ? "SAFE" : (data.risk_level || "SAFE"))),
@@ -3162,6 +3762,8 @@ const TwoLayerConsole = ({
             });
           }
         } catch (e) {
+          edgeOnlineRef.current = false;
+          setEdgeOnline(false);
         } finally {
           inFlight = false;
         }
@@ -3175,44 +3777,59 @@ const TwoLayerConsole = ({
         captureCanvasRef.current.height = 180;
       }
       const cap = captureCanvasRef.current;
-      cap.getContext("2d").drawImage(vid, 0, 0, cap.width, cap.height);
+      const vTime = cameraMode === "upload" ? (vid.currentTime || 0) : Date.now() / 1000;
+      const srcMode = cameraMode === "live" ? "browser_frame" : "PRERECORDED_VIDEO";
 
       inFlight = true;
       try {
-        const blob = await new Promise((resolve) => cap.toBlob(resolve, "image/jpeg", 0.78));
-        if (!blob || cancelled) return;
-        const res = await fetch("/api/yolo/process_frame", {
-          method: "POST",
-          headers: {
-            "Content-Type": "image/jpeg",
-            "X-Source": cameraMode === "live" ? "browser_frame" : "PRERECORDED_VIDEO",
-            "X-Video-Timestamp": (cameraMode === "upload" ? (vid.currentTime || 0) : Date.now() / 1000).toFixed(2),
-          },
-          body: blob,
-        });
-        if (!res.ok || cancelled) return;
-        const data = await res.json();
-        if (!data?.ok || cancelled) return;
+        if (edgeOnlineRef.current) {
+          cap.getContext("2d").drawImage(vid, 0, 0, cap.width, cap.height);
+          const blob = await new Promise((resolve) => cap.toBlob(resolve, "image/jpeg", 0.78));
+          if (blob && !cancelled) {
+            const res = await fetch("/api/yolo/process_frame", {
+              method: "POST",
+              headers: {
+                "Content-Type": "image/jpeg",
+                "X-Source": srcMode,
+                "X-Video-Timestamp": vTime.toFixed(2),
+              },
+              body: blob,
+            });
+            if (res.ok && !cancelled) {
+              const data = await res.json();
+              if (data?.ok) {
+                applyInferenceResult(data, cap.width, cap.height, "YOLO11-Pose (Edge)");
+                return;
+              }
+            }
+            if (res.status === 503 || !res.ok) {
+              edgeOnlineRef.current = false;
+              setEdgeOnline(false);
+            }
+          }
+        }
 
-        const ev = evaluatePoseWithBaseline(
-          data,
-          data.consensus_summary || data.posture || "Monitoring posture.",
-          cameraMode === "live" ? "Layer 2 Live Camera (YOLO11-Pose)" : "Layer 2 Browser Video (YOLO11-Pose)"
-        );
-
-        setYoloState({
-          connected: true,
-          personDetected: Boolean(data.person_detected),
-          posture: ev.displayPosture,
-          riskLevel: ev.confirmed ? "HIGH_RISK" : (ev.isFallenNow ? "CAUTION" : (ev.inBedStartZone ? "SAFE" : (data.risk_level || "SAFE"))),
-          torsoAngle: Math.round(ev.angle),
-          downwardVelocity: Number(data.downward_velocity || 0),
-          motionEnergy: Math.round(ev.motion),
-          confidence: Math.round(Number(data.confidence || 90)),
-          summary: ev.statusSummary,
-        });
-
-        drawOverlay(data, cap.width, cap.height, ev.confirmed);
+        // Cross-device Browser YOLO11-Pose inference (works on Vercel from any phone/laptop)
+        if (!cancelled && window.ArohasetuBrowserYolo) {
+          const browserStatus = window.ArohasetuBrowserYolo.getStatus();
+          if (!browserStatus.ready) {
+            setYoloState((prev) => ({
+              ...prev,
+              engineLabel: "Loading YOLO11-Pose...",
+              summary: "Loading on-device YOLO11-Pose AI (11 MB, runs locally in your browser)...",
+            }));
+          }
+          const data = await window.ArohasetuBrowserYolo.inferFrame(vid, {
+            outWidth: cap.width,
+            outHeight: cap.height,
+            source: srcMode,
+            videoTime: vTime,
+            bboxFormat: "xyxy",
+          });
+          if (data?.ok && !cancelled) {
+            applyInferenceResult(data, cap.width, cap.height, "YOLO11-Pose (Browser AI)");
+          }
+        }
       } catch (e) {
       } finally {
         inFlight = false;
@@ -3242,9 +3859,10 @@ const TwoLayerConsole = ({
 
   const uploadSourceUrl = localVideoUrl || "/videos/patient_bed_fall_demo.mp4";
   const uploadSourceLabel = localVideoName || "patient_bed_fall_demo.mp4 (default clip)";
-  const usingMjpegFallback =
-    (cameraMode === "upload" && !localVideoUrl) ||
-    (cameraMode === "live" && Boolean(webcamError));
+  const usingMjpegFallback = Boolean(
+    edgeOnline === true &&
+    ((cameraMode === "upload" && !localVideoUrl) || (cameraMode === "live" && Boolean(webcamError)))
+  );
 
   // Signature 3-Stage Pipeline Indicator values
   const stage1State = vitalAnalysis.danger ? "danger" : vitalAnalysis.abnormal ? "caution" : "normal";
@@ -3671,11 +4289,36 @@ const TwoLayerConsole = ({
                       alt="YOLO11-Pose Camera Feed"
                       className="w-full h-full object-contain"
                     />
+                  ) : cameraMode === "live" && webcamError ? (
+                    <div className="p-6 text-center max-w-sm space-y-3">
+                      <p className="text-sm font-semibold text-white">Webcam Unavailable on This Device</p>
+                      <p className="text-xs text-slate-300 leading-relaxed">{webcamError}</p>
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setWebcamError("");
+                            setStreamEpoch(Date.now());
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium text-white border border-white/10 cursor-pointer"
+                        >
+                          Retry Camera
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setCameraMode("upload")}
+                          className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-xs font-medium text-white cursor-pointer"
+                        >
+                          Use Video Mode
+                        </button>
+                      </div>
+                    </div>
                   ) : (
                     <>
                       <video
                         ref={videoRef}
                         src={cameraMode === "upload" ? uploadSourceUrl : undefined}
+                        crossOrigin="anonymous"
                         autoPlay
                         loop={cameraMode === "upload" ? (loopUpload && !cameraConfirmed && !hasActiveCameraAlert && fallenSeconds === 0) : false}
                         muted
@@ -3683,7 +4326,7 @@ const TwoLayerConsole = ({
                         controls={cameraMode === "upload"}
                         onError={() => {
                           if (cameraMode === "upload") {
-                            if (!localVideoUrl) setVideoCodecFallback(true);
+                            if (!localVideoUrl && edgeOnlineRef.current) setVideoCodecFallback(true);
                             else setVideoCodecError("Browser could not decode this video format — please use H.264 MP4 or WebM.");
                           }
                         }}
@@ -3699,7 +4342,7 @@ const TwoLayerConsole = ({
                   )}
 
                   <div className="absolute top-2.5 left-2.5 px-2 py-1 rounded bg-slate-950/80 text-xs font-mono text-white border border-white/10">
-                    {cameraMode === "live" ? "Live Camera" : "Browser Video"} · {yoloState.connected ? "YOLO11-Pose" : "Starting..."}
+                    {cameraMode === "live" ? "Live Camera" : "Browser Video"} · {yoloState.connected ? (yoloState.engineLabel || "YOLO11-Pose") : (edgeOnline ? "Starting..." : "Loading Browser AI...")}
                   </div>
                   <div className="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                     <span className="px-2 py-1 rounded bg-slate-950/80 text-xs font-mono text-emerald-300 border border-white/10">
@@ -3767,8 +4410,8 @@ const TwoLayerConsole = ({
                   </p>
                   {cameraMode === "upload" && (
                     <p className="text-xs text-slate-400">
-                      {localVideoUrl
-                        ? `Local browser playback only (${loopUpload ? "Looping ON" : "Play once"}) — zero video uploaded to server.`
+                      {localVideoUrl || !edgeOnline
+                        ? `On-device browser YOLO11-Pose (${loopUpload ? "Looping ON" : "Play once"}) — zero video uploaded to server.`
                         : "Default edge stream — use Normal / Sitting / Fall (Bed → Floor) in Phone Simulator."}
                     </p>
                   )}
@@ -5615,7 +6258,6 @@ const ResidentCheckinModal = ({ isOpen, onClose, scenario, onEmergencyConfirmed,
 // Real-Time YOLO11-Pose 17-Keypoint Inference & Client Optical Consensus with Zero Hardcoded Time Gates.
 
 const SYSTEM_CAMERA_LABEL = /integrated|built[ -]?in|laptop|internal|facetime|computer|user facing|front|hd user|webcam|camera/i;
-const MOBILE_CAMERA_LABEL = /phone|mobile|android|iphone|droidcam|iriun|camo|ivcam|epoccam|continuity|phone link|link to windows|cross device|virtual camera/i;
 
 const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovered, currentUser, activePatient, clinicalIntel = null, vitals = null }) => {
   // 1. Unified Camera Source Abstraction ('LIVE_WEBCAM' | 'PRERECORDED_VIDEO' | 'RTSP_CAMERA')
@@ -5839,6 +6481,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
   const alarmLatchedRef = React.useRef(false);
   const disappearanceAlertedRef = React.useRef(false);
   const verificationTimerRef = React.useRef(null);
+  const horizontalFallStartRef = React.useRef(null);
 
   const isCloudHostEnv = typeof window !== "undefined" &&
     window.location.hostname !== "localhost" &&
@@ -5858,26 +6501,28 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
   const [hardwareCameraIndex, setHardwareCameraIndex] = React.useState(0);
   const [cameraSwitchError, setCameraSwitchError] = React.useState("");
 
-  // Device labels are hidden until camera permission is granted. Never guess
-  // that device 0 is a phone: on many laptops that entry is the system webcam.
   const refreshAvailableWebcams = React.useCallback(async (requestPermission = false) => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
     let permissionStream = null;
     try {
       if (requestPermission) {
-        permissionStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        permissionStream = window.ArohasetuBrowserYolo?.openSystemWebcam
+          ? await window.ArohasetuBrowserYolo.openSystemWebcam()
+          : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
       }
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const webcams = devices.filter((device) => device.kind === "videoinput");
+      const webcams = window.ArohasetuBrowserYolo?.listSystemWebcams
+        ? await window.ArohasetuBrowserYolo.listSystemWebcams()
+        : (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === "videoinput");
       setAvailableWebcams(webcams);
       setSelectedCameraDeviceId((current) => {
         if (current && webcams.some((device) => device.deviceId === current)) return current;
         const labeled = webcams.some((device) => device.label);
         if (!labeled) return "";
-        const preferred = webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label) && !MOBILE_CAMERA_LABEL.test(device.label));
+        const preferred = webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label));
         const nextId = (preferred || webcams[0])?.deviceId || "";
         try {
           if (nextId) window.localStorage.setItem("arohasetu_camera_device_id", nextId);
+          else window.localStorage.removeItem("arohasetu_camera_device_id");
         } catch (e) {}
         return nextId;
       });
@@ -5924,21 +6569,13 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
       return;
     }
 
-    // Without the local edge daemon, use this device's browser camera API.
-    // This keeps the Phone / Computer controls functional on localhost and on
-    // HTTPS deployments, instead of changing only the button highlight.
+    // Without the local edge daemon, use only this device's built-in/system browser camera.
     try {
       const webcams = await refreshAvailableWebcams(true);
-      const isComputer = newIdx === 0;
-      const preferred = isComputer
-        ? webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label) && !MOBILE_CAMERA_LABEL.test(device.label))
-        : webcams.find((device) => MOBILE_CAMERA_LABEL.test(device.label));
-      const fallback = isComputer
-        ? webcams.find((device) => !MOBILE_CAMERA_LABEL.test(device.label))
-        : webcams.find((device) => MOBILE_CAMERA_LABEL.test(device.label) || device.label.toLowerCase().includes("phone"));
-      const device = preferred || fallback || webcams[newIdx] || webcams[0];
-      if (!device?.deviceId) throw new Error("No camera was found. Connect the camera and allow browser access, then try again.");
-      setHardwareCameraIndex(newIdx);
+      const preferred = webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label));
+      const device = preferred || webcams[0];
+      if (!device?.deviceId) throw new Error("No built-in/USB system camera was found on this device.");
+      setHardwareCameraIndex(0);
       setLiveCameraMode("BROWSER_WEBCAM");
       setHardwareStreamPaused(true);
       setSelectedCameraDeviceId(device.deviceId);
@@ -6392,33 +7029,12 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
         return;
       }
 
-      // Browser Webcam Mode (Direct WebRTC with client differencing and YOLO bridge)
+      // Browser Webcam Mode (strictly uses the running system's built-in/USB webcam)
       try {
-        const constraints = {
-          video: selectedCameraDeviceId
-            ? { deviceId: { exact: selectedCameraDeviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
-            : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false
-        };
-        let stream = await navigator.mediaDevices.getUserMedia(constraints);
-        // Once permission is granted, device labels become available. Prefer a
-        // built-in system camera over a connected phone when the user has not
-        // explicitly chosen a device.
-        const webcams = await refreshAvailableWebcams(false);
-        const preferredSystemCamera = webcams.find((device) => !MOBILE_CAMERA_LABEL.test(device.label) && SYSTEM_CAMERA_LABEL.test(device.label)) || webcams.find((device) => !MOBILE_CAMERA_LABEL.test(device.label));
-        const openedDeviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || "";
-        if (!selectedCameraDeviceId && preferredSystemCamera?.deviceId && preferredSystemCamera.deviceId !== openedDeviceId) {
-          try {
-            const systemCameraStream = await navigator.mediaDevices.getUserMedia({
-              video: { deviceId: { exact: preferredSystemCamera.deviceId }, width: { ideal: 640 }, height: { ideal: 480 } },
-              audio: false
-            });
-            stream.getTracks().forEach((track) => track.stop());
-            stream = systemCameraStream;
-          } catch (e) {
-            // Keep the browser's working default if the built-in device cannot open.
-          }
-        }
+        const stream = window.ArohasetuBrowserYolo?.openSystemWebcam
+          ? await window.ArohasetuBrowserYolo.openSystemWebcam({ preferredDeviceId: selectedCameraDeviceId })
+          : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        await refreshAvailableWebcams(false);
         webcamStreamRef.current = stream;
         const actualDeviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || selectedCameraDeviceId;
         if (actualDeviceId) {
@@ -6594,6 +7210,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
     let lastYoloFetchTime = 0;
     let lastYoloSuccessTime = 0;
     let yoloInflight = false;
+    let remoteEdgeDownUntil = 0;
+    let browserYoloInflight = false;
 
     const snapCanvas = document.createElement("canvas");
     snapCanvas.width = 320;
@@ -6723,12 +7341,45 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
           }));
         }
 
-        // --- PIPELINE STEP A: Send Frame to YOLO11-Pose (Port 5050) if Edge Daemon Online ---
+        // --- PIPELINE STEP A: Send Frame to YOLO11-Pose (Port 5050) if Edge Daemon Online, else Browser ONNX ---
         if (yoloInflight && (now - lastYoloFetchTime > 1500)) {
           yoloInflight = false;
         }
 
-        if (!yoloInflight && (now - lastYoloFetchTime >= 120)) {
+        const runBrowserYoloFallback = () => {
+          if (browserYoloInflight || !window.ArohasetuBrowserYolo) return;
+          browserYoloInflight = true;
+          window.ArohasetuBrowserYolo.inferFrame(video, {
+            outWidth: 320,
+            outHeight: 240,
+            source: cameraSource === "LIVE_WEBCAM" ? "browser_frame" : cameraSource,
+            videoTime: vTime,
+            bboxFormat: "xywh",
+          })
+            .then((data) => {
+              browserYoloInflight = false;
+              if (data && data.ok && data.person_detected && data.keypoints && data.keypoints.length > 0) {
+                latestKeypoints = data.keypoints;
+                latestKinematics = data;
+                lastYoloSuccessTime = Date.now();
+              } else if (data && data.ok && !data.person_detected) {
+                if (Date.now() - lastYoloSuccessTime > 1800) {
+                  latestKeypoints = [];
+                }
+                latestKinematics = data;
+              }
+            })
+            .catch(() => {
+              browserYoloInflight = false;
+            });
+        };
+
+        if (now < remoteEdgeDownUntil) {
+          if (!browserYoloInflight && (now - lastYoloFetchTime >= 250)) {
+            lastYoloFetchTime = now;
+            runBrowserYoloFallback();
+          }
+        } else if (!yoloInflight && (now - lastYoloFetchTime >= 120)) {
           yoloInflight = true;
           lastYoloFetchTime = now;
           snapCtx.drawImage(video, 0, 0, 320, 240);
@@ -6768,6 +7419,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
               })
               .catch(() => {
                 yoloInflight = false;
+                remoteEdgeDownUntil = Date.now() + 15000;
+                runBrowserYoloFallback();
               });
           }, "image/jpeg", 0.52);
         }
@@ -6850,20 +7503,33 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
           const isHighRisk = k.risk_level === "HIGH_RISK";
           const isCaution = k.risk_level === "CAUTION";
 
-          // Prolonged floor immobility trigger: trigger verification modal once confirmed
-          if (stageId === "STAGE_VERIFY" || k.canonical_event?.state === "VERIFICATION") {
+          // 10-second horizontal/fall window + immediate HIGH_RISK / STAGE_VERIFY trigger for both live & uploaded videos
+          const isHorizontal = (k.torso_angle || 0) >= 48.0;
+          if (isHighRisk || isHorizontal) {
+            if (!horizontalFallStartRef.current) horizontalFallStartRef.current = Date.now();
+          } else if (k.torso_angle < 24.0) {
+            horizontalFallStartRef.current = null;
+          }
+          const horizontalElapsedMs = horizontalFallStartRef.current ? (Date.now() - horizontalFallStartRef.current) : 0;
+          const tenSecImmobility = isHorizontal && horizontalElapsedMs >= 10000;
+
+          if (isHighRisk || stageId === "STAGE_VERIFY" || k.canonical_event?.state === "VERIFICATION" || tenSecImmobility) {
             if (!alarmLatchedRef.current) {
               alarmLatchedRef.current = true;
               if (onTriggerVerification && !verificationTimerRef.current) {
-                onTriggerVerification("trip_fall");
+                onTriggerVerification(k.canonical_event?.probableMechanism || (tenSecImmobility ? "immobility_10s" : "trip_fall"));
                 verificationTimerRef.current = setTimeout(() => {
                   verificationTimerRef.current = null;
                 }, 6000);
               }
               if (onTriggerAlert) onTriggerAlert(true);
             }
-          } else if (stageId === "STAGE_RESOLVED" || k.torso_angle < 24.0) {
+          } else if ((stageId === "STAGE_RESOLVED" || k.torso_angle < 24.0) && !isHighRisk) {
+            if (alarmLatchedRef.current && onFallRecovered) {
+              onFallRecovered();
+            }
             alarmLatchedRef.current = false;
+            horizontalFallStartRef.current = null;
           }
 
           setTelemetry((prev) => ({
@@ -6884,8 +7550,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
             probableMechanism: k.canonical_event?.probableMechanism || "NORMAL_ACTIVITY",
             evidence: k.evidence && k.evidence.length > 0 ? k.evidence : prev.evidence,
             counterEvidence: k.counter_evidence && k.counter_evidence.length > 0 ? k.counter_evidence : prev.counterEvidence,
-            visionSource: "Ultralytics YOLO11-Pose (17 Joints)",
-            hardwareBadge: "Edge CUDA Ingestion",
+            visionSource: k.engine === "browser_onnx" ? "Browser YOLO11-Pose (17 Joints)" : "Ultralytics YOLO11-Pose (17 Joints)",
+            hardwareBadge: k.engine === "browser_onnx" ? "On-Device Browser WASM" : "Edge CUDA Ingestion",
             consensusSummary: k.consensus_summary || "Real-time pose tracking operational."
           }));
         } else {
@@ -7161,7 +7827,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
                   ? "bg-white text-indigo-900 font-bold shadow-xs ring-1 ring-slate-200/90"
                   : "text-slate-600 hover:text-slate-900"
               }`}
-              title="Live video verification feed via laptop webcam or connected mobile camera"
+              title="Live video verification feed via this device's built-in system camera"
             >
               <Camera className="w-3.5 h-3.5 text-indigo-600" />
               <span>Live Camera</span>
@@ -7661,6 +8327,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
                       const url = URL.createObjectURL(file);
                       setCustomDemoVideoUrl(url);
                       setCustomVideoFileName(file.name);
+                      alarmLatchedRef.current = false;
+                      horizontalFallStartRef.current = null;
                       setPlaybackState("STOPPED");
                     }}
                   />

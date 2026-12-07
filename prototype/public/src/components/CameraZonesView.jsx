@@ -4,7 +4,6 @@
 // Real-Time YOLO11-Pose 17-Keypoint Inference & Client Optical Consensus with Zero Hardcoded Time Gates.
 
 const SYSTEM_CAMERA_LABEL = /integrated|built[ -]?in|laptop|internal|facetime|computer|user facing|front|hd user|webcam|camera/i;
-const MOBILE_CAMERA_LABEL = /phone|mobile|android|iphone|droidcam|iriun|camo|ivcam|epoccam|continuity|phone link|link to windows|cross device|virtual camera/i;
 
 const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovered, currentUser, activePatient, clinicalIntel = null, vitals = null }) => {
   // 1. Unified Camera Source Abstraction ('LIVE_WEBCAM' | 'PRERECORDED_VIDEO' | 'RTSP_CAMERA')
@@ -228,6 +227,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
   const alarmLatchedRef = React.useRef(false);
   const disappearanceAlertedRef = React.useRef(false);
   const verificationTimerRef = React.useRef(null);
+  const horizontalFallStartRef = React.useRef(null);
 
   const isCloudHostEnv = typeof window !== "undefined" &&
     window.location.hostname !== "localhost" &&
@@ -247,26 +247,28 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
   const [hardwareCameraIndex, setHardwareCameraIndex] = React.useState(0);
   const [cameraSwitchError, setCameraSwitchError] = React.useState("");
 
-  // Device labels are hidden until camera permission is granted. Never guess
-  // that device 0 is a phone: on many laptops that entry is the system webcam.
   const refreshAvailableWebcams = React.useCallback(async (requestPermission = false) => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
     let permissionStream = null;
     try {
       if (requestPermission) {
-        permissionStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        permissionStream = window.ArohasetuBrowserYolo?.openSystemWebcam
+          ? await window.ArohasetuBrowserYolo.openSystemWebcam()
+          : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
       }
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      const webcams = devices.filter((device) => device.kind === "videoinput");
+      const webcams = window.ArohasetuBrowserYolo?.listSystemWebcams
+        ? await window.ArohasetuBrowserYolo.listSystemWebcams()
+        : (await navigator.mediaDevices.enumerateDevices()).filter((device) => device.kind === "videoinput");
       setAvailableWebcams(webcams);
       setSelectedCameraDeviceId((current) => {
         if (current && webcams.some((device) => device.deviceId === current)) return current;
         const labeled = webcams.some((device) => device.label);
         if (!labeled) return "";
-        const preferred = webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label) && !MOBILE_CAMERA_LABEL.test(device.label));
+        const preferred = webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label));
         const nextId = (preferred || webcams[0])?.deviceId || "";
         try {
           if (nextId) window.localStorage.setItem("arohasetu_camera_device_id", nextId);
+          else window.localStorage.removeItem("arohasetu_camera_device_id");
         } catch (e) {}
         return nextId;
       });
@@ -313,21 +315,13 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
       return;
     }
 
-    // Without the local edge daemon, use this device's browser camera API.
-    // This keeps the Phone / Computer controls functional on localhost and on
-    // HTTPS deployments, instead of changing only the button highlight.
+    // Without the local edge daemon, use only this device's built-in/system browser camera.
     try {
       const webcams = await refreshAvailableWebcams(true);
-      const isComputer = newIdx === 0;
-      const preferred = isComputer
-        ? webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label) && !MOBILE_CAMERA_LABEL.test(device.label))
-        : webcams.find((device) => MOBILE_CAMERA_LABEL.test(device.label));
-      const fallback = isComputer
-        ? webcams.find((device) => !MOBILE_CAMERA_LABEL.test(device.label))
-        : webcams.find((device) => MOBILE_CAMERA_LABEL.test(device.label) || device.label.toLowerCase().includes("phone"));
-      const device = preferred || fallback || webcams[newIdx] || webcams[0];
-      if (!device?.deviceId) throw new Error("No camera was found. Connect the camera and allow browser access, then try again.");
-      setHardwareCameraIndex(newIdx);
+      const preferred = webcams.find((device) => SYSTEM_CAMERA_LABEL.test(device.label));
+      const device = preferred || webcams[0];
+      if (!device?.deviceId) throw new Error("No built-in/USB system camera was found on this device.");
+      setHardwareCameraIndex(0);
       setLiveCameraMode("BROWSER_WEBCAM");
       setHardwareStreamPaused(true);
       setSelectedCameraDeviceId(device.deviceId);
@@ -781,33 +775,12 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
         return;
       }
 
-      // Browser Webcam Mode (Direct WebRTC with client differencing and YOLO bridge)
+      // Browser Webcam Mode (strictly uses the running system's built-in/USB webcam)
       try {
-        const constraints = {
-          video: selectedCameraDeviceId
-            ? { deviceId: { exact: selectedCameraDeviceId }, width: { ideal: 640 }, height: { ideal: 480 } }
-            : { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-          audio: false
-        };
-        let stream = await navigator.mediaDevices.getUserMedia(constraints);
-        // Once permission is granted, device labels become available. Prefer a
-        // built-in system camera over a connected phone when the user has not
-        // explicitly chosen a device.
-        const webcams = await refreshAvailableWebcams(false);
-        const preferredSystemCamera = webcams.find((device) => !MOBILE_CAMERA_LABEL.test(device.label) && SYSTEM_CAMERA_LABEL.test(device.label)) || webcams.find((device) => !MOBILE_CAMERA_LABEL.test(device.label));
-        const openedDeviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || "";
-        if (!selectedCameraDeviceId && preferredSystemCamera?.deviceId && preferredSystemCamera.deviceId !== openedDeviceId) {
-          try {
-            const systemCameraStream = await navigator.mediaDevices.getUserMedia({
-              video: { deviceId: { exact: preferredSystemCamera.deviceId }, width: { ideal: 640 }, height: { ideal: 480 } },
-              audio: false
-            });
-            stream.getTracks().forEach((track) => track.stop());
-            stream = systemCameraStream;
-          } catch (e) {
-            // Keep the browser's working default if the built-in device cannot open.
-          }
-        }
+        const stream = window.ArohasetuBrowserYolo?.openSystemWebcam
+          ? await window.ArohasetuBrowserYolo.openSystemWebcam({ preferredDeviceId: selectedCameraDeviceId })
+          : await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        await refreshAvailableWebcams(false);
         webcamStreamRef.current = stream;
         const actualDeviceId = stream.getVideoTracks()[0]?.getSettings?.().deviceId || selectedCameraDeviceId;
         if (actualDeviceId) {
@@ -983,6 +956,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
     let lastYoloFetchTime = 0;
     let lastYoloSuccessTime = 0;
     let yoloInflight = false;
+    let remoteEdgeDownUntil = 0;
+    let browserYoloInflight = false;
 
     const snapCanvas = document.createElement("canvas");
     snapCanvas.width = 320;
@@ -1112,12 +1087,45 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
           }));
         }
 
-        // --- PIPELINE STEP A: Send Frame to YOLO11-Pose (Port 5050) if Edge Daemon Online ---
+        // --- PIPELINE STEP A: Send Frame to YOLO11-Pose (Port 5050) if Edge Daemon Online, else Browser ONNX ---
         if (yoloInflight && (now - lastYoloFetchTime > 1500)) {
           yoloInflight = false;
         }
 
-        if (!yoloInflight && (now - lastYoloFetchTime >= 120)) {
+        const runBrowserYoloFallback = () => {
+          if (browserYoloInflight || !window.ArohasetuBrowserYolo) return;
+          browserYoloInflight = true;
+          window.ArohasetuBrowserYolo.inferFrame(video, {
+            outWidth: 320,
+            outHeight: 240,
+            source: cameraSource === "LIVE_WEBCAM" ? "browser_frame" : cameraSource,
+            videoTime: vTime,
+            bboxFormat: "xywh",
+          })
+            .then((data) => {
+              browserYoloInflight = false;
+              if (data && data.ok && data.person_detected && data.keypoints && data.keypoints.length > 0) {
+                latestKeypoints = data.keypoints;
+                latestKinematics = data;
+                lastYoloSuccessTime = Date.now();
+              } else if (data && data.ok && !data.person_detected) {
+                if (Date.now() - lastYoloSuccessTime > 1800) {
+                  latestKeypoints = [];
+                }
+                latestKinematics = data;
+              }
+            })
+            .catch(() => {
+              browserYoloInflight = false;
+            });
+        };
+
+        if (now < remoteEdgeDownUntil) {
+          if (!browserYoloInflight && (now - lastYoloFetchTime >= 250)) {
+            lastYoloFetchTime = now;
+            runBrowserYoloFallback();
+          }
+        } else if (!yoloInflight && (now - lastYoloFetchTime >= 120)) {
           yoloInflight = true;
           lastYoloFetchTime = now;
           snapCtx.drawImage(video, 0, 0, 320, 240);
@@ -1157,6 +1165,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
               })
               .catch(() => {
                 yoloInflight = false;
+                remoteEdgeDownUntil = Date.now() + 15000;
+                runBrowserYoloFallback();
               });
           }, "image/jpeg", 0.52);
         }
@@ -1239,20 +1249,33 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
           const isHighRisk = k.risk_level === "HIGH_RISK";
           const isCaution = k.risk_level === "CAUTION";
 
-          // Prolonged floor immobility trigger: trigger verification modal once confirmed
-          if (stageId === "STAGE_VERIFY" || k.canonical_event?.state === "VERIFICATION") {
+          // 10-second horizontal/fall window + immediate HIGH_RISK / STAGE_VERIFY trigger for both live & uploaded videos
+          const isHorizontal = (k.torso_angle || 0) >= 48.0;
+          if (isHighRisk || isHorizontal) {
+            if (!horizontalFallStartRef.current) horizontalFallStartRef.current = Date.now();
+          } else if (k.torso_angle < 24.0) {
+            horizontalFallStartRef.current = null;
+          }
+          const horizontalElapsedMs = horizontalFallStartRef.current ? (Date.now() - horizontalFallStartRef.current) : 0;
+          const tenSecImmobility = isHorizontal && horizontalElapsedMs >= 10000;
+
+          if (isHighRisk || stageId === "STAGE_VERIFY" || k.canonical_event?.state === "VERIFICATION" || tenSecImmobility) {
             if (!alarmLatchedRef.current) {
               alarmLatchedRef.current = true;
               if (onTriggerVerification && !verificationTimerRef.current) {
-                onTriggerVerification("trip_fall");
+                onTriggerVerification(k.canonical_event?.probableMechanism || (tenSecImmobility ? "immobility_10s" : "trip_fall"));
                 verificationTimerRef.current = setTimeout(() => {
                   verificationTimerRef.current = null;
                 }, 6000);
               }
               if (onTriggerAlert) onTriggerAlert(true);
             }
-          } else if (stageId === "STAGE_RESOLVED" || k.torso_angle < 24.0) {
+          } else if ((stageId === "STAGE_RESOLVED" || k.torso_angle < 24.0) && !isHighRisk) {
+            if (alarmLatchedRef.current && onFallRecovered) {
+              onFallRecovered();
+            }
             alarmLatchedRef.current = false;
+            horizontalFallStartRef.current = null;
           }
 
           setTelemetry((prev) => ({
@@ -1273,8 +1296,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
             probableMechanism: k.canonical_event?.probableMechanism || "NORMAL_ACTIVITY",
             evidence: k.evidence && k.evidence.length > 0 ? k.evidence : prev.evidence,
             counterEvidence: k.counter_evidence && k.counter_evidence.length > 0 ? k.counter_evidence : prev.counterEvidence,
-            visionSource: "Ultralytics YOLO11-Pose (17 Joints)",
-            hardwareBadge: "Edge CUDA Ingestion",
+            visionSource: k.engine === "browser_onnx" ? "Browser YOLO11-Pose (17 Joints)" : "Ultralytics YOLO11-Pose (17 Joints)",
+            hardwareBadge: k.engine === "browser_onnx" ? "On-Device Browser WASM" : "Edge CUDA Ingestion",
             consensusSummary: k.consensus_summary || "Real-time pose tracking operational."
           }));
         } else {
@@ -1550,7 +1573,7 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
                   ? "bg-white text-indigo-900 font-bold shadow-xs ring-1 ring-slate-200/90"
                   : "text-slate-600 hover:text-slate-900"
               }`}
-              title="Live video verification feed via laptop webcam or connected mobile camera"
+              title="Live video verification feed via this device's built-in system camera"
             >
               <Camera className="w-3.5 h-3.5 text-indigo-600" />
               <span>Live Camera</span>
@@ -2050,6 +2073,8 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
                       const url = URL.createObjectURL(file);
                       setCustomDemoVideoUrl(url);
                       setCustomVideoFileName(file.name);
+                      alarmLatchedRef.current = false;
+                      horizontalFallStartRef.current = null;
                       setPlaybackState("STOPPED");
                     }}
                   />
