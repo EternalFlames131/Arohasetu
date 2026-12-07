@@ -7056,8 +7056,12 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
     // Prerecorded or RTSP Virtual Camera
     const video = videoElementRef.current;
     if (video) {
-      if (video.ended || video.currentTime >= video.duration - 0.2) {
-        video.currentTime = 0;
+      if (video.srcObject) {
+        try { video.srcObject.getTracks().forEach((t) => t.stop()); } catch (e) {}
+        video.srcObject = null;
+      }
+      if (!video.src || video.ended || video.currentTime >= (video.duration || 0) - 0.2) {
+        try { video.currentTime = 0; } catch (e) {}
       }
       video.playbackRate = playbackSpeed;
       video.play().catch((e) => console.warn("Autoplay promise:", e));
@@ -7504,10 +7508,10 @@ const CameraZonesView = ({ onTriggerAlert, onTriggerVerification, onFallRecovere
           const isCaution = k.risk_level === "CAUTION";
 
           // 10-second horizontal/fall window + immediate HIGH_RISK / STAGE_VERIFY trigger for both live & uploaded videos
-          const isHorizontal = (k.torso_angle || 0) >= 48.0;
+          const isHorizontal = (k.torso_angle || 0) >= 35.0 || /lying|fall|floor|horizontal/i.test(k.posture || "") || isCaution;
           if (isHighRisk || isHorizontal) {
             if (!horizontalFallStartRef.current) horizontalFallStartRef.current = Date.now();
-          } else if (k.torso_angle < 24.0) {
+          } else if ((k.torso_angle || 0) < 22.0 && !isCaution && !isHighRisk) {
             horizontalFallStartRef.current = null;
           }
           const horizontalElapsedMs = horizontalFallStartRef.current ? (Date.now() - horizontalFallStartRef.current) : 0;
